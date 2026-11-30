@@ -75,7 +75,7 @@ const SIDE = [
   { label: "Comments", icon: <MessageSquare size={15} /> },
 ];
 
-const Logo = () => (
+export const Logo = () => (
   <svg width="48" height="19" viewBox="0 0 48 19" fill="currentColor" role="img" aria-label="NLS">
     <path d="M29.4453 6.31282L29.4453 7.26074L33.479 7.26074L33.479 4.04392L48 4.03383L48 0.000241137L37.3109 0.0103038L35.7478 0.0103038C32.267 0.0103036 29.4453 2.83204 29.4453 6.31282Z" />
     <path d="M6.31282 3.58362e-07L7.26074 3.64555e-08L7.26074 4.03361L4.04389 4.03361L4.03381 18.5545L0.000188542 18.5545L0.0102508 7.86555L0.0102506 6.30257C0.0102503 2.82176 2.832 5.10512e-07 6.31282 3.58362e-07Z" />
@@ -86,7 +86,7 @@ const Logo = () => (
     <path d="M11.2944 14.5215L11.2944 4.03409L7.26079 4.03409L7.26079 7.51308L7.26079 11.2442C7.26079 13.0542 8.7281 14.5215 10.5381 14.5215L11.2944 14.5215Z" />
   </svg>
 );
-const FlagUS = () => <span className={styles.flag} aria-hidden />;
+export const FlagUS = () => <span className={styles.flag} aria-hidden />;
 
 type AccountRow = { id: string; name: string; initials: string; source: string; buyer: string[]; tag: string[]; campaigns: number; spend: number };
 const countCampaigns = (nodes: Node[]): number => nodes.reduce((n, x) => n + (x.level === "campaign" ? 1 : 0) + countCampaigns(x.children ?? []), 0);

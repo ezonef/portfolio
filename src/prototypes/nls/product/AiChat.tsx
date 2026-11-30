@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import styles from "./product.module.css";
 
 /** Icons exported from the AI CHAT and Button Icons components in Figma */
-const ICONS = {
+export const ICONS = {
   x: [16, "M12 4L4 12", "M4 4L12 12"],
   external: [16, "M12 8.66667V12.6667C12 13.0203 11.8595 13.3594 11.6095 13.6095C11.3594 13.8595 11.0203 14 10.6667 14H3.33333C2.97971 14 2.64057 13.8595 2.39052 13.6095C2.14048 13.3594 2 13.0203 2 12.6667V5.33333C2 4.97971 2.14048 4.64057 2.39052 4.39052C2.64057 4.14048 2.97971 4 3.33333 4H7.33333", "M10 2H14V6", "M6.66699 9.33333L14.0003 2"],
   share: [16, "M14 3.33301C14 4.43758 13.1046 5.33301 12 5.33301C10.8954 5.33301 10 4.43758 10 3.33301C10 2.22844 10.8954 1.33301 12 1.33301C13.1046 1.33301 14 2.22844 14 3.33301Z", "M6 8C6 9.10457 5.10457 10 4 10C2.89543 10 2 9.10457 2 8C2 6.89543 2.89543 6 4 6C5.10457 6 6 6.89543 6 8Z", "M14 12.667C14 13.7716 13.1046 14.667 12 14.667C10.8954 14.667 10 13.7716 10 12.667C10 11.5624 10.8954 10.667 12 10.667C13.1046 10.667 14 11.5624 14 12.667Z", "M5.72656 9.00684L10.2799 11.6602", "M10.2732 4.33984L5.72656 6.99318"],
@@ -17,7 +17,7 @@ const ICONS = {
   search: [14, "M11.0833 6.41667C11.0833 8.994 8.994 11.0833 6.41667 11.0833C3.83934 11.0833 1.75 8.994 1.75 6.41667C1.75 3.83934 3.83934 1.75 6.41667 1.75C8.994 1.75 11.0833 3.83934 11.0833 6.41667Z", "M12.2495 12.2495L9.74121 9.74121"],
 } as const;
 
-function FigmaIcon({ name }: { name: keyof typeof ICONS }) {
+export function FigmaIcon({ name }: { name: keyof typeof ICONS }) {
   const [size, ...paths] = ICONS[name];
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -36,8 +36,30 @@ const CHATS = [
 const PROMPTS = ["Flow Analysis", "Check My Creatives", "Monthly Overview"];
 const NEW_CHAT = "New Chat";
 
-export function AiChat({ onClose }: { onClose: () => void }) {
-  const [title, setTitle] = useState(NEW_CHAT);
+/**
+ * The AI side panel. On its own it is the static NLS panel; another prototype can hand it live chats:
+ * `chats` and `title` fill the chat picker, and `children` replaces the empty "How can I help?" content.
+ */
+export function AiChat({
+  onClose,
+  chats: liveChats,
+  title: liveTitle,
+  onPick,
+  onNew,
+  onExpand,
+  children,
+}: {
+  onClose: () => void;
+  chats?: { id: string; title: string; unread?: number }[];
+  title?: string;
+  onPick?: (id: string) => void;
+  onNew?: () => void;
+  /** The expand icon: opens the chat on its own page */
+  onExpand?: () => void;
+  children?: ReactNode;
+}) {
+  const [ownTitle, setTitle] = useState(NEW_CHAT);
+  const title = liveTitle ?? ownTitle;
   const [listOpen, setListOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [text, setText] = useState("");
@@ -59,22 +81,25 @@ export function AiChat({ onClose }: { onClose: () => void }) {
     else onClose();
   };
   const q = query.trim().toLowerCase();
-  const chats = CHATS.filter((c) => c.title.toLowerCase().includes(q));
-  const unread = CHATS.reduce((sum, c) => sum + c.unread, 0);
+  const all = liveChats ?? CHATS.map((c) => ({ id: c.title, ...c }));
+  const chats = all.filter((c) => c.title.toLowerCase().includes(q));
+  const unread = all.reduce((sum, c) => sum + (c.unread ?? 0), 0);
 
   return (
     <aside className={styles.aiChat} aria-label="AI assistant" onKeyDown={keys}>
-      <div className={styles.aiTools}>
-        <span className={styles.aiIcon}><FigmaIcon name="external" /></span>
-        <span className={styles.aiIcon}><FigmaIcon name="share" /></span>
-      </div>
       <div ref={picker} className={styles.aiPicker}>
+        {/* Opens the chat on the AI page; sharing is gone, the chat stays the buyer's */}
+        {onExpand ? (
+          <button type="button" className={styles.aiIcon} data-expand aria-label="Open on the AI page" onClick={onExpand}><FigmaIcon name="external" /></button>
+        ) : (
+          <span className={styles.aiIcon} data-expand><FigmaIcon name="external" /></span>
+        )}
         <button type="button" className={styles.aiTrigger} aria-expanded={listOpen} onClick={() => setListOpen(!listOpen)}>
           <span>{title}</span>
           {unread > 0 && <b>{unread}</b>}
           <FigmaIcon name="chevron" />
         </button>
-        <button type="button" className={styles.aiIcon} aria-label="New chat" onClick={() => { setTitle(NEW_CHAT); setText(""); setListOpen(false); }}><FigmaIcon name="plus" /></button>
+        <button type="button" className={styles.aiIcon} aria-label="New chat" onClick={() => { if (onNew) onNew(); else { setTitle(NEW_CHAT); setText(""); } setListOpen(false); }}><FigmaIcon name="plus" /></button>
         {listOpen && (
           <div className={styles.aiChats}>
             <label className={styles.aiChatSearch}>
@@ -83,9 +108,9 @@ export function AiChat({ onClose }: { onClose: () => void }) {
             </label>
             <div className={styles.aiChatList}>
               {chats.map((c) => (
-                <button key={c.title} type="button" onClick={() => { setTitle(c.title); setListOpen(false); }}>
+                <button key={c.id} type="button" onClick={() => { if (onPick) onPick(c.id); else setTitle(c.title); setListOpen(false); }}>
                   <span>{c.title}</span>
-                  {c.unread > 0 && <b>{c.unread}</b>}
+                  {!!c.unread && <b>{c.unread}</b>}
                 </button>
               ))}
               {!chats.length && <p>Nothing found</p>}
@@ -93,6 +118,7 @@ export function AiChat({ onClose }: { onClose: () => void }) {
           </div>
         )}
       </div>
+      {children ?? (
       <div className={styles.aiContent}>
         <h3>How can I help?</h3>
         <div className={styles.aiPrompts}>
@@ -109,6 +135,7 @@ export function AiChat({ onClose }: { onClose: () => void }) {
           </div>
         </div>
       </div>
+      )}
     </aside>
   );
 }

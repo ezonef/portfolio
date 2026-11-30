@@ -27,5 +27,9 @@ export const PROTOTYPE_COMPONENTS: Record<string, ComponentType> = {
   "nls-onboarding": dynamic(() => import("./nls").then((m) => m.OnboardingScreen)),
   "nls-dashboard": dynamic(() => import("./nls").then((m) => m.DashboardScreen)),
   "nls-agent": dynamic(() => import("./nls").then((m) => m.Agent)),
+  "nls-ai-chat": dynamic(() => import("./nls").then((m) => m.AiChatScreen)),
+  "nls-ai-context": dynamic(() => import("./nls").then((m) => m.AiContextScreen)),
+  "nls-ai-widget": dynamic(() => import("./nls").then((m) => m.AiWidgetScreen)),
+  "nls-ai-skill": dynamic(() => import("./nls").then((m) => m.AiSkillScreen)),
   "portfolio-pipeline": dynamic(() => import("./portfolio")),
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronRight, CircleHelp, Filter, X } from "lucide-react";
+import { Check, ChevronRight, CircleHelp, Filter, Search, X } from "lucide-react";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import styles from "./product.module.css";
@@ -290,7 +290,7 @@ export function Popover({
   spot?: string;
   /** A submenu: opens beside its row, first row level with it, and turns back at the edge */
   side?: boolean;
-  onPointerEnter?: () => void;
+  onPointerEnter?: (e: ReactPointerEvent<HTMLDivElement>) => void;
   onPointerLeave?: () => void;
   children: ReactNode;
 }) {
@@ -447,6 +447,69 @@ export function useSubmenu<K extends string>() {
   return { sub, open, leave, stay: clear, close: () => (clear(), setSub(null)) };
 }
 
+/**
+ * Choosing one of many (a chat, a dashboard): a search on top and the list under it. Focus stays in the
+ * search: ↑ ↓ light a row, Enter opens it (the first match when none is lit), Esc closes the menu around.
+ */
+export function SearchPick({ items, selected, onPick, placeholder }: {
+  items: { id: string; label: string; icon?: ReactNode }[];
+  selected?: string;
+  onPick: (id: string) => void;
+  placeholder: string;
+}) {
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(-1);
+  const q = query.trim().toLowerCase();
+  const shown = items.filter((i) => i.label.toLowerCase().includes(q));
+  const at = shown.length ? Math.min(active, shown.length - 1) : -1;
+  const field = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  // A popover is hidden for its first frame while it measures, and a hidden input takes no focus
+  useEffect(() => {
+    const f = requestAnimationFrame(() => field.current?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(f);
+  }, []);
+  useEffect(() => {
+    if (at >= 0) list.current?.children[at]?.scrollIntoView({ block: "nearest" });
+  }, [at]);
+  return (
+    <>
+      <div className={styles.popSearch}>
+        <Search size={14} />
+        <input
+          ref={field}
+          value={query}
+          onChange={(e) => (setQuery(e.target.value), setActive(-1))}
+          placeholder={placeholder}
+          aria-label={placeholder.replace(/\.+$/, "")}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              // The menu around would move focus out of the search; here the arrows light a row instead
+              e.preventDefault();
+              e.stopPropagation();
+              if (!shown.length) return;
+              const n = shown.length;
+              setActive(e.key === "ArrowDown" ? (at + 1) % n : at <= 0 ? n - 1 : at - 1);
+            }
+            if (e.key === "Enter" && shown.length) {
+              e.preventDefault();
+              onPick(shown[Math.max(at, 0)].id);
+            }
+          }}
+        />
+      </div>
+      <div ref={list} className={styles.chipList}>
+        {shown.map((i, n) => (
+          <MenuRow key={i.id} icon={i.icon} selected={i.id === selected} active={n === at} onClick={() => onPick(i.id)}>
+            {i.label}
+          </MenuRow>
+        ))}
+      </div>
+      {!shown.length && <p className={styles.popEmpty}>Nothing found</p>}
+    </>
+  );
+}
+
 export function MenuRow({
   icon,
   children,
@@ -456,10 +519,13 @@ export function MenuRow({
   disabled,
   trailing,
   folder,
+  active,
   onClick,
 }: {
   icon?: ReactNode;
   children: ReactNode;
+  /** Lit from the keyboard while focus stays in a search above the list */
+  active?: boolean;
   /** Shown at the row's right edge, e.g. an arrow to a submenu */
   trailing?: ReactNode;
   /** Opens a submenu: shows the arrow, opens on hover and on → */
@@ -476,6 +542,7 @@ export function MenuRow({
       type="button"
       className={styles.menuRow}
       data-selected={selected || undefined}
+      data-active={active || undefined}
       data-danger={danger || undefined}
       data-folder={folder ? "" : undefined}
       data-folder-kind={folder?.kind}
