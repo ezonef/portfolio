@@ -1,0 +1,364 @@
+/* NLS AI: the chat page, the chat inside a dashboard widget, and the skill. Built on the NLS tokens (--n-*) */
+
+/* Page: conversations on the left, the conversation in a centred column */
+.page { display: flex; height: 100%; }
+/* The chat list: the NLS second sidebar (workspace, rows), with settings pinned to the bottom */
+.side { display: flex; flex-direction: column; }
+.sideLabel { padding: 16px 20px 6px; color: var(--n-text-3); font-size: 12px; }
+.sideList { flex: 1; min-height: 0; overflow-y: auto; }
+.side li { padding: 0 !important; }
+.sideBtn { display: flex; align-items: center; justify-content: inherit; width: 100%; height: 100%; padding: 6px 8px; border-radius: inherit; color: inherit; text-align: left; }
+.sideBtn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side li:not([data-on]) { color: var(--n-text-2); }
+.sideSettings { display: flex; flex: none; align-items: center; gap: 8px; height: 40px; margin: 8px 12px 12px; padding: 0 8px; border-radius: 6px; color: var(--n-text-2); }
+.sideSettings span { flex: 1; text-align: left; }
+.sideSettings kbd { color: var(--n-text-3); font: 400 11px/1 var(--font-mono); }
+.sideSettings[aria-current] { background: rgb(0 0 0 / 7%); color: var(--n-text); }
+.chatHead { display: flex; flex: none; align-items: center; height: 56px; padding: 0 12px; }
+.chatTitle { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; height: 32px; padding: 0 6px; border-radius: 7px; color: var(--n-text); transition: background-color 100ms ease; }
+.chatTitle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chatTitle svg { flex: none; color: var(--n-text-2); }
+.chatTitle:hover { background: var(--n-hover); }
+.chatHead { gap: 2px; }
+.chatRename { width: 360px; max-width: 100%; height: 32px; padding: 0 6px; border-radius: 7px; background: var(--n-field) !important; box-shadow: 0 0 0 1px var(--n-line-strong); color: var(--n-text); }
+/* The empty chat's orb: the library's largest size, drawn twice as big */
+.bigOrb { display: grid; place-items: center; width: 128px; height: 128px; margin-bottom: 8px; }
+.bigOrb > * { transform: scale(2); }
+.main { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.empty { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 24px 24px; text-align: center; }
+.empty h2 { font-size: 30px; font-weight: 500; line-height: 36px; }
+.empty p { max-width: 520px; color: var(--n-text-2); }
+
+/* Conversation */
+.messages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.column { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 760px; margin: 0 auto; padding: 28px 24px 12px; }
+.messages[data-size="l"] .column, .messages[data-size="pop"] .column { gap: 12px; max-width: none; padding: 12px 14px 4px; }
+.user { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.user p { max-width: 80%; padding: 9px 14px; border-radius: 14px; background: var(--n-hover); }
+.answer { display: flex; flex-direction: column; gap: 12px; }
+.block { animation: blockIn 220ms var(--ease-out) both; }
+@keyframes blockIn { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .block { animation: none; } }
+.thinking { display: flex; align-items: center; gap: 8px; color: var(--n-text-3); }
+.text { line-height: 22px; }
+.blockLabel { margin-bottom: 8px; color: var(--n-text-3); font-size: 12px; }
+
+/* Metrics that move together, in the order one drives the next */
+.chain ol { display: flex; flex-wrap: wrap; gap: 8px; }
+/* A card on the primary (white) fill is grey without a border; on the secondary fill it is primary with a border */
+.chain li { position: relative; display: flex; flex: 1 1 120px; flex-direction: column; gap: 2px; min-width: 112px; padding: 10px 12px; border: 1px solid transparent; border-radius: 10px; background: var(--n-hover); }
+.stepHead { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--n-text-2); font-size: 12px; }
+.stepHead b { font-weight: 500; }
+.stepHead em { flex: none; padding: 0 5px; white-space: nowrap; border-radius: 5px; font-size: 11px; font-style: normal; line-height: 16px; }
+.chain li[data-tone="bad"] em { background: var(--n-bad-soft); color: var(--n-bad); }
+.chain li[data-tone="good"] em { background: var(--n-good-soft); color: var(--n-good); }
+.chain li[data-tone="flat"] em { background: var(--n-bg); color: var(--n-text-2); }
+.chain strong { font-size: 18px; font-weight: 500; }
+.chain small { color: var(--n-text-3); font-size: 12px; line-height: 16px; }
+.stepArrow { position: absolute; z-index: 1; top: 50%; right: -11px; padding: 1px; border-radius: 50%; background: none; color: var(--n-text-3); transform: translateY(-50%); }
+
+.rowsBlock table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rowsBlock th { height: 30px; padding: 0 8px; border-bottom: 1px solid var(--n-line); color: var(--n-text-3); font-weight: 400; text-align: left; }
+.rowsBlock td { height: 34px; padding: 0 8px; border-bottom: 1px solid var(--n-line-soft); white-space: nowrap; }
+.rowsBlock td:first-child { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.tag { padding: 1px 6px; border-radius: 6px; font-size: 12px; line-height: 16px; }
+.tag[data-tone="bad"] { background: var(--n-bad-soft); color: var(--n-bad); }
+.tag[data-tone="good"] { background: var(--n-good-soft); color: var(--n-good); }
+.tag[data-tone="muted"] { background: var(--n-hover); color: var(--n-text-2); }
+
+.rule { display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; border-radius: 10px; background: var(--n-hover); color: var(--n-text-2); font-size: 13px; }
+.rule svg { flex: none; margin-top: 3px; }
+.rule b { margin-right: 4px; color: var(--n-text); font-weight: 500; }
+.decide > div { display: flex; flex-wrap: wrap; gap: 8px; }
+/* One answer button: the buyer's options under a reading and the Next move questions */
+.decide button, .followUps button { height: 36px; padding: 0 12px; border-radius: 8px; background: var(--n-hover); transition: background-color 100ms ease, transform 140ms var(--ease-out); }
+.decide button:hover, .followUps button:hover { background: var(--neutral-150); }
+.decide button:active, .followUps button:active { transform: scale(.97); }
+.decided { display: flex; align-items: center; gap: 6px; color: var(--n-text-2); }
+.decided svg { color: var(--n-good); }
+.sources { display: flex; flex-wrap: wrap; gap: 6px; }
+.sources span { padding: 2px 8px; border-radius: 6px; background: var(--n-hover); color: var(--n-text-3); font-size: 12px; line-height: 18px; }
+
+/* Composer: context chips over the text, then the controls */
+.composer { flex: none; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 24px 24px; }
+.composer:not([data-size="page"]) { max-width: none; padding: 6px 10px 10px; }
+.prompts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 12px; }
+.prompts button { height: 28px; padding: 0 12px; border-radius: 6px; background: var(--n-hover); font-size: 12px; font-weight: 500; transition: background-color 100ms ease; }
+.prompts button:hover { background: var(--neutral-150); }
+.prompt { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--n-line); border-radius: 16px; background: var(--n-bg); transition: border-color 120ms ease; }
+.prompt:focus-within { border-color: var(--n-line-strong); }
+.composer:not([data-size="page"]) .prompt { border-radius: 12px; padding: 6px; }
+.promptRow { display: flex; align-items: center; gap: 4px; }
+.prompt textarea { flex: 1; min-width: 0; height: 36px; padding: 8px 10px; border: 0; outline: 0; resize: none; background: none; color: var(--n-text); font: inherit; line-height: 20px; }
+.field { position: relative; display: flex; flex: 1; min-width: 0; }
+.hint { position: absolute; top: 8px; right: 10px; left: 10px; overflow: hidden; color: var(--neutral-400); line-height: 20px; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; }
+.composer[data-size="pop"] .hint { right: 6px; left: 6px; }
+.ctxBtn { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 32px; padding: 0 8px; border-radius: 8px; color: var(--n-text-2); transition: background-color 100ms ease; }
+.ctxBtn:hover, .ctxBtn[aria-pressed="true"] { background: var(--n-hover); color: var(--n-text); }
+/* A count badge: the action fill, so white in dark and black in light (Context, menu rows) */
+.count { min-width: 18px; text-align: center; padding: 0 5px; border-radius: 6px; background: var(--n-action); color: var(--n-on-action); font-size: 11px; font-weight: 500; line-height: 16px; }
+.pickBtn { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--n-text-2); transition: background-color 100ms ease; }
+.pickBtn:hover, .pickBtn[aria-pressed="true"] { background: var(--n-hover); color: var(--n-text); }
+.send { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--n-action); color: var(--n-on-action); transition: opacity 120ms ease, transform 140ms var(--ease-out); }
+.send:disabled { opacity: .3; cursor: default; }
+.send:not(:disabled):active { transform: scale(.94); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; max-width: 260px; height: 26px; padding: 0 6px 0 8px; border-radius: 7px; background: var(--n-hover); color: var(--n-text); font-size: 12px; font-weight: 500; }
+.chip svg { flex: none; color: var(--n-text-3); }
+.chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip button { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; color: var(--n-text-3); }
+.chip button:hover { background: rgb(0 0 0 / 7%); color: var(--n-text); }
+.user .chip { background: transparent; border: 1px solid var(--n-line-soft) !important; }
+
+/* Inside a dashboard widget: the conversation fills what the widget's height leaves */
+.widget { display: flex; flex-direction: column; height: 100%; }
+.widget .chain ol { gap: 6px; }
+.widget .chain li { flex-basis: 84px; min-width: 84px; padding: 8px 9px; }
+.widget .chain strong { font-size: 16px; }
+.widget .stepArrow { right: -10px; }
+.widget .rowsBlock td:first-child { max-width: 120px; }
+.widget .user p { max-width: 90%; padding: 6px 10px; border-radius: 10px; font-size: 13px; }
+.widget .text { font-size: 13px; line-height: 19px; }
+
+.pickLink { display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; margin-top: 6px; padding: 0 9px; border-top: 1px solid var(--n-line-soft); color: var(--n-text); font-weight: 500; }
+
+/* While picking: the bar at the bottom of the dashboard with what is in and the way back */
+.pickBar { position: absolute; z-index: 25; bottom: 20px; left: 50%; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 48px); height: 52px; padding: 0 8px 0 16px; border-radius: 14px; background: var(--n-action); color: var(--n-on-action); box-shadow: var(--n-shadow); transform: translateX(-50%); animation: pickIn 180ms var(--ease-out); }
+@keyframes pickIn { from { opacity: 0; transform: translate(-50%, 8px); } }
+.pickHint { flex: none; font-weight: 500; }
+.pickChips { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.pickChips .chip, .pickMorePop .chip { flex: none; background: rgb(255 255 255 / 12%); color: var(--n-on-action); }
+.pickChips .chip svg, .pickChips .chip button, .pickMorePop .chip svg, .pickMorePop .chip button { color: rgb(255 255 255 / 60%); }
+.pickChips .chip button:hover, .pickMorePop .chip button:hover { background: rgb(255 255 255 / 14%); color: var(--n-on-action); }
+.pickMore { display: inline-flex; flex: none; align-items: center; height: 26px; padding: 0 8px; border-radius: 7px; background: rgb(255 255 255 / 12%); font-size: 12px; font-weight: 500; }
+/* +N: hovering it lists the rest above the bar, each with its cross */
+.pickMoreWrap { position: relative; flex: none; display: inline-flex; }
+.pickMorePop { position: absolute; bottom: 100%; left: 50%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 200px; max-width: 280px; padding: 6px; border-radius: 12px; background: var(--n-action); color: var(--n-on-action); box-shadow: var(--n-shadow); opacity: 0; pointer-events: none; transform: translate(-50%, -6px) scale(.97); transform-origin: 50% 100%; transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
+/* A bridge over the gap, so the pointer can travel from +N to the list */
+.pickMorePop::after { content: ""; position: absolute; top: 100%; right: 0; left: 0; height: 14px; }
+.pickMoreWrap:hover .pickMorePop, .pickMoreWrap:focus-within .pickMorePop { opacity: 1; pointer-events: auto; transform: translate(-50%, -10px); }
+.pickMorePop .chip { max-width: 100%; }
+@media (prefers-reduced-motion: reduce) { .pickMorePop, .pickMoreWrap:hover .pickMorePop { transform: translate(-50%, -10px); } }
+.pickDone { flex: none; height: 36px; padding: 0 14px; border-radius: 9px; background: var(--n-on-action) !important; color: var(--n-action); font-weight: 500; }
+
+/* Skill: the buyer's rules for reading metrics */
+.skill { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 760px; margin: 0 auto; padding: 36px 24px; overflow-y: auto; }
+.skillHead { display: flex; gap: 14px; margin-bottom: 8px; }
+.skillIcon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--n-hover); }
+.skillHead h2 { font-size: 24px; font-weight: 500; line-height: 32px; }
+.skillHead p { margin-top: 4px; color: var(--n-text-2); }
+.rules { display: flex; flex-direction: column; border: 1px solid var(--n-line); border-radius: 12px; }
+.rules li { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 8px 0 14px; }
+.rules li + li { border-top: 1px solid var(--n-line-soft); }
+.rules li[data-off] input { color: var(--n-text-3); }
+.rules input, .addRule input { flex: 1; min-width: 0; height: 36px; color: var(--n-text); font: inherit; }
+.iconGhost { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--n-text-3); opacity: 0; transition: opacity 100ms ease, background-color 100ms ease; }
+.rules li:hover .iconGhost, .iconGhost:focus-visible { opacity: 1; }
+.iconGhost:hover { background: var(--n-hover); color: var(--n-bad); }
+.addRule { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border: 1px dashed var(--n-line-strong); border-radius: 12px; }
+.addRule input::placeholder { color: var(--neutral-400); }
+.skillNote { color: var(--n-text-3); font-size: 13px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .side li:not([data-on]):hover, .sideSettings:not([aria-current]):hover { background: rgb(0 0 0 / 5%); }
+}
+
+/* Small widget: the last question opens the answer; the options and the input stay in the widget */
+.widgetTop { display: flex; flex: 1; min-height: 0; overflow: hidden; align-items: flex-start; padding: 10px 12px 0; }
+.lastAsk { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 28px; padding: 0 8px; margin-left: -8px; border-radius: 7px; color: var(--n-text-2); font-size: 13px; transition: background-color 100ms ease; }
+.lastAsk span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lastAsk svg { flex: none; color: var(--n-text-3); transition: transform 140ms var(--ease-out); }
+.lastAsk:hover, .lastAsk[aria-expanded="true"] { background: var(--n-hover); color: var(--n-text); }
+.lastAsk[aria-expanded="true"] svg { transform: rotate(90deg); }
+/* Questions to ask next, over the input */
+.followUps { margin-bottom: 12px; }
+.followUps > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.widget[data-size="s"] .followUps > div { flex-wrap: nowrap; overflow: hidden; }
+.widget[data-size="s"] .followUps button { flex: none; }
+
+/* The answer panel over the dashboard */
+.panel { position: absolute; z-index: 40; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--n-line); border-radius: 16px; background: var(--n-card); box-shadow: var(--n-shadow); }
+@keyframes panelIn { from { opacity: 0; transform: translateY(-4px); } }
+/* Grows out of the widget it belongs to: from its corner, a touch smaller and transparent.
+   A transition, not keyframes, so opening it again while it closes turns it around midway */
+.panel { opacity: 1; transform: none; transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
+@starting-style { .panel { opacity: 0; transform: scale(.96) translateY(-6px); } }
+.panel[data-closing] { opacity: 0; transform: scale(.97) translateY(-4px); transition-duration: 150ms; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .panel, .panel[data-closing] { transform: none; }
+  @starting-style { .panel { transform: none; } }
+}
+.panel header { display: flex; flex: none; align-items: center; gap: 4px; height: 52px; padding: 0 8px 0 12px; border-bottom: 1px solid var(--n-line-soft); }
+.panel header { cursor: grab; touch-action: none; user-select: none; }
+.panel header:active { cursor: grabbing; }
+.panel[data-dragged] { transition-property: opacity; }
+.panel h3 { flex: 1; min-width: 0; overflow: hidden; font-size: 20px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.panelBtn { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 8px; color: var(--n-text-2); transition: background-color 100ms ease; }
+.panelBtn:hover { background: var(--n-hover); color: var(--n-text); }
+.messages[data-size="pop"] .chain li { flex: 0 1 auto; min-width: 0; }
+
+/* Settings window: sections on the left, one control per row on the right */
+.settings { display: flex; flex-direction: column; width: min(1040px, 100%); height: min(760px, 100%); overflow: hidden; border: 1px solid var(--n-line); border-radius: 16px; background: var(--n-white); box-shadow: var(--n-shadow); animation: panelIn 180ms var(--ease-out); }
+.settingsHead { display: flex; flex: none; align-items: center; justify-content: space-between; height: 60px; padding: 0 12px 0 24px; border-bottom: 1px solid var(--n-line); }
+.settingsHead h3 { font-size: 18px; font-weight: 500; }
+.settingsBody { display: flex; flex: 1; min-height: 0; }
+.settingsNav { display: flex; flex: none; flex-direction: column; gap: 2px; width: 240px; padding: 16px 12px; overflow-y: auto; border-right: 1px solid var(--n-line); }
+.settingsNav hr { width: calc(100% - 20px); margin: 8px 10px; border: 0; border-top: 1px solid var(--n-line); }
+.settingsNav > button { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 10px; border-radius: 8px; color: var(--n-text); text-align: left; transition: background-color 100ms ease; }
+.settingsNav > button svg { flex: none; color: var(--n-text-2); }
+.settingsNav > button[aria-current] { background: var(--n-hover); font-weight: 500; }
+.settingsMain { flex: 1; min-width: 0; padding: 20px 28px 32px; overflow-y: auto; overscroll-behavior: contain; }
+.settingsMain h4 { margin-bottom: 8px; font-size: 18px; font-weight: 500; }
+.setRow { display: flex; align-items: center; gap: 24px; min-height: 72px; padding: 14px 0; border-bottom: 1px solid var(--n-line-soft); }
+.setRow > div:first-child { flex: 1; min-width: 0; }
+.setTitle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--n-text); font-weight: 500; }
+.setHint { margin-top: 3px; color: var(--n-text-2); font-size: 13px; line-height: 18px; }
+.setTag { padding: 1px 7px; border-radius: 6px; background: var(--n-hover); color: var(--n-text-2); font-size: 12px; font-weight: 400; line-height: 18px; }
+.setTag[data-tone="on"] { background: var(--n-action); color: var(--n-on-action); }
+.setControl { display: flex; flex: none; align-items: center; }
+.setSeg { width: 260px; }
+.setSeg button { height: 30px; font-size: 13px; }
+.setLead { margin: 4px 0 8px; color: var(--n-text-2); }
+.setGroup { margin: 24px 0 8px; color: var(--n-text-3); font-size: 12px; }
+.setNote { margin-top: 16px; color: var(--n-text-3); font-size: 13px; }
+.setList { display: flex; flex-direction: column; margin: 8px 0 16px; border: 1px solid var(--n-line); border-radius: 12px; }
+.setList li { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 16px 10px 14px; }
+.setList li + li { border-top: 1px solid var(--n-line-soft); }
+.setList li > div { flex: 1; min-width: 0; }
+.setModelIcon { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 9px; background: var(--n-hover); color: var(--n-text-2); }
+.setAdd { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px dashed var(--n-line-strong) !important; color: var(--n-text); font-weight: 500; }
+.setForm { padding: 4px 16px 16px; border: 1px solid var(--n-line); border-radius: 12px; }
+.setFormActions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; }
+.setInput { width: 220px; height: 32px; padding: 0 9px; border: 1px solid var(--n-input-border) !important; border-radius: 7px; background: var(--n-white) !important; color: var(--n-text); }
+.setInput:focus { border-color: var(--n-line-strong) !important; }
+.setDanger { height: 32px; padding: 0 12px; border-radius: 8px; background: var(--n-bad-soft) !important; color: var(--n-bad); font-weight: 500; }
+.rules[data-off] { opacity: .5; }
+/* Memory: the input to add a fact sits apart from the saved list */
+.settingsMain > .rules + .addRule { margin-top: 12px; }
+.skill[data-embedded] { max-width: none; margin: 0; padding: 4px 0 0; overflow: visible; }
+@media (hover: hover) and (pointer: fine) {
+  .settingsNav > button:not([aria-current]):hover { background: rgb(0 0 0 / 4%); }
+}
+
+/* The NLS side panel with a live chat in it */
+.sideThread { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.sideThread .chain li { flex: 1 1 96px; min-width: 96px; border-color: var(--n-line-soft); background: var(--n-bg); }
+.sideThread { padding: 0 16px; }
+.sideThread .messages[data-size="pop"] .column { padding: 12px 0 4px; }
+.composer[data-size="pop"] { padding: 8px 0 0; }
+.composer[data-size="pop"] .prompt textarea { padding: 8px 6px; }
+
+/* The + at the start of the input: adds context, like attaching in a chat app */
+.addBtn { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--n-text-2); transition: background-color 100ms ease, transform 140ms var(--ease-out); }
+.addBtn:hover { background: var(--n-hover); color: var(--n-text); }
+.addBtn:active { transform: scale(.94); }
+.kbd { color: var(--n-text-3); font: 400 12px/1 var(--font-sans); }
+.widgetTitle { min-width: 0; max-width: 100%; margin-left: -6px; padding: 2px 6px; overflow: hidden; border-radius: 7px; font: inherit; text-align: left; text-overflow: ellipsis; white-space: nowrap; transition: background-color 100ms ease; }
+.widgetTitle:hover { background: var(--n-hover); }
+.widgetRename { flex: 1; min-width: 0; height: 32px; margin-left: -6px; padding: 0 6px; border-radius: 7px; background: var(--n-field) !important; box-shadow: 0 0 0 1px var(--n-line-strong); color: var(--n-text); font: inherit; }
+
+/* "/" and "@" suggestions over the input: typed part bright, the rest quiet */
+.suggest { position: absolute; z-index: 60; display: flex; flex-direction: column; gap: 2px; translate: 0 -100%; padding: 6px; border: 1px solid var(--n-line); border-radius: 14px; background: var(--n-card); box-shadow: var(--n-shadow); transform-origin: 24px 100%; transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
+@starting-style { .suggest { opacity: 0; transform: translateY(4px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { @starting-style { .suggest { transform: none; } } }
+.suggestLabel { padding: 6px 10px 4px; color: var(--n-text-3); font-size: 12px; }
+.suggest button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 10px; border-radius: 9px; text-align: left; }
+.suggest button span { color: var(--n-text-3); }
+.suggest button b { color: var(--n-text); font-weight: 500; }
+.suggest button small { color: var(--n-text-3); font-size: 12px; }
+.suggest button[aria-selected="true"] { background: var(--n-hover); }
+.suggest button[aria-selected="true"] span { color: var(--n-text-2); }
+.chipThumb { flex: none; width: 18px; height: 18px; border-radius: 4px; object-fit: cover; }
+/* On the dark theme the widget card is the lighter fill, so options sit on the page background instead */
+:global(:not(html)[data-theme="dark"]) .decide button, :global(:not(html)[data-theme="dark"]) .followUps button { background: var(--n-bg); }
+:global(:not(html)[data-theme="dark"]) .decide button:hover, :global(:not(html)[data-theme="dark"]) .followUps button:hover { background: var(--neutral-50); }
+/* On the chat page the page itself is the plain background, so cards and the input take the secondary fill */
+.composer[data-size="page"] .prompt { background: var(--n-card); }
+/* Dark: widgets, the answer panel and the side panel are the secondary fill; the chat page is the primary one */
+:global(:not(html)[data-theme="dark"]) .chain li { border-color: var(--n-line-soft); background: var(--n-bg); }
+:global(:not(html)[data-theme="dark"]) .messages[data-size="page"] .chain li { border-color: transparent; background: var(--n-hover); }
+:global(:not(html)[data-theme="dark"]) .messages[data-size="page"] .decide button { background: var(--n-hover); }
+:global(:not(html)[data-theme="dark"]) .messages[data-size="page"] .decide button:hover { background: var(--neutral-150); }
+
+/* Under the input: model with its effort, and the limit ring */
+.modelBar { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding-top: 6px; }
+.modelBtn { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: 7px; color: var(--n-text); font-size: 13px; transition: background-color 100ms ease; }
+.modelEffort { color: var(--n-text-3); }
+.limitBtn { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; transition: background-color 100ms ease; }
+.modelBtn:hover, .modelBtn[aria-expanded="true"], .limitBtn:hover, .limitBtn[aria-expanded="true"] { background: var(--n-hover); }
+.limitTrack { stroke: var(--n-line-soft); }
+.limitFill { stroke: var(--n-warn); transition: stroke-dashoffset 400ms var(--ease-out); }
+.limitFill[data-high] { stroke: var(--n-bad); }
+.menuValue { display: inline-flex; align-items: center; gap: 6px; color: var(--n-text-3); }
+.menuLabel { padding: 6px 9px 4px; color: var(--n-text-3); font-size: 11px; }
+.limitCard { display: flex; flex-direction: column; gap: 8px; padding: 8px 9px; }
+.limitCard b { font-weight: 500; }
+.limitCard small { color: var(--n-text-3); font-size: 12px; }
+.limitBar { display: block; height: 4px; overflow: hidden; border-radius: 2px; background: var(--n-line-soft); }
+.limitBar i { display: block; height: 100%; border-radius: inherit; background: var(--n-warn); }
+.widgetSwitch { display: grid; flex: none; place-items: center; width: 28px; height: 28px; margin-left: -4px; border-radius: 7px; color: var(--n-text-2); transition: background-color 100ms ease; }
+.widgetSwitch:hover, .widgetSwitch[aria-expanded="true"] { background: var(--n-hover); color: var(--n-text); }
+.suggestEmpty { padding: 4px 10px 8px; color: var(--n-text-3); font-size: 13px; }
+
+/* Dark theme: a grey badge on the plain background, a black one in the chat page's input (secondary fill) */
+:global(:not(html)[data-theme="dark"]) .chip { background: var(--neutral-150); }
+:global(:not(html)[data-theme="dark"]) .composer[data-size="page"] .prompt .chip { background: rgb(0 0 0 / 45%); }
+:global(:not(html)[data-theme="dark"]) .chip button:hover { background: rgb(255 255 255 / 10%); }
+/* A photo in a chip: bigger on hover, full size on click */
+.chip .thumbBtn { width: auto; height: auto; padding: 0; border-radius: 4px; cursor: zoom-in; }
+.chip .thumbBtn:hover { background: none; }
+.photoPeek { position: absolute; z-index: 60; width: 240px; height: 160px; object-fit: cover; border: 1px solid var(--n-line); border-radius: 12px; box-shadow: var(--n-shadow); pointer-events: none; translate: 0 -100%; transform-origin: 9px 100%; transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
+@starting-style { .photoPeek { opacity: 0; transform: scale(.92); } }
+.photoModal { display: flex; flex-direction: column; max-width: min(900px, 100%); max-height: 100%; margin: 0; overflow: hidden; border: 1px solid var(--n-line); border-radius: 16px; background: var(--n-card); box-shadow: var(--n-shadow); transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
+@starting-style { .photoModal { opacity: 0; transform: scale(.96); } }
+.photoModal img { display: block; min-height: 0; max-height: calc(100vh - 200px); object-fit: contain; }
+.photoModal figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 52px; padding: 0 8px 0 16px; border-top: 1px solid var(--n-line-soft); font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+  @starting-style { .photoPeek, .photoModal { transform: none; } }
+}
+
+/* Skills list in settings: the row opens the skill, the switch turns it on or off */
+.setSkillRow { padding: 6px 16px 6px 6px !important; }
+.setSkillOpen { display: flex; flex: 1; align-items: center; gap: 14px; min-width: 0; padding: 6px 8px; border-radius: 10px; text-align: left; transition: background-color 100ms ease; }
+.setSkillOpen > div { min-width: 0; }
+.setSkillOpen:hover { background: var(--n-hover); }
+.setBack { display: inline-flex; align-items: center; gap: 4px; height: 28px; margin: 0 0 8px -6px; padding: 0 8px 0 4px; border-radius: 7px; color: var(--n-text-2); transition: background-color 100ms ease; }
+.setBack:hover { background: var(--n-hover); color: var(--n-text); }
+.skillName { width: 100%; font-size: 24px; font-weight: 500; line-height: 32px; color: var(--n-text); }
+.sideEmpty { gap: 10px; padding: 0 4px 16px; }
+.sideEmpty h2 { font-size: 22px; line-height: 28px; }
+.sideEmpty p { max-width: 300px; font-size: 13px; line-height: 19px; }
+
+/* Dark: starter and follow-up questions are black badges on the secondary fill (widget, panels), grey on the chat page */
+:global(:not(html)[data-theme="dark"]) .prompts button { background: var(--n-bg); }
+:global(:not(html)[data-theme="dark"]) .prompts button:hover { background: var(--neutral-50); }
+:global(:not(html)[data-theme="dark"]) .composer[data-size="page"] .prompts button, :global(:not(html)[data-theme="dark"]) .composer[data-size="page"] .followUps button { background: var(--neutral-150); }
+:global(:not(html)[data-theme="dark"]) .composer[data-size="page"] .prompts button:hover, :global(:not(html)[data-theme="dark"]) .composer[data-size="page"] .followUps button:hover { background: var(--neutral-200); }
+
+/* Dark: the pick bar is the light fill, so its chips are a dark tint on it instead of the usual grey badge */
+:global(:not(html)[data-theme="dark"]) .pickChips .chip, :global(:not(html)[data-theme="dark"]) .pickMorePop .chip, :global(:not(html)[data-theme="dark"]) .pickMore { background: rgb(0 0 0 / 8%); color: var(--n-on-action); }
+:global(:not(html)[data-theme="dark"]) .pickChips .chip svg, :global(:not(html)[data-theme="dark"]) .pickChips .chip button, :global(:not(html)[data-theme="dark"]) .pickMorePop .chip svg, :global(:not(html)[data-theme="dark"]) .pickMorePop .chip button { color: rgb(0 0 0 / 50%); }
+:global(:not(html)[data-theme="dark"]) .pickChips .chip button:hover, :global(:not(html)[data-theme="dark"]) .pickMorePop .chip button:hover { background: rgb(0 0 0 / 8%); color: var(--n-on-action); }
+
+/* Dark: the buyer's messages are the primary fill on the secondary one (widget, panels); grey on the chat page */
+:global(:not(html)[data-theme="dark"]) .user p { background: var(--n-bg); }
+:global(:not(html)[data-theme="dark"]) .messages[data-size="page"] .user p { background: var(--n-hover); }
+/* More air between a question and its answer, and before the next question */
+.user + .answer { margin-top: 8px; }
+.answer + .user { margin-top: 16px; }
+
+/* Context submenu: what is in, as badges over the search */
+
+/* +N after four context badges: the rest on hover, over the input or under a message */
+.moreWrap { position: relative; display: inline-flex; }
+.morePop { position: absolute; z-index: 30; bottom: 100%; left: 0; display: flex; flex-wrap: wrap; gap: 4px; width: max-content; max-width: 320px; padding: 6px; border: 1px solid var(--n-line); border-radius: 12px; background: var(--n-card); box-shadow: var(--n-shadow); opacity: 0; pointer-events: none; transform: translateY(-4px) scale(.97); transform-origin: 16px 100%; transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
+.morePop::after { content: ""; position: absolute; top: 100%; right: 0; left: 0; height: 12px; }
+.moreWrap[data-below] .morePop { top: 100%; bottom: auto; right: 0; left: auto; transform: translateY(4px) scale(.97); transform-origin: calc(100% - 16px) 0; }
+.moreWrap[data-below] .morePop::after { top: auto; bottom: 100%; }
+.moreWrap:hover .morePop, .moreWrap:focus-within .morePop { opacity: 1; pointer-events: auto; transform: translateY(-8px); }
+.moreWrap[data-below]:hover .morePop, .moreWrap[data-below]:focus-within .morePop { transform: translateY(8px); }
+.morePop .chip { max-width: 100%; }
+.user .morePop .chip { border: 0 !important; background: var(--n-hover); }
+@media (prefers-reduced-motion: reduce) { .morePop { transition: opacity 150ms ease; } }
+.clearAll { height: 26px; padding: 0 8px; border-radius: 7px; color: var(--n-text-3); font-size: 12px; font-weight: 500; transition: background-color 100ms ease, color 100ms ease; }
+.clearAll:hover { background: var(--n-hover); color: var(--n-text); }

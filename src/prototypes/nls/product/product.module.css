@@ -29,6 +29,8 @@
   --n-line-strong: var(--neutral-400);
   --n-input-border: var(--neutral-350);
   --n-hover: var(--neutral-100);
+  /* Something chosen: rows in a selection or in the AI's context, a widget in the context */
+  --n-selected: rgb(0 0 0 / 5%);
   /* Secondary fill: the second sidebar and other quiet panels */
   --n-sidebar: var(--neutral-100);
   --n-text: var(--neutral-900);
@@ -74,6 +76,8 @@
   --n-good: #23804a;
   --n-info: #3c6fd8;
   --n-bad: #c93b3b;
+  /* Orange: limits and spending that is getting close */
+  --n-warn: #ea7a1f;
   --n-shadow: 0 10px 28px rgb(20 20 20 / 12%), 0 2px 6px rgb(20 20 20 / 6%);
   position: relative;
   display: flex;
@@ -112,6 +116,8 @@
 .aiBtn { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: transparent; color: var(--n-text); transition: transform 140ms var(--ease-out), background-color 120ms ease; }
 .aiBtn[aria-expanded="true"] { background: var(--n-accent-soft); }
 .aiBtn:active { transform: scale(.95); }
+/* Off where the AI is already open */
+.aiBtn:disabled { opacity: .3; cursor: default; transform: none; }
 .aiBtn b, .inbox b { position: absolute; top: -8px; right: -13px; padding: 1px 4px; border-radius: 6px; background: var(--n-accent-soft); color: var(--n-accent); font: 500 9px/1.2 var(--font-sans); }
 .inbox { position: relative; display: inline-flex; color: var(--n-text-2); }
 .inbox b { background: var(--n-bad-soft); color: var(--n-bad); }
@@ -312,8 +318,15 @@
 .bulk > .bulkApply { width: 36px; justify-content: center; padding: 0; background: var(--n-on-action-hover); color: var(--n-on-action); transition: background-color 120ms ease, color 120ms ease, opacity 120ms ease, transform 120ms var(--ease-out); }
 .bulk > .bulkApply:disabled { background: transparent; color: var(--neutral-500); cursor: default; }
 .bulk > .bulkApply:not(:disabled):active { transform: scale(.94); }
-.chipField { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 40px; margin-bottom: 4px; padding: 7px 8px; border-bottom: 1px solid var(--n-input-border); cursor: text; }
+.chipField { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; margin-bottom: 6px; padding: 8px; border-bottom: 1px solid var(--n-input-border); cursor: text; }
 .chipField input { flex: 1; min-width: 60px; height: 24px; color: var(--n-text); }
+.chipSlot { display: contents; }
+/* A chip lit from the keyboard: Backspace or Enter takes it off */
+.chipField .chip[data-active], .chipSlot[data-active] > * { box-shadow: 0 0 0 2px var(--n-accent); }
+.chipList { display: flex; flex-direction: column; gap: 1px; }
+/* The row under the keyboard: lit with the hover fill, as in a native menu, not a focus ring */
+.menuRow[data-active], .menuRow:focus { background: var(--n-hover); outline: none; }
+.popDark .menuRow[data-active], .popDark .menuRow:focus { background: rgb(255 255 255 / 9%); }
 .chipFieldIcon { flex: none; color: var(--n-text-3); }
 .chip:not([data-tone]) { background: var(--n-hover); color: var(--n-text); }
 .chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 2px 0 8px; border-radius: 6px; background: var(--n-muted-soft); color: var(--n-text-2); font-size: 12px; font-weight: 500; white-space: nowrap; }
@@ -498,9 +511,9 @@
 .aiLogo { display: grid; place-items: center; width: 64px; height: 64px; }
 .aiIcon { display: inline-grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 8px; color: var(--neutral-500); }
 .aiIcon[data-close] { position: absolute; top: 16px; right: 16px; }
-.aiTools { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 6px; height: 52px; padding: 0 16px; }
-.aiPicker { position: relative; display: flex; flex: none; align-items: center; justify-content: center; height: 52px; padding: 0 16px; }
+.aiPicker { position: relative; display: flex; flex: none; align-items: center; justify-content: center; height: 52px; margin-top: 8px; padding: 0 16px; }
 .aiPicker > .aiIcon { position: absolute; right: 16px; color: var(--neutral-850); }
+.aiPicker > .aiIcon[data-expand] { right: auto; left: 16px; color: var(--neutral-500); }
 .aiTrigger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 203px; height: 36px; padding: 8px 12px; border-radius: 8px; }
 .aiTrigger span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .aiTrigger b { flex: none; min-width: 20px; padding: 1px 6px; border-radius: 6px; background: #fbe6e6; color: #ef4444; font-size: 12px; font-weight: 500; line-height: 16px; }
@@ -1047,6 +1060,7 @@
   --n-card: var(--n-sidebar);
   --n-chart-grid: var(--neutral-300);
   --n-chart-hover: rgb(255 255 255 / 6%);
+  --n-selected: rgb(255 255 255 / 7%);
   --n-control-on: #3c6fd8;
   --n-control-off: var(--neutral-250);
   --n-control-knob: #fff;
@@ -1177,3 +1191,20 @@
 .table th:has(> .colBtn):hover .colHint { opacity: 1; }
 .colBtn::after { content: ""; position: absolute; inset: 0; }
 .table th .colResize { z-index: 1; }
+
+/* Picking context for the AI on a dashboard: every widget becomes a target, a table's rows go one by one */
+.app .table tr[data-picked] td { background: var(--n-selected); }
+.widget[data-picking] { outline: 1px dashed var(--n-line-strong); outline-offset: -1px; }
+.widget[data-in-context] { border-color: var(--n-action); outline: 1px solid var(--n-action); outline-offset: -1px; }
+.pickLayer { position: absolute; z-index: 3; inset: 0; display: flex; align-items: flex-start; justify-content: flex-end; padding: 10px; border-radius: inherit; background: transparent; transition: background-color 120ms ease; }
+.pickLayer[data-head] { bottom: auto; height: 52px; }
+.pickLayer:hover { background: rgb(0 0 0 / 3%); }
+.pickLayer span { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 8px; background: var(--n-card); color: var(--n-text); box-shadow: 0 0 0 1px var(--n-line); font-size: 12px; font-weight: 500; opacity: 0; transition: opacity 120ms ease; }
+.pickLayer:hover span, .pickLayer:focus-visible span, .pickLayer[aria-pressed="true"] span { opacity: 1; }
+.pickLayer[aria-pressed="true"] { background: var(--n-selected); }
+.pickLayer[aria-pressed="true"] span { background: var(--n-action); color: var(--n-on-action); box-shadow: none; }
+.widget[data-picking] .widgetTools, .widget[data-picking] .widgetGrip { visibility: hidden; }
+.widget[data-picking] .linkRow { cursor: copy; }
+
+/* The AI widget's orb keeps a little more air before its title */
+.aiHeadOrb { display: inline-flex; flex: none; margin-right: 6px; }

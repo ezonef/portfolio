@@ -34,6 +34,7 @@ export function DataTable<T>({
   label,
   menu,
   onRowClick,
+  marked,
   bulk,
   selectable = true,
 }: {
@@ -45,6 +46,8 @@ export function DataTable<T>({
   /** Items of the row's ⋯ menu; `close` hides the menu */
   menu?: (row: T, close: () => void) => ReactNode;
   onRowClick?: (row: T) => void;
+  /** Rows marked from outside, drawn like picked ones (e.g. rows added to the AI's context) */
+  marked?: (row: T) => boolean;
   /** The selection bar for the picked rows: a `SelectionBar` with this screen's actions; `clear` unpicks them */
   bulk?: (picked: T[], clear: () => void) => ReactNode;
   /** Rows can be picked with checkboxes and acted on from the bar; off for tables inside widgets */
@@ -152,7 +155,7 @@ export function DataTable<T>({
           {shownRows.map((r) => {
             const id = rowId(r);
             return (
-              <tr key={id} data-picked={picked.has(id) || undefined} className={onRowClick ? styles.linkRow : undefined} onClick={onRowClick ? () => onRowClick(r) : undefined}>
+              <tr key={id} data-picked={picked.has(id) || marked?.(r) || undefined} className={onRowClick ? styles.linkRow : undefined} onClick={onRowClick ? () => onRowClick(r) : undefined}>
                 {selectable && (
                   <td className={styles.tdCheck} onClick={(e) => e.stopPropagation()}>
                     <Checkbox state={picked.has(id)} label={`Select row ${ids.indexOf(id) + 1}`} onChange={() => toggle(id)} />

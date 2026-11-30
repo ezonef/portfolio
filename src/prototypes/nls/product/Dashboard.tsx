@@ -1,17 +1,20 @@
 "use client";
 
-import { AlertTriangle, ArrowLeft, Percent, BarChart3, ChevronDown, ChevronLeft, ChevronRight, Hash, Info, LayoutGrid, LineChart, Search, Star, Table2, Users, Copy, Ellipsis, GripVertical, Maximize2, Plus, Settings, Trash2, TrendingDown, TrendingUp, Wallet, X, AreaChart } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, Percent, BarChart3, ChevronDown, ChevronLeft, ChevronRight, Hash, Info, LayoutGrid, LineChart, Search, Star, Table2, Users, Copy, Ellipsis, GripVertical, Maximize2, Plus, Settings, Trash2, TrendingDown, TrendingUp, Wallet, X, AreaChart } from "lucide-react";
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { ACCOUNTS, FIELDS, STATUS_TONE, leafNodes, money, type Leaf } from "./data";
 import { Filters, activeCount, emptyFilter, filterWith, matches, type FieldDef, type FilterState } from "./Filters";
 import type { OpenDash, Template } from "./Dashboards";
 import { ColorPicker, colorName, paintStyle } from "./ColorRules";
 import { DataTable } from "./DataTable";
-import { Avatar, MenuRow, Popover, Toggle, dragPanel, FilterButton, CountryFlag, BetaModal, Layer } from "./ui";
+import { Avatar, MenuRow, Popover, SearchPick, Toggle, dragPanel, FilterButton, CountryFlag, BetaModal, Layer } from "./ui";
 import { WORLD, WORLD_DOTS } from "./worldDots";
+import { ThinkingOrb } from "thinking-orbs";
+import { AiWidget, AiWidgetTitle, sizeFor } from "../ai/Widget";
+import { useMaybeAi } from "../ai/store";
 import styles from "./product.module.css";
 
-type Kind = "online" | "roi" | "spend" | "map" | "chart" | "table" | "activity" | "metric" | "trend" | "top" | "alerts" | "geo" | "spark" | "countries" | "buyers" | "launches" | "calendar" | "balance" | "payments" | "donut";
+type Kind = "online" | "roi" | "spend" | "map" | "chart" | "table" | "activity" | "metric" | "trend" | "top" | "alerts" | "geo" | "spark" | "countries" | "buyers" | "launches" | "calendar" | "balance" | "payments" | "donut" | "ai";
 type ChartMode = "line" | "area" | "bars" | "percent";
 type Threshold = { value: string; color: string };
 type MetricId = "spend" | "revenue" | "roas" | "cpa" | "purchases" | "aov";
@@ -111,6 +114,17 @@ const INITIAL: Widget[] = [
   { id: "b5", kind: "activity", c: 5, r: 3, x: 7, y: 7 },
 ];
 const PRESETS: Record<Template, Widget[]> = {
+  // The AI prototype: the numbers a buyer reads, with the AI as one more widget beside them
+  ai: [
+    { id: "k1", kind: "metric", metric: "spend", c: 2, r: 1, x: 0, y: 0 },
+    { id: "k2", kind: "metric", metric: "revenue", c: 2, r: 1, x: 2, y: 0 },
+    { id: "k3", kind: "metric", metric: "roas", c: 2, r: 1, x: 4, y: 0 },
+    { id: "k4", kind: "metric", metric: "cpa", c: 2, r: 1, x: 6, y: 0 },
+    { id: "k5", kind: "trend", c: 8, r: 4, x: 0, y: 1 },
+    // The AI as a tall widget down the right side: a chat in place, opened on a new one
+    { id: "k6", kind: "ai", c: 4, r: 9, x: 8, y: 0 },
+    { id: "k7", kind: "top", c: 8, r: 4, x: 0, y: 5 },
+  ],
   stats: INITIAL,
   // Who is working and where the money goes, the headline numbers on the side, then what changed and by channel
   team: [
@@ -218,6 +232,7 @@ const CATALOG: { kind: Kind; title: string; c: number; r: number }[] = [
   { kind: "top", title: "Top creatives by ROAS", c: 7, r: 5 },
   { kind: "alerts", title: "Needs attention", c: 4, r: 4 },
   { kind: "geo", title: "Spend by geo", c: 5, r: 2 },
+  { kind: "ai", title: "AI assistant", c: 4, r: 5 },
 ];
 const titleOf = (k: Kind) => CATALOG.find((x) => x.kind === k)!.title;
 
@@ -536,9 +551,14 @@ function thresholdColor(w: Widget, v: number) {
 
 function Body({ w }: { w: Widget }) {
   const shared = useContext(Rows);
+  const ai = useMaybeAi();
+  const picking = ai?.picking ?? null;
+  const inCtx = (id: string) => !!picking && !!ai?.threads.find((t) => t.id === picking)?.ctx.some((c) => c.id === id);
   const rows = w.account ? ALL_ROWS.filter((r) => r.account === w.account) : shared;
   const s = stats(rows);
   switch (w.kind) {
+    case "ai":
+      return <AiWidget rows={w.r} />;
     case "metric": {
       const m = METRIC[w.metric ?? "spend"];
       return (
@@ -595,6 +615,8 @@ function Body({ w }: { w: Widget }) {
             selectable={false}
             rows={top}
             rowId={(r) => r.id}
+            onRowClick={picking ? (r) => ai!.addCtx(picking, { id: `row-${r.id}`, kind: "row", label: r.name, rows: [r.id] }) : undefined}
+            marked={picking ? (r) => inCtx(`row-${r.id}`) : undefined}
             columns={[
               { key: "name", label: "Creative", sort: (r) => r.name, render: (r) => <span className={styles.miniName}>{r.name}</span> },
               { key: "account", label: "Account", width: 130, sort: (r) => r.account, render: (r) => r.account },
@@ -811,13 +833,18 @@ type Edge = "n" | "e" | "s" | "w" | "ne" | "nw" | "se" | "sw";
 const EDGES: Edge[] = ["n", "e", "s", "w", "ne", "nw", "se", "sw"];
 const EDGE_CURSOR: Record<Edge, string> = { n: "ns-resize", s: "ns-resize", e: "ew-resize", w: "ew-resize", ne: "nesw-resize", sw: "nesw-resize", nw: "nwse-resize", se: "nwse-resize" };
 const MAX_ROWS = 8;
+/** The AI widget is a chat when tall, so it can grow as far down as the buyer wants */
+const maxRows = (w: Widget) => (w.kind === "ai" ? 40 : MAX_ROWS);
 /** Cards that are one number: no header, and they can be a single row tall */
 const isKpi = (w: Widget) => w.kind === "roi" || w.kind === "spend" || w.kind === "metric" || w.kind === "spark" || w.kind === "balance";
 
 function WidgetContent({ w }: { w: Widget }) {
+  // A tall AI widget is a chat, so its header carries the chat's name
+  const ai = useMaybeAi();
+  const chat = w.kind === "ai" && sizeFor(w.r) === "l" && !!ai;
   return (
     <>
-      {!isKpi(w) && <h3>{w.title ?? titleOf(w.kind)}{w.kind === "alerts" && <AlertTriangle size={15} />}{w.kind === "online" && <em>14</em>}</h3>}
+      {!isKpi(w) && <h3>{w.kind === "ai" && <span className={styles.aiHeadOrb}><ThinkingOrb state="working" size={20} theme="auto" speed={0.85} aria-hidden="true" /></span>}{chat ? <AiWidgetTitle /> : (w.title ?? titleOf(w.kind))}{w.kind === "alerts" && <AlertTriangle size={15} />}{w.kind === "online" && <em>14</em>}</h3>}
       <div className={styles.widgetBody}><Body w={w} /></div>
     </>
   );
@@ -863,7 +890,6 @@ export function Dashboard({
   const [menu, setMenu] = useState<Menu | null>(null);
   // The breadcrumb's dashboard name opens a list of dashboards to jump to
   const [switchEl, setSwitchEl] = useState<HTMLElement | null>(null);
-  const [switchQuery, setSwitchQuery] = useState("");
   // Widget settings and adding widgets are not out yet: their buttons say so instead of opening them
   const [beta, setBeta] = useState<string | null>(null);
   const [full, setFull] = useState<string | null>(null);
@@ -871,6 +897,20 @@ export function Dashboard({
   const scroll = useRef<HTMLDivElement>(null);
   const seq = useRef(100);
   const undoTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  // Picking context for the AI: a click on a widget hands the AI what it shows; rows of a table go one by one
+  const ai = useMaybeAi();
+  const picking = ai?.picking ?? null;
+  const pickedCtx = picking ? (ai?.threads.find((t) => t.id === picking)?.ctx ?? []) : [];
+  const ctxOf = (w: Widget) => {
+    const title = w.title ?? (w.kind === "metric" ? METRIC[w.metric ?? "spend"].label : titleOf(w.kind));
+    const shown = w.account ? ALL_ROWS.filter((r) => r.account === w.account) : rows;
+    const ids =
+      w.kind === "top" ? [...shown].filter((r) => r.spend).sort((a, b) => b.revenue / b.spend - a.revenue / a.spend).slice(0, 8)
+      : w.kind === "alerts" ? shown.filter((r) => (r.purchases && r.spend / r.purchases > CPA_TARGET) || r.status === "Rejected" || (r.budget && r.spend / r.budget > 0.9))
+      : shown;
+    return { id: `w-${w.id}`, kind: "widget" as const, label: title, rows: ids.map((r) => r.id) };
+  };
 
   const current = menu?.id ? items.find((w) => w.id === menu.id) : undefined;
   const fullWidget = items.find((w) => w.id === full);
@@ -1060,7 +1100,7 @@ export function Dashboard({
     const gap = parseFloat(css.columnGap) || 0;
     const rowH = parseFloat(css.gridAutoRows) || 88;
     const track = (box.offsetWidth - gap * (COLUMNS - 1)) / COLUMNS;
-    const tallest = MAX_ROWS * (rowH + gap) - gap;
+    const tallest = maxRows(w) * (rowH + gap) - gap;
     const dirX = edge.includes("e") ? 1 : edge.includes("w") ? -1 : 0;
     const dirY = edge.includes("s") ? 1 : edge.includes("n") ? -1 : 0;
     const start = local(e);
@@ -1087,7 +1127,7 @@ export function Dashboard({
       const rawH = Math.max(rowH, Math.min(tallest, from.h + dirY * (p.y - from.y)));
       setDrag({ id: w.id, x: dirX < 0 ? from.left + from.w - rawW : from.left, y: dirY < 0 ? from.top + from.h - rawH : from.top, w: rawW, h: rawH });
       if (dirX) c = Math.max(2, Math.min(COLUMNS, Math.round((rawW + gap) / (track + gap))));
-      if (dirY) r = Math.max(minRows, Math.min(MAX_ROWS, Math.round((rawH + gap) / (rowH + gap))));
+      if (dirY) r = Math.max(minRows, Math.min(maxRows(w), Math.round((rawH + gap) / (rowH + gap))));
       if (c === now.c && r === now.r) return;
       now = { c, r };
       // Pulling the left or top edge keeps the opposite edge in place
@@ -1131,7 +1171,7 @@ export function Dashboard({
           {onBack ? <button type="button" className={styles.crumbLink} onClick={onBack}>Dashboards</button> : <span>Dashboards</span>}
           <ChevronRight size={14} />
           {onSwitch && dashboards.length ? (
-            <button type="button" className={styles.crumbCurrent} aria-haspopup="menu" aria-expanded={!!switchEl} onClick={(e) => (setSwitchQuery(""), setSwitchEl(switchEl ? null : e.currentTarget))}>
+            <button type="button" className={styles.crumbCurrent} aria-haspopup="menu" aria-expanded={!!switchEl} onClick={(e) => setSwitchEl(switchEl ? null : e.currentTarget)}>
               {dash.title} <ChevronDown size={14} />
             </button>
           ) : (
@@ -1140,15 +1180,16 @@ export function Dashboard({
         </nav>
         {switchEl && (
           <Popover anchor={switchEl} onClose={() => setSwitchEl(null)} width={320}>
-            <div className={styles.popSearch}>
-              <Search size={14} />
-              <input autoFocus value={switchQuery} onChange={(e) => setSwitchQuery(e.target.value)} placeholder="Search dashboards..." aria-label="Search dashboards" />
-            </div>
-            {dashboards.filter((d) => d.title.toLowerCase().includes(switchQuery.trim().toLowerCase())).map((d) => (
-              <MenuRow key={d.id} icon={<BarChart3 size={16} />} selected={d.title === dash.title} onClick={() => (setSwitchEl(null), d.title !== dash.title && onSwitch?.(d))}>
-                {d.title}
-              </MenuRow>
-            ))}
+            <SearchPick
+              items={dashboards.map((d) => ({ id: d.id, label: d.title, icon: <BarChart3 size={16} /> }))}
+              selected={dashboards.find((d) => d.title === dash.title)?.id}
+              onPick={(id) => {
+                const d = dashboards.find((x) => x.id === id)!;
+                setSwitchEl(null);
+                if (d.title !== dash.title) onSwitch?.(d);
+              }}
+              placeholder="Search dashboards..."
+            />
           </Popover>
         )}
         <div className={styles.headTools}>
@@ -1168,9 +1209,22 @@ export function Dashboard({
               data-kpi={isKpi(w) || undefined}
               data-slot={drag?.id === w.id || undefined}
               data-resizing={resizing === w.id || undefined}
+              data-picking={(picking && w.kind !== "ai") || undefined}
+              data-in-context={pickedCtx.some((c) => c.id === `w-${w.id}`) || undefined}
               style={{ gridColumn: `${(w.x ?? 0) + 1} / span ${w.c}`, gridRow: `${(w.y ?? 0) + 1} / span ${w.r}` }}
             >
               <WidgetContent w={w} />
+              {picking && w.kind !== "ai" && (
+                <button
+                  type="button"
+                  className={styles.pickLayer}
+                  data-head={w.kind === "top" || undefined}
+                  aria-pressed={pickedCtx.some((c) => c.id === `w-${w.id}`)}
+                  onClick={() => ai!.addCtx(picking, ctxOf(w))}
+                >
+                  <span>{pickedCtx.some((c) => c.id === `w-${w.id}`) ? <><Check size={14} /> In context</> : <><Plus size={14} /> Add to context</>}</span>
+                </button>
+              )}
               {EDGES.map((edge) => (
                 <span key={edge} className={styles.widgetEdge} data-edge={edge} aria-hidden onPointerDown={(e) => startResize(e, w, edge)} />
               ))}

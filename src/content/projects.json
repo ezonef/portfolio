@@ -14,15 +14,14 @@
   {
     "slug": "nls-ai",
     "number": "02",
-    "title": "NLS AI — actions you can trust",
-    "description": "An AI agent with sources, approval, undo and the user’s own permissions.",
+    "title": "NLS AI — metrics, read for the buyer",
+    "description": "An AI that reads related metrics, takes context from the dashboard and follows the buyer’s own rules.",
     "recent": true,
-    "cover": "/images/cases/nls-ai/cover.png",
+    "cover": "/images/cases/nls-ai/cover.webp",
     "tags": [
       "AI",
       "B2B"
-    ],
-    "hidden": true
+    ]
   },
   {
     "slug": "spike-product",

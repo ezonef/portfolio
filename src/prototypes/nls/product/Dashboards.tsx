@@ -9,7 +9,7 @@ import type { Leaf } from "./data";
 import { SelectionBar, TagList, applyChanges } from "./SelectionBar";
 import styles from "./product.module.css";
 
-export type Template = "stats" | "team" | "simple" | "budget" | "daily" | "launches" | "blank";
+export type Template = "stats" | "team" | "simple" | "budget" | "daily" | "launches" | "blank" | "ai";
 export type OpenDash = { id: string; title: string; template: Template; account: string | null };
 
 type Category = "popular" | "stats" | "team" | "creatives" | "blank";

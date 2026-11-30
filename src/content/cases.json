@@ -784,146 +784,330 @@
     ]
   },
   "nls-ai": {
-    "headline": "An AI that touches money has to ask first.",
-    "lead": "A focused look at one NLS feature: an agent that explains a drop in results, proposes a change, and never moves a budget without a clear, reversible decision.",
-    "role": "Product Designer · AI interaction, permissions, states",
+    "headline": "AI that reads the metrics, so the buyer can decide.",
+    "lead": "In NLS the AI is not the product’s main feature. It takes a number that moved, walks it back through the metrics it is made of, finds the link that broke and leaves the decision to the media buyer. The buyer points it at the data and teaches it their own thresholds.",
+    "role": "Product Designer · AI interaction, context, states",
     "story": [
       {
-        "id": "bc031",
+        "id": "ai001",
         "type": "h2",
         "text": "Context"
       },
       {
-        "id": "bc032",
+        "id": "ai002",
         "type": "text",
-        "text": "Most AI in analytics stops at a summary. In NLS the agent can reach real actions, like pausing a flow or moving budget. That makes one wrong answer expensive, so the interface matters more than the model."
+        "text": "A buyer’s result is never one number. CPA is a product of the whole funnel: what the auction charges for an impression, how many people click, how many of them buy. When CPA moves, any link in that chain could be the cause, and each cause asks for a different action."
       },
       {
-        "id": "bc033",
+        "id": "ai010",
+        "type": "label",
+        "text": "How the metrics depend on each other"
+      },
+      {
+        "id": "ai011",
+        "type": "numbered",
+        "text": "CPM is the price of a thousand impressions. It moves with the auction: competition, season, audience size."
+      },
+      {
+        "id": "ai012",
+        "type": "numbered",
+        "text": "CTR turns impressions into clicks, so CPC = CPM ÷ (1000 × CTR). CTR is the creative’s part, and it falls as frequency grows and the audience tires."
+      },
+      {
+        "id": "ai013",
+        "type": "numbered",
+        "text": "Landing CR turns clicks into orders, so CPA = CPC ÷ CR. This part happens after the click: the page, the offer, the price."
+      },
+      {
+        "id": "ai014",
+        "type": "numbered",
+        "text": "ROAS = order value ÷ CPA. With the order value flat, ROAS mirrors CPA; when orders get bigger, ROAS can grow while CPA rises."
+      },
+      {
+        "id": "ai015",
+        "type": "text",
+        "text": "Put together, CPA = CPM ÷ (1000 × CTR × CR). In the prototype’s main example CPM is up 11%, CTR slipped from 1.9% to 1.8% and landing CR fell 14%. That gives 1.11 ÷ (0.95 × 0.86) ≈ 1.36: CPA up 36%, ROAS down about 1.6. The biggest single share is the landing page, not the auction."
+      },
+      {
+        "id": "ai016",
+        "type": "label",
+        "text": "One number, three diagnoses"
+      },
+      {
+        "id": "ai017",
+        "type": "bullet",
+        "text": "CPM up, CTR and CR flat: the auction got pricier. A bid or audience question, nothing is broken."
+      },
+      {
+        "id": "ai018",
+        "type": "bullet",
+        "text": "CTR down with frequency over 3: the creative is worn out. Rotate it, the page is fine."
+      },
+      {
+        "id": "ai019",
+        "type": "bullet",
+        "text": "CTR holds, CR down: the problem is after the click. Raising the bid here only buys more traffic for a page that doesn’t sell."
+      },
+      {
+        "id": "ai020",
+        "type": "text",
+        "text": "On top of that, small numbers lie. A creative that spent $80 can show any ROAS. A day of spend scaling makes CPA rise even when nothing is wrong: spend +12% against purchases +9% is +3% CPA by arithmetic alone. Platform revenue also differs from confirmed revenue after returns."
+      },
+      {
+        "id": "ai003",
         "type": "label",
         "text": "Problem"
       },
       {
-        "id": "bc034",
+        "id": "ai004",
         "type": "bullet",
-        "text": "A confident answer with no visible evidence can’t be checked."
+        "text": "A chat that “does things for you” asks for trust it hasn’t earned, especially near budgets."
       },
       {
-        "id": "bc035",
+        "id": "ai005",
         "type": "bullet",
-        "text": "An action taken in chat is easy to approve by accident and hard to trace."
+        "text": "An answer without the chain behind it can’t be checked, and the wrong link means the wrong action."
       },
       {
-        "id": "bc036",
+        "id": "ai006",
         "type": "bullet",
-        "text": "The agent must never be able to do more than the person using it."
+        "text": "Every buyer has their own thresholds: when a creative is old enough to judge, what ROAS is too low, when frequency is too high. A generic AI ignores them."
       },
       {
-        "id": "bc037",
+        "id": "ai007",
         "type": "label",
         "text": "Principle"
       },
       {
-        "id": "bc038",
+        "id": "ai008",
         "type": "text",
-        "text": "The AI proposes, the person decides, and the product remembers."
+        "text": "The AI is a parser of related metrics, not a decision maker. It decomposes the number that moved, shows each link with its change, cites the buyer’s rule that decided the reading, and stops at the options. Nothing in the account changes until the buyer acts."
+      },
+      {
+        "id": "ai021",
+        "type": "label",
+        "text": "How it reads"
+      },
+      {
+        "id": "ai022",
+        "type": "numbered",
+        "text": "Scope: only what the buyer handed over. A widget, an account, single rows; nothing means all accounts."
+      },
+      {
+        "id": "ai031",
+        "type": "numbered",
+        "text": "Sources: CPM and CTR from the ad platforms, clicks and landing CR from the tracker, revenue after returns."
+      },
+      {
+        "id": "ai032",
+        "type": "numbered",
+        "text": "Chain: each metric with its value, its change and what it means, in the order one drives the next."
+      },
+      {
+        "id": "ai033",
+        "type": "numbered",
+        "text": "Rules: the buyer’s thresholds filter the reading. Under $300 spent is “too early”, ROAS under 2× after that is “a candidate to pause”, frequency over 3 is fatigue. Turn a rule off and the same data reads differently."
+      },
+      {
+        "id": "ai034",
+        "type": "numbered",
+        "text": "Options: two or three next moves, each tied to a link in the chain. Picking one records the decision, it doesn’t execute it."
       }
     ],
     "steps": [
       {
-        "title": "From answer to action",
+        "title": "Chat",
         "screen": "",
-        "backdrop": "#14120e",
-        "hint": "ask, approve, undo",
+        "backdrop": "/images/cases/nls-ai/backdrop.jpg",
+        "hint": "ask “Why did CPA rise?”, then type / or @",
+        "prototype": "nls-ai-chat",
         "body": [
           {
-            "id": "bc039",
+            "id": "ac01",
             "type": "text",
-            "text": "Ask the agent, approve the change, then undo it. The whole path runs in one conversation."
+            "text": "The AI has its own page, like any chat. Every answer has the same shape, so the buyer knows where to look."
           },
           {
-            "id": "bc040",
+            "id": "ac02",
             "type": "numbered",
-            "text": "The answer names its sources."
+            "text": "While it works, one line says what it is reading: which ads, from which accounts."
           },
           {
-            "id": "bc041",
+            "id": "ac03",
             "type": "numbered",
-            "text": "The proposal shows before and after."
+            "text": "A short reading in plain words."
           },
           {
-            "id": "bc042",
+            "id": "ac04",
             "type": "numbered",
-            "text": "Nothing changes until you approve."
+            "text": "The metrics that moved together, in the order one drives the next."
           },
           {
-            "id": "bc043",
+            "id": "ac05",
             "type": "numbered",
-            "text": "Undo restores the saved state."
+            "text": "The rule from the buyer’s playbook that shaped the reading."
+          },
+          {
+            "id": "ac06",
+            "type": "numbered",
+            "text": "Options under “Your call”. Picking one only records the decision: nothing changes in the account."
+          },
+          {
+            "id": "ac07",
+            "type": "label",
+            "text": "The input"
+          },
+          {
+            "id": "ac08",
+            "type": "bullet",
+            "text": "“/” lists ready questions and “@” lists skills. The typed part stays bright, arrows and Enter pick."
+          },
+          {
+            "id": "ac09",
+            "type": "bullet",
+            "text": "“Rule: …” teaches the AI in the chat itself. The rule goes to the playbook and is cited from then on."
+          },
+          {
+            "id": "ac10",
+            "type": "bullet",
+            "text": "Questions worth asking next sit over the input once an answer is in."
+          },
+          {
+            "id": "ac11",
+            "type": "bullet",
+            "text": "Text and attached files stay with each chat: go to another chat and back, the draft is still there."
+          },
+          {
+            "id": "ac12",
+            "type": "bullet",
+            "text": "Under the input: the model, how hard it thinks, and a ring for today’s limit."
+          },
+          {
+            "id": "ac13",
+            "type": "label",
+            "text": "Settings"
+          },
+          {
+            "id": "ac14",
+            "type": "text",
+            "text": "Everything the buyer sets once lives in one window: models, what the AI may read, memory, skills, permissions. The switches are real: turn off suggested options or the reading line and the next answer changes."
           }
-        ],
-        "prototype": "nls-agent"
+        ]
       },
       {
-        "title": "The agent has your permissions",
+        "title": "Context",
         "screen": "",
-        "backdrop": "#14120e",
-        "hint": "try Read only",
+        "backdrop": "/images/cases/nls-ai/backdrop.jpg",
+        "hint": "open Context, or pick rows on the dashboard",
+        "prototype": "nls-ai-context",
         "body": [
           {
-            "id": "bc044",
+            "id": "ax01",
             "type": "text",
-            "text": "Switch to Read only and run the same request. The agent still explains the problem, but it can’t act."
+            "text": "The AI reads only what it is given. The buyer gives it data in the way that suits the moment."
           },
           {
-            "id": "bc045",
-            "type": "label",
-            "text": "Why"
+            "id": "ax02",
+            "type": "bullet",
+            "text": "From the chat: the Context menu groups widgets, accounts and creatives, with a count of what is in. One search looks through all of them."
           },
           {
-            "id": "bc046",
+            "id": "ax03",
+            "type": "bullet",
+            "text": "Each group is a picker: what is in sits in the search as badges and leaves the list. Arrows walk badges and rows, Enter adds, Backspace takes off, ← and → go back. Resting on a group opens it, as hovering does."
+          },
+          {
+            "id": "ax04",
+            "type": "bullet",
+            "text": "On the dashboard: every widget becomes a target and a table gives its rows one by one. What is picked gets the selected fill."
+          },
+          {
+            "id": "ax05",
+            "type": "bullet",
+            "text": "A bar at the bottom holds only what was picked this time. Past three, the rest fold into +N, each with a way out."
+          },
+          {
+            "id": "ax06",
             "type": "text",
-            "text": "The agent inherits the rights of the person using it. A read-only user can’t reach a budget through the chat when the interface wouldn’t let them do it directly."
+            "text": "Pointing is faster and more exact than describing the data in words."
           }
-        ],
-        "prototype": "nls-agent"
+        ]
+      },
+      {
+        "title": "Dashboard",
+        "screen": "",
+        "backdrop": "/images/cases/nls-ai/backdrop.jpg",
+        "hint": "ask in the widget, then drag it shorter",
+        "prototype": "nls-ai-widget",
+        "body": [
+          {
+            "id": "ad01",
+            "type": "text",
+            "text": "On a dashboard the AI is one widget among the others, and its height decides how it talks."
+          },
+          {
+            "id": "ad02",
+            "type": "bullet",
+            "text": "Tall, the whole conversation stays in the widget, like a chat."
+          },
+          {
+            "id": "ad03",
+            "type": "bullet",
+            "text": "Small, it shrinks to the input, two options and +N. The answer opens in a panel that follows the widget while the dashboard scrolls and closes on Escape or a click outside."
+          },
+          {
+            "id": "ad04",
+            "type": "bullet",
+            "text": "The widget’s chat can be renamed in place or switched to any other chat."
+          },
+          {
+            "id": "ad05",
+            "type": "text",
+            "text": "The same chat also opens as a side panel from anywhere in NLS and expands to the full page without losing the conversation."
+          }
+        ]
       }
     ],
     "outcome": [
       {
-        "id": "bc047",
+        "id": "ai023",
         "type": "h2",
         "text": "What it changes"
       },
       {
-        "id": "bc048",
+        "id": "ai024",
         "type": "text",
-        "text": "The feature earns trust through its states rather than through a promise of accuracy. Every action can be checked before, traced during and reversed after."
+        "text": "The AI moves from the centre of the product to its edge. It saves the buyer the work of connecting numbers by hand, and the decisions stay with the person who answers for the budget."
       },
       {
-        "id": "bc049",
+        "id": "ai025",
         "type": "bullet",
-        "text": "Sources turn an opinion into something a buyer can verify."
+        "text": "Answers can be checked: every reading shows the metrics behind it and the rule it used."
       },
       {
-        "id": "bc050",
+        "id": "ai026",
         "type": "bullet",
-        "text": "The audit log marks what the AI initiated and who approved it."
+        "text": "The AI adapts to the buyer, not the other way round: rules are taught in the chat and edited in the playbook."
       },
       {
-        "id": "bc051",
+        "id": "ai027",
         "type": "bullet",
-        "text": "Automation can grow later on the same rules: limits, an allowlist of actions and an instant stop."
+        "text": "The same chat works as a page, a side panel, a widget and on data picked from the dashboard."
       },
       {
-        "id": "bc052",
+        "id": "ai030",
+        "type": "bullet",
+        "text": "The small things are done to the end: drafts kept per chat, full keyboard control in menus, states for thinking, empty and decided."
+      },
+      {
+        "id": "ai028",
         "type": "label",
         "text": "Note"
       },
       {
-        "id": "bc053",
+        "id": "ai029",
         "type": "text",
-        "text": "The prototype runs on test data."
+        "text": "The prototype runs on test data with scripted answers."
       }
     ]
   },
