@@ -1,0 +1,40 @@
+/* A case over the page it was opened from; the particle layer (z 300) plays on top of it.
+   Every case built so far has its own layer: hidden until opened, hidden again (still built) after closing. */
+.layer {
+  position: fixed;
+  z-index: 250;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-bg-page);
+  visibility: hidden;
+  pointer-events: none;
+}
+.layer[data-on] {
+  visibility: visible;
+  pointer-events: auto;
+}
+/* Closing: the case fades away just as it faded in, the page showing through under the particles flying back */
+.layer[data-leaving] {
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  transition: opacity 0.5s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .layer[data-leaving] {
+    transition: none;
+  }
+}
+
+/* Opened from a card: the case is open but unseen while the glyphs form its screen over the page,
+   then it fades in over everything as they melt into it — the page goes only once the case is there */
+.layer[data-phase="wait"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.layer[data-phase="in"] {
+  opacity: 1;
+  will-change: opacity;
+  transition: opacity 0.5s ease-in-out;
+}

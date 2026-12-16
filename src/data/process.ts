@@ -1,10 +1,10 @@
+import type { WallCard } from "@/components/site/CardWall/CardWall";
 /**
  * My design process — the page's words. Everything in [brackets] is a placeholder: replace it with your own.
  * Layout: src/app/process/page.tsx. Illustrations are Hairline figures (public/hairline).
  */
 
 export const processHero = {
-  tag: "My design process",
   title: ["I design the system.", "The screens follow."],
   lead: "Most of my time goes into framing the problem and the rules behind an interface. Once those are written down, screens come fast — and every state is already covered.",
 };
@@ -116,60 +116,45 @@ export const steps: Step[] = [
   },
 ];
 
-/** Bento: work that runs on AI alone, each through a skill that holds my rules */
+/** What a team gets from working with me: their product gets better without their process breaking */
 export const skills = {
-  tag: "Skills",
-  title: ["The rest runs on skills.", "I check the output."],
-  text: "These jobs go to AI end to end, but never raw: each runs through a skill with my rules in it, so what comes back already looks like my work — in a fraction of the time.",
+  tag: "What you get",
+  title: ["I improve your product.", "I don't rebuild it."],
+  text: "You keep your team, your process and your users' habits. I add what moves your numbers — and fit my work around the way you like to work.",
   items: [
+    { kind: "plain", scene: "workflow", kicker: "Your process", name: "Your tools, your sprints", stat: "I add on top" },
     {
-      art: "component",
-      name: "Component architecture",
-      skill: "figma-component-architect",
-      text: "Builds Figma components with private primitives, slots, variables and every size — the way I would.",
-      saves: "days → an hour",
-      size: "wide",
+      kind: "accent",
+      tone: "a",
+      scene: "addons",
+      name: "Better, not different",
+      text: "New features slot into the app your users already know — same look, same habits, nothing to relearn.",
     },
     {
-      art: "audit",
-      name: "Design audit",
-      skill: "audit-suite",
-      text: "Naming, contrast, spacing and missing states, checked against the system.",
-      saves: "a day → minutes",
-      size: "wide",
+      kind: "metric",
+      kicker: "Your metrics",
+      name: "Your metric sets the goal",
+      figure: "2×",
+      caption: "card activations — the one number the team asked to move. I work on what you need, not on ideas you didn't ask for.",
+      before: 31,
+      after: 64,
     },
     {
-      art: "edge",
-      name: "Edge cases",
-      skill: "break-ui",
-      text: "Worst-case data: long names, empty lists, huge numbers.",
-      saves: "hours → minutes",
-      size: "small",
+      kind: "accent",
+      tone: "b",
+      scene: "setup",
+      name: "Your setup stays. I add to it.",
+      text: "Your process, your team and your release rhythm stay as they are — I add improvements on top. Nothing to migrate, nothing to relearn.",
     },
     {
-      art: "prototype",
-      name: "Prototypes in code",
-      skill: "Claude Code",
-      text: "Clickable front end on test data — this site included.",
-      saves: "weeks → days",
-      size: "small",
+      kind: "statement",
+      note: "How I start",
+      name: "Your problem first. Pixels second.",
+      text: "Before any screen I find out what is actually broken — and fix that, not what looks old.",
     },
-    {
-      art: "figure",
-      name: "Illustrations",
-      skill: "hairline",
-      text: "Live line figures, like the ones on this page.",
-      saves: "days → an hour",
-      size: "small",
-    },
-  ] as {
-    art: "component" | "audit" | "edge" | "prototype" | "figure";
-    name: string;
-    skill: string;
-    text: string;
-    saves: string;
-    size: "small" | "wide";
-  }[],
+    { kind: "plain", scene: "week", kicker: "Predictable", name: "A demo every week", stat: "No surprises" },
+    { kind: "plain", scene: "validation", kicker: "Less risk", name: "Tested before it's built", stat: "Less rework" },
+  ] as WallCard[],
 };
 
 export const collaborationIntro = "Short loops and written decisions, so the team always knows where the design is.";

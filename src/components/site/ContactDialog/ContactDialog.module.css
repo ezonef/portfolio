@@ -1,0 +1,69 @@
+/* The dialog is the scrim's hit area; the card inside is the contact panel's surface */
+.dialog {
+  width: min(760px, 100% - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  overflow: visible;
+
+  opacity: 0;
+  transition:
+    opacity var(--duration-popover-out) var(--ease-out),
+    transform var(--duration-popover-out) var(--ease-out),
+    overlay var(--duration-popover-out) allow-discrete,
+    display var(--duration-popover-out) allow-discrete;
+}
+.dialog[open] {
+  opacity: 1;
+  transition-duration: var(--duration-popover-in);
+}
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog {
+    transform: scale(0.97);
+  }
+  .dialog[open] {
+    transform: none;
+  }
+  @starting-style {
+    .dialog[open] {
+      transform: scale(0.97);
+    }
+  }
+}
+.dialog::backdrop {
+  background: var(--color-bg-scrim);
+}
+
+.card {
+  position: relative;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-popover);
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-popover);
+}
+.close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+}
+/* the card's status line moves left of the × */
+.card > :nth-child(2) {
+  padding-right: 64px;
+}
+
+/* the dialog takes focus on open; it is not a control, so no ring on it (the site's ring is a box-shadow) */
+.dialog:focus,
+.dialog:focus-visible {
+  outline: none;
+  box-shadow: none;
+}

@@ -1,17 +1,33 @@
-/* Figma: Template/Case → Body — story 616 + gap 64 + screen panel (fills the rest) */
+/* Case body: the screen panel (live prototype) first, the story in one column under it */
 .body {
   display: flex;
-  align-items: flex-start;
-  gap: 64px;
-  padding-left: 40px;
+  flex-direction: column;
 }
 
 .story {
-  flex: 0 0 616px;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
-  padding-block: 72px 96px;
+  padding: 56px 20px 96px;
   color: var(--color-text-secondary);
+}
+/* Section rhythm of the story: short headings, roomy text */
+.story :global(.heading-h1) {
+  font-size: 40px;
+  letter-spacing: -1.2px;
+  line-height: 1.08;
+}
+.story :global(.heading-h2) {
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.44px;
+  color: var(--color-text-primary);
+}
+.story :global(.body-m) {
+  font-size: 18px;
+  line-height: 1.5;
 }
 .eyebrow {
   margin-bottom: 20px;
@@ -57,27 +73,15 @@
 }
 
 .next {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 72px;
-  padding-block: 24px;
-  border-block: 1px solid var(--color-border-strong);
-  color: var(--color-text-primary);
-}
-@media (hover: hover) and (pointer: fine) {
-  .next:hover :global(.heading-h3) {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
+  align-self: flex-start;
+  margin-top: 56px;
 }
 
-/* Screen panel — sticks under the case nav while the story scrolls */
+/* Screen panel — the full width of the page */
 .panel {
-  flex: 1 1 0;
+  position: relative;
+  width: 100%;
   min-width: 0;
-  position: sticky;
-  top: 56px;
 }
 .stage {
   position: relative;
@@ -385,6 +389,46 @@
   filter: none;
 }
 
+/* ---------- desktop: the case block is the window — the backdrop edge to edge, the steps under it ---------- */
+@media (min-width: 1025px) {
+  .panel:not(:has(> .stageWrap[data-full])) {
+    display: flex;
+    flex-direction: column;
+    height: max(100svh, 600px);
+  }
+  .stageWrap:not([data-full]) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .stageWrap:not([data-full]) .stage {
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: auto;
+    /* the screen's box: as large as fits under the fixed case bar, above the steps (~132px) */
+    --box-w: min(100vw - 80px, 1200px, (max(100svh, 600px) - 132px - 80px) * 1200 / 809);
+    --box-h: calc(var(--box-w) * 809 / 1200);
+  }
+  .stageWrap:not([data-full]) .screens {
+    inset: 0;
+    width: calc(var(--box-w) * 0.86);
+    height: calc(var(--box-h) * 0.86);
+    margin: auto;
+  }
+  /* a live prototype is a window of the box's size, with or without a photo: the backdrop runs full width, the case doesn't */
+  .stageWrap:not([data-full]) .screens[data-fill] {
+    width: calc(var(--box-w) - 80px);
+    height: calc(var(--box-h) - 80px);
+    overflow: hidden;
+    border-radius: 12px;
+  }
+  /* the description card stays under the fixed case bar */
+  .stageWrap:not([data-full]) .notes {
+    max-height: calc(100% - 56px - 80px);
+  }
+}
+
 /* ---------- fullscreen ---------- */
 /* The sticky panel is its own stacking context, so it has to rise above the site header too */
 .panel:has(> .stageWrap[data-full]) {
@@ -437,19 +481,12 @@
 
 @media (max-width: 1024px) {
   .body {
-    flex-direction: column-reverse;
-    padding-left: 0;
-    gap: 0;
+    padding-top: 0;
   }
   .panel {
-    position: static;
     width: 100%;
   }
   .story {
-    flex-basis: auto;
-    width: 100%;
-    max-width: 680px;
-    padding-inline: 20px;
     padding-top: 48px;
   }
   .player,

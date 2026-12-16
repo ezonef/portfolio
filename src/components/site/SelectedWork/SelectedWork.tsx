@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useOpenCase } from "@/components/site/CaseTransition/CaseTransition";
 import { Chip } from "@/components/ui/Chip/Chip";
 import { IconButton } from "@/components/ui/IconButton/IconButton";
 import { ProjectCard } from "@/components/ui/ProjectCard/ProjectCard";
@@ -21,6 +22,7 @@ export function SelectedWork() {
   const [filter, setFilter] = useState<ProjectFilter>("all");
   const [index, setIndex] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
+  const openCase = useOpenCase();
   const list = filterProjects(filter);
   const pad = (n: number) => String(n).padStart(2, "0");
   const last = Math.max(0, list.length - 1);
@@ -148,6 +150,7 @@ export function SelectedWork() {
           ref={trackRef}
           className={styles.track}
           onScroll={sync}
+          onClickCapture={openCase}
           data-reveal={reveal}
           style={{ "--rise": `${Math.round(rise)}ms`, "--overlap": OVERLAP } as CSSProperties}
         >
