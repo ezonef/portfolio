@@ -1,5 +1,10 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
+import { CaseOverlay, type CaseEntry } from "@/components/site/CaseOverlay/CaseOverlay";
+import { CaseTransition } from "@/components/site/CaseTransition/CaseTransition";
+import { SiteFooter } from "@/components/site/SiteFooter/SiteFooter";
+import { getCase, nextProject } from "@/data/cases";
+import { caseEyebrow, projects } from "@/data/projects";
 import { PhoneGate } from "@/components/site/PhoneGate/PhoneGate";
 import "@/styles/fonts.css";
 import "./globals.css";
@@ -11,6 +16,26 @@ export const metadata: Metadata = {
   title: "Mykyta Sharapaniuk — Product designer",
   description: "Design systems, admin panels and iOS apps. Complex products, made simple to use.",
 };
+
+/** Every case, ready to open over the page a card is on */
+const CASES: Record<string, CaseEntry> = Object.fromEntries(
+  projects.map((p) => {
+    const next = nextProject(p);
+    return [
+      p.slug,
+      {
+        number: p.number,
+        total: String(projects.length).padStart(2, "0"),
+        view: {
+          study: getCase(p),
+          eyebrow: caseEyebrow(p.number, p),
+          tags: p.tags,
+          next: { href: `/projects/${next.slug}`, number: next.number, title: next.title },
+        },
+      },
+    ];
+  }),
+);
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -30,6 +55,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <PhoneGate />
         {children}
+        <CaseOverlay cases={CASES} footer={<SiteFooter />} />
+        <CaseTransition />
         {/* Cookieless visitor stats; reports only from the Vercel deployment */}
         <Analytics />
       </body>

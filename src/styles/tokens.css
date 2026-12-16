@@ -31,6 +31,10 @@
   --green-600: #24935c;
   --green-700: #1d7a4b;
   --red-500: #e5484d;
+  /* the particle gradient: violet → pink → orange */
+  --violet-500: #8061ff;
+  --pink-500: #f25ca8;
+  --orange-400: #ff8f38;
   --alpha-ink-70: rgb(14 14 14 / 70%);
   --alpha-transparent: transparent;
 
@@ -102,6 +106,8 @@
   --color-icon-accent: var(--stone-950);
 
   --color-border-strong: var(--stone-950);
+  /* between subtle and strong: an outline that is there but does not pull the eye */
+  --color-border-muted: var(--stone-400);
   --color-border-subtle: var(--stone-300);
   --color-border-inverse-subtle: var(--stone-900);
   --color-border-accent: var(--stone-950);
@@ -119,7 +125,7 @@
   --size-control-m: var(--space-48);
   --size-control-s: var(--space-40);
   --size-control-xs: var(--space-32);
-  --size-chip: var(--space-44);
+  --size-chip: 36px;
   --size-field: var(--space-56);
   --size-icon-tile: var(--space-32);
   --spacing-control-m-x: var(--space-22);
@@ -138,6 +144,7 @@
   --spacing-card-inset: var(--space-12);
   --spacing-card-gap: var(--space-16);
   --radius-control: var(--space-6);
+  --radius-pill: 999px;
   --radius-popover: var(--space-12);
   --radius-card: var(--radius-none);
   --border-width-default: var(--space-1);
@@ -151,7 +158,7 @@
   --component-button-secondary-bg-hover: var(--color-bg-action-secondary-hover);
   --component-button-secondary-text: var(--color-text-primary);
   --component-button-secondary-icon: var(--color-icon-primary);
-  --component-button-secondary-border: var(--color-border-strong);
+  --component-button-secondary-border: var(--color-border-muted);
   --component-button-ghost-bg-default: var(--color-bg-action-ghost-default);
   --component-button-ghost-bg-hover: var(--color-bg-action-ghost-hover);
   --component-button-ghost-text: var(--color-text-primary);
@@ -164,12 +171,13 @@
   --component-button-soft-bg-default: var(--color-bg-action-soft-default);
   --component-button-soft-bg-hover: var(--color-bg-action-soft-hover);
   --component-button-soft-text: var(--color-text-primary);
-  --component-button-height-m: var(--size-control-m);
-  --component-button-height-s: var(--size-control-s);
+  /* buttons sit a step lower than other controls: M is 40, S is 32 */
+  --component-button-height-m: var(--size-control-s);
+  --component-button-height-s: var(--size-control-xs);
   --component-button-padding-x-m: var(--spacing-control-m-x);
   --component-button-padding-x-s: var(--spacing-control-s-x);
   --component-button-gap: var(--spacing-control-gap);
-  --component-button-radius: var(--radius-control);
+  --component-button-radius: var(--radius-pill);
 
   /* ---------- component: icon-button ---------- */
   --component-icon-button-primary-bg-default: var(--color-bg-action-primary-default);
@@ -184,7 +192,7 @@
   --component-icon-button-ghost-icon: var(--color-icon-primary);
   --component-icon-button-size-m: var(--size-control-m);
   --component-icon-button-size-s: var(--size-control-s);
-  --component-icon-button-radius: var(--radius-control);
+  --component-icon-button-radius: var(--radius-pill);
 
   /* ---------- component: ascii-band (home hero art) ---------- */
   --component-ascii-band-tertiary: var(--color-text-tertiary);
@@ -211,11 +219,11 @@
   /* soft chip — Figma: Projects modal quick chips (override on Chip: grey 13% fill, no border, r 11) */
   --component-chip-soft-bg-default: rgb(168 168 168 / 13%);
   --component-chip-soft-bg-hover: rgb(168 168 168 / 24%);
-  --component-chip-soft-radius: 11px;
+  --component-chip-soft-radius: var(--radius-pill);
   --component-chip-height: var(--size-chip);
   --component-chip-padding-x: var(--spacing-chip-x);
   --component-chip-gap: var(--spacing-control-gap);
-  --component-chip-radius: var(--radius-control);
+  --component-chip-radius: var(--radius-pill);
 
   /* ---------- component: tag ---------- */
   --component-tag-outline-bg: var(--color-bg-page);
@@ -278,9 +286,43 @@
   --component-project-card-gap: var(--spacing-card-gap);
   --component-project-card-inset: var(--spacing-card-inset);
 
+  /* ---------- component: card-wall ---------- */
+  --component-card-wall-bg: var(--color-bg-raised);
+  --component-card-wall-text: var(--color-text-primary);
+  --component-card-wall-text-muted: var(--color-text-secondary);
+  --component-card-wall-bubble-bg: var(--color-bg-inverse);
+  --component-card-wall-bubble-text: var(--color-text-on-inverse);
+  --component-card-wall-bubble-meta: var(--color-text-on-inverse-muted);
+  --component-card-wall-ghost-border: var(--color-border-subtle);
+  --component-card-wall-ghost-text: var(--color-text-secondary);
+  /* accent cards: the whole card is the particle gradient, soft and grainy, a shade deeper at the foot where the text sits; brighter in light theme, deep in dark */
+  --component-card-wall-accent-bg:
+    linear-gradient(180deg, transparent 50%, rgb(24 12 40 / 32%) 100%),
+    radial-gradient(80% 60% at 18% 12%, var(--violet-500), transparent 72%),
+    radial-gradient(70% 60% at 98% 46%, var(--pink-500), transparent 70%),
+    radial-gradient(90% 55% at 35% 100%, var(--orange-400), transparent 72%),
+    linear-gradient(160deg, #6a56e6 0%, #c05aa0 55%, #d97a48 100%);
+  --component-card-wall-accent-bg-alt:
+    linear-gradient(180deg, transparent 50%, rgb(24 12 40 / 32%) 100%),
+    radial-gradient(80% 60% at 85% 10%, var(--orange-400), transparent 72%),
+    radial-gradient(70% 60% at 5% 45%, var(--pink-500), transparent 70%),
+    radial-gradient(90% 55% at 65% 100%, var(--violet-500), transparent 72%),
+    linear-gradient(200deg, #d97a48 0%, #c05aa0 50%, #6a56e6 100%);
+  --component-card-wall-accent-text: var(--white);
+  --component-card-wall-accent-text-muted: rgb(255 255 255 / 72%);
+  --component-card-wall-accent-bubble-bg: var(--white);
+  --component-card-wall-accent-bubble-text: var(--stone-950);
+  --component-card-wall-accent-bubble-meta: var(--stone-550);
+  --component-card-wall-accent-ghost-border: rgb(255 255 255 / 50%);
+  --component-card-wall-accent-ghost-text: var(--white);
+
   /* ---------- component: site-header / site-footer ---------- */
-  --component-site-header-bg: var(--color-bg-page);
-  --component-site-header-border: var(--color-border-subtle);
+  /* the bar itself has no fill: its groups float as pills over whatever is under them */
+  --component-site-header-bg: transparent;
+  --component-site-header-border: transparent;
+  --component-site-header-pill-bg: var(--color-bg-page);
+  --component-site-header-pill-border: var(--color-border-subtle);
+  --component-site-header-pill-shadow: 0 6px 18px rgb(0 0 0 / 8%);
   --component-site-header-logo: var(--color-text-primary);
   --component-site-header-accent: var(--color-icon-accent);
   --component-site-header-status-dot: #15803d;
@@ -332,11 +374,24 @@
  */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    /* accent cards: deep tones in dark theme */
+    --component-card-wall-accent-bg:
+      linear-gradient(180deg, rgb(8 6 16 / 10%) 0%, rgb(8 6 16 / 60%) 100%),
+      radial-gradient(70% 55% at 18% 12%, rgb(128 97 255 / 75%), transparent 72%),
+      radial-gradient(60% 55% at 98% 46%, rgb(242 92 168 / 55%), transparent 70%),
+      radial-gradient(80% 50% at 35% 100%, rgb(255 143 56 / 40%), transparent 72%),
+      linear-gradient(160deg, #241a5e 0%, #4a1c44 55%, #4a2412 100%);
+    --component-card-wall-accent-bg-alt:
+      linear-gradient(180deg, rgb(8 6 16 / 10%) 0%, rgb(8 6 16 / 60%) 100%),
+      radial-gradient(70% 55% at 85% 10%, rgb(255 143 56 / 60%), transparent 72%),
+      radial-gradient(60% 55% at 5% 45%, rgb(242 92 168 / 55%), transparent 70%),
+      radial-gradient(80% 50% at 65% 100%, rgb(128 97 255 / 50%), transparent 72%),
+      linear-gradient(200deg, #4a2412 0%, #4a1c44 50%, #241a5e 100%);
     color-scheme: dark;
 
     --component-site-header-status-dot: #b6ff3c;
 
-    --color-bg-page: var(--stone-975);
+    --color-bg-page: var(--stone-1050);
     --color-bg-raised: var(--stone-925);
     --color-bg-surface: var(--stone-925);
     --color-bg-muted: var(--stone-850);
@@ -375,6 +430,7 @@
     --color-icon-accent: var(--stone-100);
 
     --color-border-strong: var(--stone-100);
+    --color-border-muted: var(--stone-750);
     --color-border-subtle: var(--stone-800);
     --color-border-inverse-subtle: var(--stone-300);
     --color-border-accent: var(--stone-100);
@@ -404,11 +460,23 @@
   }
 }
 :root[data-theme="dark"] {
+  --component-card-wall-accent-bg:
+    linear-gradient(180deg, rgb(8 6 16 / 10%) 0%, rgb(8 6 16 / 60%) 100%),
+    radial-gradient(70% 55% at 18% 12%, rgb(128 97 255 / 75%), transparent 72%),
+    radial-gradient(60% 55% at 98% 46%, rgb(242 92 168 / 55%), transparent 70%),
+    radial-gradient(80% 50% at 35% 100%, rgb(255 143 56 / 40%), transparent 72%),
+    linear-gradient(160deg, #241a5e 0%, #4a1c44 55%, #4a2412 100%);
+  --component-card-wall-accent-bg-alt:
+    linear-gradient(180deg, rgb(8 6 16 / 10%) 0%, rgb(8 6 16 / 60%) 100%),
+    radial-gradient(70% 55% at 85% 10%, rgb(255 143 56 / 60%), transparent 72%),
+    radial-gradient(60% 55% at 5% 45%, rgb(242 92 168 / 55%), transparent 70%),
+    radial-gradient(80% 50% at 65% 100%, rgb(128 97 255 / 50%), transparent 72%),
+    linear-gradient(200deg, #4a2412 0%, #4a1c44 50%, #241a5e 100%);
   color-scheme: dark;
 
   --component-site-header-status-dot: #b6ff3c;
 
-  --color-bg-page: var(--stone-975);
+  --color-bg-page: var(--stone-1050);
   --color-bg-raised: var(--stone-925);
   --color-bg-surface: var(--stone-925);
   --color-bg-muted: var(--stone-850);
@@ -447,6 +515,7 @@
   --color-icon-accent: var(--stone-100);
 
   --color-border-strong: var(--stone-100);
+  --color-border-muted: var(--stone-750);
   --color-border-subtle: var(--stone-800);
   --color-border-inverse-subtle: var(--stone-300);
   --color-border-accent: var(--stone-100);

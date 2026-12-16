@@ -918,7 +918,7 @@
       {
         "title": "Chat",
         "screen": "",
-        "backdrop": "/images/cases/nls-ai/backdrop.jpg",
+        "backdrop": "/images/cases/nls-ai/backdrop-light.jpg",
         "hint": "ask “Why did CPA rise?”, then type / or @",
         "prototype": "nls-ai-chat",
         "body": [
@@ -997,7 +997,7 @@
       {
         "title": "Context",
         "screen": "",
-        "backdrop": "/images/cases/nls-ai/backdrop.jpg",
+        "backdrop": "/images/cases/nls-ai/backdrop-light.jpg",
         "hint": "open Context, or pick rows on the dashboard",
         "prototype": "nls-ai-context",
         "body": [
@@ -1036,7 +1036,7 @@
       {
         "title": "Dashboard",
         "screen": "",
-        "backdrop": "/images/cases/nls-ai/backdrop.jpg",
+        "backdrop": "/images/cases/nls-ai/backdrop-light.jpg",
         "hint": "ask in the widget, then drag it shorter",
         "prototype": "nls-ai-widget",
         "body": [

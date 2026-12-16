@@ -4,7 +4,28 @@
   z-index: 20;
   background: var(--component-site-header-bg);
   border-bottom: 1px solid var(--component-site-header-border);
+  pointer-events: none;
 }
+/* the block under it starts at the top of the page */
+.header[data-overlay] {
+  margin-bottom: -72px;
+}
+.inner > * {
+  pointer-events: auto;
+}
+/* Logo, nav and status float as pills, like the controls over the prototype's table */
+.pill {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding-inline: 18px;
+  border-radius: var(--radius-pill);
+  background: var(--component-site-header-pill-bg);
+  box-shadow:
+    inset 0 0 0 1px var(--component-site-header-pill-border),
+    var(--component-site-header-pill-shadow);
+}
+
 .inner {
   display: flex;
   align-items: center;
@@ -28,6 +49,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-16);
+  /* the round toggle sits as close to the right edge as to the top and bottom: (44 − 40) / 2 */
+  padding-right: var(--space-2);
 }
 @media (max-width: 760px) {
   /* the menu button sits right after it */
@@ -60,5 +83,8 @@
   }
   .inner {
     height: 60px;
+  }
+  .header[data-overlay] {
+    margin-bottom: -60px;
   }
 }

@@ -1,0 +1,21 @@
+/* The glyphs' layer: the whole hero, past the column to the screen's edges, behind the text */
+.host {
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 85%, transparent);
+}
+.slot {
+  position: absolute;
+  inset: 0;
+}
+/* Where the exchange is drawn: a square in the hero's flow */
+.stage {
+  aspect-ratio: 1;
+  max-height: 560px;
+  margin-inline: auto;
+  touch-action: pan-y;
+  cursor: crosshair;
+}

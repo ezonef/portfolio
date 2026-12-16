@@ -46,10 +46,13 @@ export function ContactMenu() {
     };
   }, [open]);
 
-  const total = String(contactWrite.length + contactLook.length).padStart(2, "0");
-
   return (
-    <div ref={rootRef} className={styles.root} onMouseEnter={show} onMouseLeave={hide}>
+    <div
+      ref={rootRef}
+      className={styles.root}
+      onMouseEnter={show}
+      onMouseLeave={hide}
+    >
       <NavButton
         ref={triggerRef}
         caret
@@ -64,37 +67,50 @@ export function ContactMenu() {
 
       {/* Stays mounted so it can animate out; visibility:hidden removes it from tab order and the a11y tree */}
       <div id={menuId} className={styles.panel} data-open={open}>
-        <div className={styles.head}>
-          <span className="mono-label">
-            Get in touch <span className={styles.count}>{total}</span>
-          </span>
-          <span className={styles.status}>
-            <span className={styles.dot} aria-hidden />
-            Replies within a day
-          </span>
-        </div>
-
-        <div className={styles.columns}>
-          <div className={styles.column}>
-            <p className={`mono-label ${styles.group}`}>Write</p>
-            {contactWrite.map((item) => (
-              <MenuItem key={item.title} {...item} />
-            ))}
-          </div>
-          <div className={styles.column}>
-            <p className={`mono-label ${styles.group}`}>Look around</p>
-            {contactLook.map((item) => (
-              <MenuItem key={item.title} {...item} />
-            ))}
-          </div>
-        </div>
-
-        <div className={styles.foot}>
-          <span className="mono-s">
-            {site.location} · {site.timezone} · {site.languages}
-          </span>
-        </div>
+        <ContactCard />
       </div>
     </div>
+  );
+}
+
+/** The contacts themselves: header menu panel and the contact dialog show the same card */
+export function ContactCard() {
+  const total = String(contactWrite.length + contactLook.length).padStart(
+    2,
+    "0",
+  );
+  return (
+    <>
+      <div className={styles.head}>
+        <span className="mono-label">
+          Get in touch <span className={styles.count}>{total}</span>
+        </span>
+        <span className={styles.status}>
+          <span className={styles.dot} aria-hidden />
+          Replies within a day
+        </span>
+      </div>
+
+      <div className={styles.columns}>
+        <div className={styles.column}>
+          <p className={`mono-label ${styles.group}`}>Write</p>
+          {contactWrite.map((item) => (
+            <MenuItem key={item.title} {...item} />
+          ))}
+        </div>
+        <div className={styles.column}>
+          <p className={`mono-label ${styles.group}`}>Look around</p>
+          {contactLook.map((item) => (
+            <MenuItem key={item.title} {...item} />
+          ))}
+        </div>
+      </div>
+
+      <div className={styles.foot}>
+        <span className="mono-s">
+          {site.location} · {site.timezone} · {site.languages}
+        </span>
+      </div>
+    </>
   );
 }

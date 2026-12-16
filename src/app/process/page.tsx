@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { CardWall } from "@/components/site/CardWall/CardWall";
+import { ContactDialog } from "@/components/site/ContactDialog/ContactDialog";
+import { ProcessFigure } from "@/components/site/ProcessFigure/ProcessFigure";
 import { DotTimeline } from "@/components/site/DotTimeline/DotTimeline";
 import { Hairline } from "@/components/site/Hairline/Hairline";
 import { ScrollStatements } from "@/components/site/ScrollStatements/ScrollStatements";
 import { SectionNav } from "@/components/site/SectionNav/SectionNav";
-import { SkillArt } from "@/components/site/SkillArt/SkillArt";
 import { SiteFooter } from "@/components/site/SiteFooter/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader/SiteHeader";
 import { Button } from "@/components/ui/Button/Button";
@@ -23,12 +25,12 @@ import styles from "./page.module.css";
 /** The bottom bar: the page's sections, named after the stages of the process */
 const NAV = [
   { id: "introduction", label: "Introduction" },
+  { id: "skills", label: "What you get" },
   { id: "discover", label: "Discover" },
-  { id: "economy", label: "Economy", badge: true },
   { id: "architecture", label: "Define" },
   { id: "pains", label: "Ideate" },
   { id: "system", label: "Prototype" },
-  { id: "skills", label: "Test" },
+  { id: "ai", label: "AI", badge: true },
   { id: "together", label: "Deliver" },
 ];
 
@@ -49,31 +51,10 @@ const Title = ({ parts, as: As = "h2", id, className }: { parts: string[]; as?: 
   </As>
 );
 
-/** Bits of ASCII scattered over the hero's dot grid, on fixed spots (same on server and client) */
-const BITS = ["+", "·", "##", "01", "0x1F", ":·:", "*", "=", "-=+", "%", "@", "▢", "1011", "::", "#"];
-function HeroCanvas() {
-  let seed = 11;
-  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0), seed / 2 ** 32);
-  const bits = Array.from({ length: 64 }, (_, i) => ({
-    x: Math.round(rnd() * 98 * 10) / 10,
-    y: Math.round(rnd() * 92 * 10) / 10,
-    t: BITS[i % BITS.length],
-    o: 0.35 + rnd() * 0.65,
-  }));
-  return (
-    <div className={styles.heroCanvas} aria-hidden>
-      {bits.map((b, i) => (
-        <span key={i} style={{ left: `${b.x}%`, top: `${b.y}%`, opacity: b.o }}>
-          {b.t}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 /**
  * My design process. A framed column; sections are cells divided by hairlines.
- * Order: hero → where my time goes → AI → drawing time before/after → three steps → skills bento → working together.
+ * Order follows what a client asks, in turn: what do I get → how do you think → how do you work → how are you fast → how do we start.
+ * hero → what you get → where my time goes → three steps → AI and drawing time before/after → working together.
  * Words: src/data/process.ts. Figures: Hairline (src/components/site/Hairline).
  */
 export default function ProcessPage() {
@@ -84,11 +65,17 @@ export default function ProcessPage() {
         <div className={styles.frame}>
           {/* Hero */}
           <section id="introduction" className={styles.hero}>
-            <HeroCanvas />
-            <Tag>{processHero.tag}</Tag>
-            <Title as="h1" parts={processHero.title} className={`display-l ${styles.heroTitle}`} />
-            <p className={`body-l ${styles.heroLead}`}>{processHero.lead}</p>
-            <Hairline name="layers" className={styles.heroFigure} />
+            <div className={styles.heroCopy}>
+              <Title as="h1" parts={processHero.title} className={`display-l ${styles.heroTitle}`} />
+              <p className={`body-l ${styles.heroLead}`}>{processHero.lead}</p>
+              <div className={styles.heroActions}>
+                <ContactDialog />
+                <Button variant="secondary" href="/projects">
+                  See works
+                </Button>
+              </div>
+            </div>
+            <ProcessFigure className={styles.heroFigure} copy={`.${styles.heroCopy}`} />
           </section>
 
           <dl className={styles.facts}>
@@ -100,6 +87,14 @@ export default function ProcessPage() {
             ))}
           </dl>
 
+          {/* What you get: a staggered wall of cards */}
+          <section id="skills" className={`${styles.cell} ${styles.wallHead}`} aria-labelledby="skills-title">
+            <Tag>{skills.tag}</Tag>
+            <Title id="skills-title" parts={skills.title} className={`heading-h1 ${styles.sectionTitle}`} />
+            <p className={`body-m ${styles.skillsText}`}>{skills.text}</p>
+            <CardWall items={skills.items} />
+          </section>
+
           {/* Where my time goes */}
           <section id="discover" className={`${styles.cell} ${styles.time}`} aria-labelledby="time-title">
             <Tag>Where my time goes</Tag>
@@ -107,34 +102,6 @@ export default function ProcessPage() {
               Where my time goes
             </h2>
             <ScrollStatements lines={timeStatements} size={`display-l ${styles.statement}`} />
-          </section>
-
-          {/* AI */}
-          <section className={styles.processHead} aria-labelledby="ai-title">
-            <Tag>{ai.tag}</Tag>
-            <Title id="ai-title" parts={ai.title} className={`heading-h1 ${styles.sectionTitle}`} />
-          </section>
-          <section className={styles.toolkit} aria-label="Toolkit">
-            <p className={`body-m ${styles.noTrust}`}>{ai.noTrust}</p>
-            <dl className={styles.tools}>
-              {ai.toolkit.map((t) => (
-                <div key={t.name} className={styles.tool}>
-                  <dt className="mono-s">{t.name}</dt>
-                  <dd className="body-s">{t.use}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-          {/* Where the hours go: the dots assemble into a chart as you scroll */}
-          <section id="economy" className={styles.chartCell} aria-labelledby="drawing-title">
-            <DotTimeline columns={drawingTime.columns} aiFrom={drawingTime.aiFrom}>
-              <div className={styles.chartHead}>
-                <Title id="drawing-title" parts={drawingTime.title} className={`heading-h1 ${styles.sectionTitle}`} />
-                <p className={`body-m ${styles.chartText}`}>{drawingTime.text}</p>
-              </div>
-            </DotTimeline>
-            <p className={`mono-xs ${styles.chartNote}`}>{drawingTime.note}</p>
           </section>
 
           {/* Steps: text and figure swap sides each time */}
@@ -164,24 +131,32 @@ export default function ProcessPage() {
             </section>
           ))}
 
-          {/* Skills bento */}
-          <section id="skills" className={styles.cell} aria-labelledby="skills-title">
-            <Tag>{skills.tag}</Tag>
-            <Title id="skills-title" parts={skills.title} className={`heading-h1 ${styles.sectionTitle}`} />
-            <p className={`body-m ${styles.skillsText}`}>{skills.text}</p>
-            <ul className={styles.bento}>
-              {skills.items.map((k) => (
-                <li key={k.name} className={styles.bentoCell} data-size={k.size}>
-                  <div className={styles.bentoArt}>
-                    <SkillArt name={k.art} />
-                  </div>
-                  <span className={`mono-xs ${styles.skill}`}>/{k.skill}</span>
-                  <h3 className="heading-h3">{k.name}</h3>
-                  <p className={`body-s ${styles.bentoText}`}>{k.text}</p>
-                  <p className={`mono-xs ${styles.saves}`}>{k.saves}</p>
-                </li>
+          {/* AI */}
+          <section id="ai" className={styles.processHead} aria-labelledby="ai-title">
+            <Tag>{ai.tag}</Tag>
+            <Title id="ai-title" parts={ai.title} className={`heading-h1 ${styles.sectionTitle}`} />
+          </section>
+          <section className={styles.toolkit} aria-label="Toolkit">
+            <p className={`body-m ${styles.noTrust}`}>{ai.noTrust}</p>
+            <dl className={styles.tools}>
+              {ai.toolkit.map((t) => (
+                <div key={t.name} className={styles.tool}>
+                  <dt className="mono-s">{t.name}</dt>
+                  <dd className="body-s">{t.use}</dd>
+                </div>
               ))}
-            </ul>
+            </dl>
+          </section>
+
+          {/* Where the hours go: the dots assemble into a chart as you scroll */}
+          <section id="economy" className={styles.chartCell} aria-labelledby="drawing-title">
+            <DotTimeline columns={drawingTime.columns} aiFrom={drawingTime.aiFrom}>
+              <div className={styles.chartHead}>
+                <Title id="drawing-title" parts={drawingTime.title} className={`heading-h1 ${styles.sectionTitle}`} />
+                <p className={`body-m ${styles.chartText}`}>{drawingTime.text}</p>
+              </div>
+            </DotTimeline>
+            <p className={`mono-xs ${styles.chartNote}`}>{drawingTime.note}</p>
           </section>
 
           {/* Working together */}
@@ -192,9 +167,7 @@ export default function ProcessPage() {
                 Working together
               </h2>
               <p className={`body-m ${styles.collabText}`}>{collaborationIntro}</p>
-              <Button href="/projects" icon="arrow-right" className={styles.collabCta}>
-                View my projects
-              </Button>
+              <ContactDialog className={styles.collabCta} />
             </div>
             <dl className={styles.rows}>
               {collaboration.map((r) => (

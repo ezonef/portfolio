@@ -29,7 +29,7 @@ export default function NotFound() {
           </h1>
           <p className={`mono-m ${styles.text}`}>The link is old or mistyped. The work is still here.</p>
           <div className={styles.actions}>
-            <Button href="/" icon="arrow-left">
+            <Button href="/">
               Back home
             </Button>
             <Button variant="secondary" href="/projects">

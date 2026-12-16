@@ -1,0 +1,175 @@
+/*
+ * Particle hero and the card → case transition layer.
+ * The hero follows the page's theme (the engine draws its glyphs dark in the light one).
+ */
+.hero {
+  --p-bg: var(--color-bg-page);
+  --p-fg: var(--color-text-primary);
+  --p-muted: var(--color-text-tertiary);
+  --p-soft: var(--color-text-secondary);
+  --p-line: var(--color-border-subtle);
+  position: relative;
+  /* the header floats over its top */
+  min-height: max(100svh, 600px);
+  display: grid;
+  grid-template-rows: minmax(260px, 1fr) auto auto;
+  gap: 12px;
+  padding: 80px 20px max(20px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  background: var(--p-bg);
+  color: var(--p-fg);
+  font-family: var(--font-sans);
+}
+.hero > *:not(.slot) {
+  position: relative;
+}
+
+.slot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stage {
+  min-height: 0;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.controls {
+  display: flex;
+  gap: 2px;
+  justify-content: center;
+  align-items: center;
+}
+.scene {
+  height: 44px;
+  padding: 0 13px;
+  border-radius: 99px;
+  color: var(--p-muted);
+  font-size: 14px;
+  transition:
+    color var(--duration-hover) ease,
+    background-color var(--duration-hover) ease,
+    transform var(--duration-press) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.scene:active {
+  transform: scale(0.96);
+}
+.scene[aria-pressed="true"] {
+  color: var(--p-fg);
+  background: var(--p-line);
+}
+.pause {
+  width: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.pause svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .scene:hover {
+    color: var(--p-fg);
+  }
+}
+
+.title {
+  font-weight: 500;
+  font-size: clamp(32px, 9vw, 40px);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.lead {
+  color: var(--p-soft);
+  margin-top: 12px;
+  max-width: 42ch;
+  font-size: 18px;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+@media (min-width: 860px) {
+  .hero {
+    grid-template: 1fr auto / minmax(0, 1fr) minmax(0, 1.15fr);
+    padding: 96px 48px 32px;
+    column-gap: 40px;
+  }
+  .stage {
+    grid-area: 1 / 2;
+  }
+  .copy {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
+  .controls {
+    grid-area: 2 / 2;
+  }
+  .title {
+    font-size: clamp(38px, 4.8vw, 76px);
+    white-space: nowrap;
+  }
+  .lead {
+    margin-top: 20px;
+  }
+  .actions {
+    margin-top: 32px;
+  }
+}
+@media (max-width: 859px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(min(100vw - 16px, 460px), 1fr) auto;
+    gap: 0;
+  }
+  .copy {
+    order: 1;
+    padding-top: 24px;
+  }
+  .stage {
+    order: 2;
+    margin: 28px -12px 0;
+  }
+  .controls {
+    order: 3;
+    margin-top: 12px;
+  }
+  .title {
+    font-size: clamp(30px, 10.9vw, 56px);
+    white-space: nowrap;
+    line-height: 1.04;
+  }
+}
+
+/* ---------- card → case transition ---------- */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--component-site-footer-bg);
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero *,
+  .backdrop {
+    transition: none !important;
+  }
+}

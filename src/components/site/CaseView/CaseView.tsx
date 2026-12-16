@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { CaseBlocks } from "@/components/site/CaseBlocks/CaseBlocks";
 import { EmbedFrame, LinkFrame } from "@/components/site/PrototypeFrame/EmbedFrame";
 import { PrototypeFrame } from "@/components/site/PrototypeFrame/PrototypeFrame";
+import { Button } from "@/components/ui/Button/Button";
 import { Icon } from "@/components/ui/Icon/Icon";
 import { IconButton } from "@/components/ui/IconButton/IconButton";
 import { Segmented } from "@/components/ui/Segmented/Segmented";
@@ -136,7 +136,9 @@ export function CaseView({ study, eyebrow, tags, next }: Props) {
     if (!full || (notesOpen && hasNotes)) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (wrap.current?.closest("[inert]")) return; // a case built ahead, not on screen
       if (e.target instanceof Element && e.target.closest("input, textarea, [contenteditable]")) return;
+      e.preventDefault(); // this Esc is taken: it doesn't also close the case
       exitFull();
     };
     window.addEventListener("keydown", onKey);
@@ -244,8 +246,10 @@ export function CaseView({ study, eyebrow, tags, next }: Props) {
     if (!notesOpen || !hasNotes) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (wrap.current?.closest("[inert]")) return; // a case built ahead, not on screen
       const t = e.target;
       if (t instanceof Element && t.closest("input, textarea, [contenteditable]")) return;
+      e.preventDefault(); // this Esc is taken: it doesn't also close the case
       toggleNotes();
     };
     window.addEventListener("keydown", onKey);
@@ -254,38 +258,6 @@ export function CaseView({ study, eyebrow, tags, next }: Props) {
 
   return (
     <div className={styles.body}>
-      <article className={styles.story}>
-        <p className={`mono-s ${styles.eyebrow}`}>{eyebrow}</p>
-        <h1 className={`heading-h1 ${styles.title}`}>{study.headline}</h1>
-        {tags.length > 0 && (
-          <ul className={styles.tags} aria-label="Tags">
-            {tags.map((t) => (
-              <li key={t}>
-                <Tag tone="muted">{t}</Tag>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className={`body-l ${styles.lead}`}>{study.lead}</p>
-
-        <dl className={styles.meta}>
-          <div className={styles.cell}>
-            <dt className="mono-label">Role</dt>
-            <dd className="body-s">{study.role}</dd>
-          </div>
-        </dl>
-
-        {study.story.length > 0 && <CaseBlocks blocks={study.story} className={styles.storyBlocks} />}
-
-
-        {study.outcome.length > 0 && <CaseBlocks blocks={study.outcome} className={styles.outcomeBlocks} />}
-
-        <Link href={next.href} className={styles.next}>
-          <span className="mono-label">Next case · {next.number}</span>
-          <span className="heading-h3">{next.title} →</span>
-        </Link>
-      </article>
-
       <aside className={styles.panel} aria-label="Screens">
         {/* All screens stay mounted and crossfade with a CSS transition, so rapid clicks
             retarget from the current opacity instead of restarting the fade. */}
@@ -302,7 +274,7 @@ export function CaseView({ study, eyebrow, tags, next }: Props) {
               </div>
             </div>
           )}
-          <div ref={stage} className={styles.stage}>
+          <div ref={stage} className={styles.stage} data-case-stage>
             {steps.map((s, i) => (
               <div key={i} className={styles.layer} data-active={i === active} aria-hidden={i !== active} inert={i !== active}>
                 {isColor(s.backdrop) ? (
@@ -402,14 +374,6 @@ export function CaseView({ study, eyebrow, tags, next }: Props) {
           {steps.map((s, i) => (
             <Step key={i} number={pad(i + 1)} title={s.title} active={i === active} onClick={() => go(i)} />
           ))}
-          <IconButton icon="arrow-left" label="Previous step" disabled={active === 0} onClick={() => go(active - 1)} />
-          <IconButton
-            icon="arrow-right"
-            label="Next step"
-            variant="primary"
-            disabled={active === steps.length - 1}
-            onClick={() => go(active + 1)}
-          />
         </div>
 
         <p className={`mono-xs ${styles.caption}`} aria-live="polite">
@@ -418,6 +382,37 @@ export function CaseView({ study, eyebrow, tags, next }: Props) {
           </span>
         </p>
       </aside>
+
+      <article className={styles.story}>
+        <p className={`mono-s ${styles.eyebrow}`}>{eyebrow}</p>
+        <h1 className={`heading-h1 ${styles.title}`}>{study.headline}</h1>
+        {tags.length > 0 && (
+          <ul className={styles.tags} aria-label="Tags">
+            {tags.map((t) => (
+              <li key={t}>
+                <Tag tone="muted">{t}</Tag>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className={`body-l ${styles.lead}`}>{study.lead}</p>
+
+        <dl className={styles.meta}>
+          <div className={styles.cell}>
+            <dt className="mono-label">Role</dt>
+            <dd className="body-s">{study.role}</dd>
+          </div>
+        </dl>
+
+        {study.story.length > 0 && <CaseBlocks blocks={study.story} className={styles.storyBlocks} />}
+
+
+        {study.outcome.length > 0 && <CaseBlocks blocks={study.outcome} className={styles.outcomeBlocks} />}
+
+        <Button href={next.href} className={styles.next}>
+          Next: {next.title.split(" — ")[0]}
+        </Button>
+      </article>
     </div>
   );
 }

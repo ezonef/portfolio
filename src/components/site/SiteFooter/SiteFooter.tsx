@@ -39,7 +39,7 @@ export function SiteFooter() {
           <h2 className={`heading-h2 ${styles.heading}`}>
             <span className={styles.muted}>Have a complex product?</span> Let’s make it clear.
           </h2>
-          <Button variant="inverse" icon="arrow-up-right" href={`mailto:${site.email}`}>
+          <Button variant="inverse" href={`mailto:${site.email}`}>
             {site.email}
           </Button>
         </div>

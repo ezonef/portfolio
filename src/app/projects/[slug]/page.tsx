@@ -19,21 +19,20 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title: project ? `${project.title} — Mykyta Sharapaniuk` : "Case" };
 }
 
-/** Figma: Case · 1440 (Template/Case). */
+/** Figma: Case · 1440 (Template/Case). The prototype comes first, the story follows under it. */
 export default async function ProjectPage({ params }: Params) {
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
   if (!project) notFound();
 
   const next = nextProject(project);
-  const total = String(projects.length).padStart(2, "0");
   const study = getCase(project);
   const eyebrow = caseEyebrow(project.number, project);
   const nextLink = { href: `/projects/${next.slug}`, number: next.number, title: next.title };
 
   return (
     <>
-      <CaseNav number={project.number} total={total} nextHref={`/projects/${next.slug}`} />
+      <CaseNav number={project.number} total={String(projects.length).padStart(2, "0")} nextHref={`/projects/${next.slug}`} />
       <main>
         <CaseView study={study} eyebrow={eyebrow} tags={project.tags} next={nextLink} />
       </main>
