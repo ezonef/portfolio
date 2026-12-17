@@ -24,7 +24,6 @@ const columns = [
     ],
   },
   { label: "Based", text: [site.location, site.timezone] },
-  { label: "Languages", text: [site.languages] },
 ];
 
 export function SiteFooter() {
