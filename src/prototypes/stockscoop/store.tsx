@@ -2,7 +2,9 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 
-export type Tab = "home" | "markets" | "news" | "search";
+export type Tab = "home" | "markets" | "news" | "settings" | "search";
+/** A news group: a named set of assets the feed can be narrowed to. "For you" follows the follows */
+export type NewsGroup = { id: string; name: string; assets: string[] };
 export type AppScreen = "splash" | "onboarding" | "kyc" | "main";
 export type Kyc = "none" | "pending" | "verified";
 export type Theme = "system" | "light" | "dark";
@@ -22,6 +24,7 @@ export type State = {
   news: string | null;
   theme: Theme;
   follows: string[];
+  groups: NewsGroup[];
   /** Home Screen: the page shown, jiggle mode, the widget gallery, and the widgets on the pages after the first */
   page: number;
   editing: boolean;
@@ -46,6 +49,11 @@ export function initial(start: Start): State {
     news: null,
     theme: "system",
     follows: ["aapl", "nvda", "sol"],
+    groups: [
+      { id: "tech", name: "Tech", assets: ["aapl", "nvda"] },
+      { id: "markets", name: "Markets", assets: ["spx", "dji", "ge"] },
+      { id: "crypto", name: "Crypto", assets: ["sol", "btc"] },
+    ],
     page: 0,
     editing: false,
     gallery: false,

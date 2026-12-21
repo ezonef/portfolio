@@ -4,7 +4,7 @@ import { BookUser, Camera, Check, ChevronLeft, ChevronRight, CircleUserRound, Id
 import { useEffect, useState, type ReactNode } from "react";
 import { COUNTRIES, DOCUMENTS, type DocId } from "./data";
 import { useStore } from "./store";
-import { Field, GlassIcon, Group, NavBar, Pill, Row, Sheet, Toggle, cx } from "./ui";
+import { Field, GlassIcon, Group, Pill, Row, Sheet, cx } from "./ui";
 import s from "./stockscoop.module.css";
 
 type Step = "hub" | "document" | "scan" | "face" | "details" | "checking" | "done";
@@ -64,7 +64,7 @@ function Scan({ sides, label, onClose, onDone }: { sides: number; label: string;
     const t = setTimeout(() => (side + 1 < sides ? (setSide(side + 1), setPhase("find")) : onDone()), 900);
     return () => clearTimeout(t);
   }, [phase, side, sides, onDone]);
-  const text = phase === "find" ? `Place the ${sides > 1 ? (side ? "back" : "front") : "photo page"} of your ${label.toLowerCase()} in the frame` : phase === "hold" ? "Hold still…" : "Got it";
+  const text = phase === "find" ? `Place the ${sides > 1 ? (side ? "back" : "front") : "photo page"} of your ${label} in the frame` : phase === "hold" ? "Hold still…" : "Got it";
   return (
     <div className={s.camera} data-ink="light">
       <div className={s.cameraFeed} aria-hidden />
@@ -199,15 +199,27 @@ export function Kyc() {
   if (step === "checking" || step === "done") {
     const done = step === "done";
     return (
-      <div className={cx(s.kyc, s.kycResult)}>
-        <div className={s.resultIcon} data-done={done || undefined}>{done ? <Check size={44} strokeWidth={3} /> : <span className={s.spinner} />}</div>
-        <h2>{done ? "You’re verified" : "Checking your documents"}</h2>
-        <p>{done ? "Your identity is confirmed. Connect a broker to see your real holdings, or start with a watchlist." : "This usually takes under a minute. You can leave, we’ll send a notification."}</p>
-        <div className={s.obActions}>
+      <div className={cx(s.kyc, s.kycPlain)}>
+        <div className={s.kycScroll} style={{ paddingTop: 120 }}>
+          <div className={s.resultArt} data-done={done || undefined} aria-hidden>
+            <span>{done ? <Check size={40} strokeWidth={3} /> : <i className={s.spinner} />}</span>
+          </div>
+          <div className={cx(s.kycTitle, s.kycTitleCenter)} aria-live="polite">
+            <h2>{done ? "You’re verified" : "Checking your documents"}</h2>
+            <p>{done ? "Connect a broker to see your real holdings, or start with a watchlist." : "Usually under a minute. You can leave, we’ll send a notification."}</p>
+          </div>
+          <div className={s.summary}>
+            <div><em>Name</em><b>{form.first} {form.last}</b></div>
+            <div><em>Document</em><b>{document.label} ···{form.number.slice(-3)}</b></div>
+            <div><em>Selfie</em><b data-ok>Matched</b></div>
+            <div><em>Status</em>{done ? <b data-ok>Verified</b> : <b data-wait>In review</b>}</div>
+          </div>
+        </div>
+        <div className={s.kycFootPlain}>
           {done ? (
             <Pill block onClick={() => set({ kyc: "verified", screen: "main", tab: "home" })}>Go to StockScoop</Pill>
           ) : (
-            <Pill kind="plain" block onClick={() => set({ kyc: "pending", screen: "main", tab: "home" })}>Continue While We Check</Pill>
+            <Pill kind="glass" block onClick={() => set({ kyc: "pending", screen: "main", tab: "home" })}>Continue While We Check</Pill>
           )}
         </div>
       </div>
@@ -216,24 +228,39 @@ export function Kyc() {
 
   if (step === "details")
     return (
-      <div className={s.kyc}>
-        <NavBar large={false} onBack={() => setStep("hub")} title="Your details" />
-        <div className={s.kycScroll}>
-          <p className={s.kycLead}>Read from your {document.label.toLowerCase()}. Check them, fix anything that’s off.</p>
-          <Group>
-            <Field label="First name" value={form.first} onChange={(v) => setForm({ ...form, first: v })} />
-            <Field label="Last name" value={form.last} onChange={(v) => setForm({ ...form, last: v })} />
-            <Field label="Date of birth" value={form.dob} onChange={(v) => setForm({ ...form, dob: v })} mono />
-            <Field label="Document no." value={form.number} onChange={(v) => setForm({ ...form, number: v })} mono />
-          </Group>
-          <Group header="Home address" footer="Must match a bill or bank statement if we ask for one.">
-            <Field label="Address" value={form.address} onChange={(v) => setForm({ ...form, address: v })} />
-          </Group>
-          <Group footer="Required by EU anti-money-laundering rules (AMLD). We never sell your data.">
-            <Row title="I confirm the details are correct" trail={<Toggle on={consent} onChange={setConsent} label="Confirm details" />} />
-          </Group>
+      <div className={cx(s.kyc, s.kycPlain)}>
+        <div className={s.kycTop}>
+          <GlassIcon label="Back" onClick={() => setStep("hub")}>
+            <ChevronLeft size={22} strokeWidth={2.2} />
+          </GlassIcon>
         </div>
-        <div className={s.kycFoot}>
+        <div className={s.kycScroll}>
+          <div className={s.kycTitle}>
+            <h2>Check your details</h2>
+            <p>We read them from your {document.label}. Fix anything that’s off.</p>
+          </div>
+          <div className={s.formStack}>
+            <div className={s.formRow}>
+              <Field label="First name" value={form.first} onChange={(v) => setForm({ ...form, first: v })} />
+              <Field label="Last name" value={form.last} onChange={(v) => setForm({ ...form, last: v })} />
+            </div>
+            <div className={s.formRow}>
+              <Field label="Date of birth" value={form.dob} onChange={(v) => setForm({ ...form, dob: v })} mono />
+              <Field label="Document no." value={form.number} onChange={(v) => setForm({ ...form, number: v })} mono />
+            </div>
+            <span className={s.formHead}>Home address</span>
+            <Field label="Street, city, postcode" value={form.address} onChange={(v) => setForm({ ...form, address: v })} />
+            <span className={s.formHint}>Must match a bill or bank statement if we ask for one.</span>
+            <button type="button" role="checkbox" aria-checked={consent} className={s.consent} onClick={() => setConsent(!consent)}>
+              <span className={s.box}>{consent && <Check size={16} strokeWidth={3} />}</span>
+              <span>
+                <b>The details are correct</b>
+                Required by EU anti-money-laundering rules. We never sell your data.
+              </span>
+            </button>
+          </div>
+        </div>
+        <div className={s.kycFootPlain}>
           <Pill block disabled={!consent || !form.first || !form.last} onClick={() => setStep("checking")}>Submit</Pill>
         </div>
       </div>

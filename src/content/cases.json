@@ -1339,48 +1339,53 @@
         "title": "Home",
         "screen": "",
         "backdrop": "/images/cases/stockscoop/backdrop.jpg",
-        "hint": "drag across the chart",
+        "hint": "tap the card, switch to News",
         "prototype": "stockscoop-home",
         "body": [
           {
-            "id": "ss040",
+            "id": "ss301",
             "type": "text",
-            "text": "Home is the new screen. Before, the app opened on a list of tickers. Now it opens on what the user owns."
+            "text": "Home is the new screen. Before, the app opened on a list of tickers. Now it opens like a wallet, on what the user owns."
           },
           {
-            "id": "ss041",
+            "id": "ss302",
             "type": "bullet",
-            "text": "The total across brokers, with today’s change in money and percent."
+            "text": "The accounts as cards in a stack: the total across brokers first, then each broker. Tap the front card to bring the next one forward."
           },
           {
-            "id": "ss042",
+            "id": "ss303",
             "type": "bullet",
-            "text": "A chart you can drag across: the total in the header follows the finger, then springs back."
+            "text": "Three quick actions under the cards: follow an asset, alerts, brokers."
           },
           {
-            "id": "ss043",
+            "id": "ss304",
             "type": "bullet",
-            "text": "Holdings in value, not price, with a sparkline each."
+            "text": "Below, one switch: My Assets (holdings in value, with a sparkline each) or News (followed assets and high priority first)."
           },
           {
-            "id": "ss044",
-            "type": "bullet",
-            "text": "Two stories for you: followed assets first, high priority first."
-          },
-          {
-            "id": "ss045",
-            "type": "bullet",
-            "text": "Connected brokers with the time of the last sync."
-          },
-          {
-            "id": "ss046",
+            "id": "ss305",
             "type": "label",
-            "text": "Navigation"
+            "text": "News groups"
           },
           {
-            "id": "ss047",
+            "id": "ss306",
             "type": "text",
-            "text": "A floating glass tab bar with three sections, Home, Markets and News, and Search as its own circle at the end, as iOS 27 does it. The search field sits at the bottom, where the thumb is. The account lives behind the avatar: identity, brokers, theme and widgets."
+            "text": "The News tab is narrowed by groups: For You follows what the user follows, Tech, Markets and Crypto come ready, and “+ Group” makes a new one from any assets. A filter sheet sharpens it by priority and source, and its icon counts what’s on."
+          },
+          {
+            "id": "ss307",
+            "type": "label",
+            "text": "Navigation and settings"
+          },
+          {
+            "id": "ss308",
+            "type": "text",
+            "text": "A dark floating tab bar of four icons, Home, Markets, News and Settings; the selected one sits on a light lens that slides. Search lives in Markets. Settings holds identity, brokers, notifications (high priority, price alerts, daily summary, quiet hours), news groups, appearance and widgets."
+          },
+          {
+            "id": "ss309",
+            "type": "text",
+            "text": "The accent is black, not system blue: the brand rose is kept for the cards and illustrations, and the actions read as ink."
           }
         ]
       },

@@ -1,10 +1,10 @@
 "use client";
 
-import { Bell, ChartCandlestick, ChartLine, ChartNoAxesCombined, ChevronRight, House, LayoutGrid, Link2, ListFilter, Moon, Newspaper, Plus, Search, ShieldCheck, Sparkles, X } from "lucide-react";
+import { Bell, ChartCandlestick, ChartLine, ChartNoAxesCombined, ChevronRight, House, LayoutGrid, Link2, ListFilter, Moon, Newspaper, Plus, Search, Settings, ShieldCheck, Sparkles, X } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
-import { ASSETS, LISTS, NEWS, RANGES, reaction, RANGE_SEED, RANGE_TREND, assetById, candles, money, pct, portfolioDay, portfolioValue, series, type Asset, type News, type Range } from "./data";
-import { useStore, type Tab, type Theme } from "./store";
-import { AppIcon, CandleChart, Change, Chip, Glass, GlassIcon, Group, LineChart, Mark, NavBar, Page, Pill, Row, Segmented, Sheet, Sparkline, cx } from "./ui";
+import { ASSETS, LISTS, NEWS, RANGES, reaction, RANGE_SEED, RANGE_TREND, assetById, candles, money, portfolioDay, portfolioValue, series, type Asset, type News, type Range } from "./data";
+import { useStore, type NewsGroup, type Tab, type Theme } from "./store";
+import { AppIcon, CandleChart, Change, Chip, Field, Glass, GlassIcon, Group, LineChart, Mark, NavBar, Page, Pill, Row, Segmented, Sheet, Sparkline, Toggle, cx } from "./ui";
 import s from "./stockscoop.module.css";
 
 /* ---------- shared rows ---------- */
@@ -46,90 +46,128 @@ function NewsCard({ n, onOpen, compact }: { n: News; onOpen: () => void; compact
   );
 }
 
-/* ---------- Home ---------- */
+/* ---------- Home: a wallet of accounts, then my assets or news ---------- */
 
-function KycBanner() {
-  const { s: st, set } = useStore();
-  if (st.kyc === "verified") return null;
-  const pending = st.kyc === "pending";
+type Card = { id: string; name: string; sub: string; value: number; day: number; seed: number; mark: string; bg: string };
+
+/** The accounts as cards in a stack: the total first, then each broker. Tap the front one to bring the next forward */
+function CardStack({ cards, onVerify }: { cards: Card[] | null; onVerify: () => void }) {
+  const [order, setOrder] = useState(() => (cards ?? []).map((_, i) => i));
+  if (!cards)
+    return (
+      <div className={s.stack}>
+        <div className={cx(s.wCard, s.wCardLocked)} style={{ ["--k" as string]: 0 }}>
+          <span className={s.wCardTop}>
+            <b>Portfolio</b>
+            <AppIcon size={26} />
+          </span>
+          <span className={s.wCardValue}>$ — —</span>
+          <span className={s.wCardSub}>Verify once, then connect a broker to see your total here.</span>
+          <span className={s.wCardFoot}>
+            <Pill size="s" kind="glass" onClick={onVerify}>Verify Identity</Pill>
+          </span>
+        </div>
+      </div>
+    );
+  const next = () => setOrder((o) => [...o.slice(1), o[0]]);
   return (
-    <div className={s.banner} data-pending={pending || undefined}>
-      <ShieldCheck size={22} />
-      <span>
-        <b>{pending ? "Checking your documents" : "Verify to see your holdings"}</b>
-        {pending ? "We’ll notify you in a minute. Watchlists work meanwhile." : "A 2-minute check, then connect your broker."}
-      </span>
-      {pending ? (
-        <Pill kind="glass" size="s" onClick={() => set({ kyc: "verified" })}>Refresh</Pill>
-      ) : (
-        <Pill size="s" onClick={() => set({ screen: "kyc" })}>Verify</Pill>
-      )}
+    <div className={s.stack}>
+      {order
+        .map((ci, k) => ({ c: cards[ci], k }))
+        .reverse()
+        .map(({ c, k }) => (
+          <button
+            key={c.id}
+            type="button"
+            className={s.wCard}
+            style={{ ["--k" as string]: k, background: c.bg }}
+            onClick={k === 0 ? next : undefined}
+            tabIndex={k === 0 ? 0 : -1}
+            aria-hidden={k !== 0 || undefined}
+            aria-label={k === 0 ? `${c.name}, ${money(c.value)}. Show next account` : undefined}
+          >
+            <span className={s.wCardTop}>
+              <b>{c.name}</b>
+              <span className={s.wCardMark}>{c.mark}</span>
+            </span>
+            <span className={s.wCardValue}>{money(c.value)}</span>
+            <span className={s.wCardSub}>
+              <Change value={c.day} text={`${money(Math.abs(c.day))} today`} />
+            </span>
+            <span className={s.wCardFoot}>
+              <span>{c.sub}</span>
+              <Sparkline data={series(c.seed, 28, c.value, 0.02)} up w={96} h={30} />
+            </span>
+          </button>
+        ))}
     </div>
   );
 }
 
-function HomeTab({ onProfile }: { onProfile: () => void }) {
+function HomeTab() {
   const { s: st, set } = useStore();
-  const [range, setRange] = useState<Range>("1M");
-  const [at, setAt] = useState<number | null>(null);
+  const [view, setView] = useState<"assets" | "news">("assets");
+  const [adding, setAdding] = useState(false);
+  const [dark, setDark] = useState(true);
   const verified = st.kyc === "verified";
+  const pending = st.kyc === "pending";
   const value = portfolioValue();
   const day = portfolioDay();
-  const data = useMemo(() => series(RANGE_SEED[range] + 50, 64, value, RANGE_TREND[range], 0.012), [range, value]);
-  const shown = at === null ? value : data[at];
-  const diff = shown - data[0];
+  const cards: Card[] | null = verified
+    ? [
+        { id: "all", name: "All accounts", sub: "2 brokers · synced now", value, day, seed: 51, mark: "SS", bg: "linear-gradient(135deg, #f0c9cf 0%, #b58a94 42%, #5f6aa6 100%)" },
+        { id: "revolut", name: "Revolut", sub: "Stocks · 4 assets", value: value * 0.64, day: day * 0.7, seed: 53, mark: "R", bg: "linear-gradient(135deg, #3a3d45 0%, #121316 100%)" },
+        { id: "coinbase", name: "Coinbase", sub: "Crypto · 2 assets", value: value * 0.36, day: day * 0.3, seed: 57, mark: "C", bg: "linear-gradient(135deg, #5b7cff 0%, #1c2fb0 100%)" },
+      ]
+    : null;
   const followed = ASSETS.filter((a) => st.follows.includes(a.id));
   const list = verified ? ASSETS.filter((a) => a.qty > 0) : followed;
+  const news = NEWS.filter((n) => st.follows.includes(n.asset) || n.priority === "High");
   return (
-    <Page>
-      <NavBar
-        title="Home"
-        sub="Monday, 21 December"
-        trailing={
-          <>
-            <GlassIcon label="Notifications" onClick={() => set({ tab: "news" })}>
-              <Bell size={19} />
-              <span className={s.badgeDot} aria-hidden />
-            </GlassIcon>
-            <button type="button" className={s.avatar} aria-label="Account" onClick={onProfile}>NK</button>
-          </>
-        }
-      />
-      <KycBanner />
-      {verified ? (
-        <section className={s.hero}>
-          <span className={s.heroLabel}>{at === null ? "Portfolio · 2 brokers" : `${range} · point ${at + 1}`}</span>
-          <span className={s.heroValue}>{money(shown)}</span>
-          <span className={s.heroChange}>
-            <Change value={at === null ? day : diff} text={`${money(Math.abs(at === null ? day : diff))} (${pct(((at === null ? day : diff) / value) * 100).replace(/^[+−]/, "")})`} />
-            <span>{at === null ? "today" : `since start of ${range}`}</span>
+    <div className={s.homeScroll} onScrollCapture={(e) => setDark((e.target as HTMLElement).scrollTop < 300)} data-ink={dark ? "light" : undefined}>
+      <Page className={s.homePage}>
+        <header className={s.walletHead}>
+          <button type="button" className={s.avatar} aria-label="Settings" onClick={() => set({ tab: "settings" })}>NK</button>
+          <span className={s.greeting}>
+            <b>Morning, Nikita</b>
+            <span>{verified ? "Verified · 2 brokers" : pending ? "Verification in review" : "Not verified yet"}</span>
           </span>
-          <LineChart data={data} up={data[data.length - 1] >= data[0]} onScrub={setAt} />
-          <Segmented options={RANGES} value={range} onChange={setRange} label="Range" small />
-        </section>
-      ) : (
-        <section className={cx(s.hero, s.heroLocked)}>
-          <span className={s.heroLabel}>Portfolio</span>
-          <span className={s.heroValue}>$ — —</span>
-          <span className={s.heroChange}>Verify and connect a broker to see your total</span>
-        </section>
-      )}
-      <Group header={verified ? "Holdings" : "Following"} action={<button type="button" className={s.textBtn} onClick={() => set({ tab: "markets" })}>See All</button>}>
-        {list.map((a) => <AssetRow key={a.id} a={a} held={verified} onOpen={() => set({ asset: a.id })} />)}
-      </Group>
-      <Group header="For you" action={<button type="button" className={s.textBtn} onClick={() => set({ tab: "news" })}>All News</button>}>
-        <div className={s.newsStack}>
-          {NEWS.filter((n) => st.follows.includes(n.asset) || n.priority === "High").slice(0, 2).map((n) => <NewsCard key={n.id} n={n} onOpen={() => set({ news: n.id })} compact />)}
+          <GlassIcon label="Notifications" onClick={() => set({ tab: "news" })}>
+            <Bell size={19} />
+            <span className={s.badgeDot} aria-hidden />
+          </GlassIcon>
+        </header>
+        <CardStack cards={cards} onVerify={() => set({ screen: "kyc" })} />
+        <div className={s.quick}>
+          <button type="button" onClick={() => setAdding(true)}>Follow <i><Plus size={14} strokeWidth={2.6} /></i></button>
+          <button type="button" onClick={() => set({ tab: "news" })}>Alerts <i><Bell size={13} strokeWidth={2.4} /></i></button>
+          <button type="button" onClick={() => set({ tab: "settings" })}>Brokers <i><Link2 size={13} strokeWidth={2.4} /></i></button>
         </div>
-      </Group>
-      {verified && (
-        <Group header="Brokers">
-          <Row lead={<span className={s.brokerMark} style={{ background: "#191c1f" }}>R</span>} title="Revolut" sub="Stocks · synced 2 min ago" trail={money(value * 0.64, 0)} chevron onClick={() => undefined} />
-          <Row lead={<span className={s.brokerMark} style={{ background: "#0a3cff" }}>C</span>} title="Coinbase" sub="Crypto · synced now" trail={money(value * 0.36, 0)} chevron onClick={() => undefined} />
-          <Row lead={<Plus size={20} />} title="Connect a Broker" onClick={() => undefined} />
-        </Group>
-      )}
-    </Page>
+        {pending && (
+          <div className={s.banner} data-pending>
+            <ShieldCheck size={22} />
+            <span>
+              <b>Checking your documents</b>
+              We’ll notify you in a minute.
+            </span>
+            <Pill kind="glass" size="s" onClick={() => set({ kyc: "verified" })}>Refresh</Pill>
+          </div>
+        )}
+        <div className={s.homeSwitch}>
+          <Segmented options={[{ value: "assets" as const, label: "My Assets" }, { value: "news" as const, label: "News" }]} value={view} onChange={setView} label="Show" />
+        </div>
+        {view === "assets" ? (
+          <Group header={verified ? "Holdings" : "Following"} action={<button type="button" className={s.textBtn} onClick={() => set({ tab: "markets" })}>See All</button>}>
+            {list.map((a) => <AssetRow key={a.id} a={a} held={verified} onOpen={() => set({ asset: a.id })} />)}
+          </Group>
+        ) : (
+          <Group header="For you" action={<button type="button" className={s.textBtn} onClick={() => set({ tab: "news" })}>All News</button>}>
+            <div className={s.newsStack}>{news.map((n) => <NewsCard key={n.id} n={n} onOpen={() => set({ news: n.id })} compact />)}</div>
+          </Group>
+        )}
+      </Page>
+      {adding && <AddAssets onClose={() => setAdding(false)} />}
+    </div>
   );
 }
 
@@ -175,7 +213,7 @@ function MarketsTab() {
   const shown = ASSETS.filter((a) => ids.includes(a.id) && (list !== "all" || st.follows.includes(a.id) || a.qty > 0));
   return (
     <Page>
-      <NavBar title="Markets" trailing={<GlassIcon label="Add assets" onClick={() => setAdding(true)}><Plus size={20} /></GlassIcon>} />
+      <NavBar title="Markets" trailing={<><GlassIcon label="Search" onClick={() => set({ tab: "search" })}><Search size={19} /></GlassIcon><GlassIcon label="Add assets" onClick={() => setAdding(true)}><Plus size={20} /></GlassIcon></>} />
       <div className={s.chipRow} role="tablist" aria-label="Lists">
         {LISTS.map((l) => <Chip key={l.id} selected={l.id === list} onClick={() => setList(l.id)}>{l.name}</Chip>)}
         <Chip onClick={() => setAdding(true)}>+ New List</Chip>
@@ -204,24 +242,91 @@ function MarketsTab() {
   );
 }
 
-/* ---------- News ---------- */
+/* ---------- News: groups to narrow it, filters to sharpen it ---------- */
+
+const PRIORITIES = ["High", "Medium", "Low"] as const;
+const CHANNELS = [...new Set(NEWS.map((n) => n.channel))];
+
+function NewsFilters({ prio, setPrio, off, setOff, onClose }: { prio: string[]; setPrio: (v: string[]) => void; off: string[]; setOff: (v: string[]) => void; onClose: () => void }) {
+  const flip = (list: string[], x: string) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
+  return (
+    <Sheet title="Filter" onClose={onClose} trailing={<Pill size="s" onClick={onClose}>Done</Pill>}>
+      <Group header="Priority" footer="High priority news also arrives as a notification.">
+        {PRIORITIES.map((p) => <Row key={p} title={<span className={s.prio} data-p={p}>{p}</span>} trail={<Toggle on={prio.includes(p)} onChange={() => setPrio(flip(prio, p))} label={`${p} priority`} />} />)}
+      </Group>
+      <Group header="Sources">
+        {CHANNELS.map((c) => <Row key={c} title={c} trail={<Toggle on={!off.includes(c)} onChange={() => setOff(flip(off, c))} label={c} />} />)}
+      </Group>
+      <Group>
+        <Row title="Reset Filters" onClick={() => (setPrio([...PRIORITIES]), setOff([]))} />
+      </Group>
+    </Sheet>
+  );
+}
+
+function NewGroup({ onClose, onAdd }: { onClose: () => void; onAdd: (g: NewsGroup) => void }) {
+  const [name, setName] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const ok = name.trim() && picked.length;
+  return (
+    <Sheet title="New Group" onClose={onClose} trailing={<Pill size="s" disabled={!ok} onClick={() => onAdd({ id: `g${Date.now()}`, name: name.trim(), assets: picked })}>Add</Pill>}>
+      <Group footer="A group narrows the feed to the news about its assets.">
+        <Field label="Name" value={name} onChange={setName} placeholder="e.g. Dividends" />
+      </Group>
+      <Group header="Assets">
+        {ASSETS.map((a) => (
+          <Row key={a.id} lead={<Mark mark={a.mark} color={a.color} size={30} />} title={a.ticker} sub={a.name} checked={picked.includes(a.id)} onClick={() => setPicked(picked.includes(a.id) ? picked.filter((x) => x !== a.id) : [...picked, a.id])} />
+        ))}
+      </Group>
+    </Sheet>
+  );
+}
 
 function NewsTab() {
   const { s: st, set } = useStore();
-  const [filter, setFilter] = useState<"all" | "mine" | "High">("mine");
-  const items = NEWS.filter((n) => (filter === "all" ? true : filter === "High" ? n.priority === "High" : st.follows.includes(n.asset)));
+  const [group, setGroup] = useState("you");
+  const [prio, setPrio] = useState<string[]>([...PRIORITIES]);
+  const [off, setOff] = useState<string[]>([]);
+  const [filters, setFilters] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const g = st.groups.find((x) => x.id === group);
+  const assets = group === "you" ? st.follows : group === "all" ? ASSETS.map((a) => a.id) : (g?.assets ?? []);
+  const items = NEWS.filter((n) => assets.includes(n.asset) && prio.includes(n.priority) && !off.includes(n.channel));
+  const active = PRIORITIES.length - prio.length + off.length;
   return (
     <Page>
-      <NavBar title="News" trailing={<GlassIcon label="Channels and priority"><ListFilter size={19} /></GlassIcon>} />
-      <div className={s.chipRow}>
-        <Chip selected={filter === "mine"} onClick={() => setFilter("mine")}>Following</Chip>
-        <Chip selected={filter === "High"} onClick={() => setFilter("High")}>High priority</Chip>
-        <Chip selected={filter === "all"} onClick={() => setFilter("all")}>All</Chip>
+      <NavBar
+        title="News"
+        trailing={
+          <GlassIcon label={active ? `Filter, ${active} on` : "Filter"} onClick={() => setFilters(true)} data-on={active || undefined}>
+            <ListFilter size={19} />
+            {!!active && <span className={s.countBadge}>{active}</span>}
+          </GlassIcon>
+        }
+      />
+      <div className={s.chipRow} role="tablist" aria-label="Groups">
+        <Chip selected={group === "you"} onClick={() => setGroup("you")}>For You</Chip>
+        {st.groups.map((x) => <Chip key={x.id} selected={group === x.id} onClick={() => setGroup(x.id)}>{x.name}</Chip>)}
+        <Chip selected={group === "all"} onClick={() => setGroup("all")}>All</Chip>
+        <Chip onClick={() => setAdding(true)}>+ Group</Chip>
       </div>
+      {g && (
+        <div className={s.groupInfo}>
+          <span>{g.assets.map((id) => assetById(id).ticker).join(" · ")}</span>
+          <button type="button" className={s.textBtn} onClick={() => (set((p) => ({ groups: p.groups.filter((x) => x.id !== g.id) })), setGroup("you"))}>Remove Group</button>
+        </div>
+      )}
       <div className={s.newsStack}>
         {items.map((n) => <NewsCard key={n.id} n={n} onOpen={() => set({ news: n.id })} />)}
-        {!items.length && <p className={s.empty}>Nothing new about the assets you follow.</p>}
+        {!items.length && (
+          <div className={s.empty}>
+            <p>No news here with these filters.</p>
+            {!!active && <Pill size="m" kind="glass" onClick={() => (setPrio([...PRIORITIES]), setOff([]))}>Reset Filters</Pill>}
+          </div>
+        )}
       </div>
+      {filters && <NewsFilters prio={prio} setPrio={setPrio} off={off} setOff={setOff} onClose={() => setFilters(false)} />}
+      {adding && <NewGroup onClose={() => setAdding(false)} onAdd={(ng) => (set((p) => ({ groups: [...p.groups, ng] })), setGroup(ng.id), setAdding(false))} />}
     </Page>
   );
 }
@@ -234,7 +339,7 @@ function SearchTab() {
   const news = NEWS.filter((n) => q && (n.title + n.tags.join(" ")).toLowerCase().includes(q.toLowerCase()));
   return (
     <Page bottom={170}>
-      <NavBar title="Search" />
+      <NavBar title="Search" onBack={() => set({ tab: "markets" })} large={false} />
       {!q && (
         <Group header="Recent">
           {["NVDA", "#Supply chain", "Bitcoin ETF"].map((r) => <Row key={r} lead={<Search size={16} />} title={r} onClick={() => setQ(r.replace("#", ""))} />)}
@@ -374,33 +479,44 @@ function AssetDetail({ a }: { a: Asset }) {
   );
 }
 
-/* ---------- Account ---------- */
+/* ---------- Settings ---------- */
 
-function Profile({ onClose }: { onClose: () => void }) {
+function SettingsTab() {
   const { s: st, set } = useStore();
+  const [notes, setNotes] = useState({ high: true, alerts: true, summary: false, quiet: true });
   const kycText = { none: "Not verified", pending: "In review", verified: "Verified" }[st.kyc];
   return (
-    <Sheet title="Account" onClose={onClose}>
-      <div className={s.profileHead}>
-        <span className={cx(s.avatar, s.avatarL)}>NK</span>
-        <b>Nikita Kowalski</b>
-        <span>nikita@example.com</span>
-      </div>
+    <Page>
+      <NavBar title="Settings" />
       <Group>
+        <Row lead={<span className={cx(s.avatar, s.avatarM)}>NK</span>} title="Nikita Kowalski" sub="nikita@example.com" chevron onClick={() => undefined} />
+      </Group>
+      <Group header="Account">
         <Row lead={<ShieldCheck size={20} />} title="Identity" trail={<span className={s.kycStatus} data-s={st.kyc}>{kycText}</span>} chevron={st.kyc !== "verified"} onClick={st.kyc === "verified" ? undefined : () => set({ screen: "kyc" })} />
-        <Row lead={<Link2 size={20} />} title="Brokers" trail={st.kyc === "verified" ? "2" : "—"} chevron onClick={() => undefined} />
-        <Row lead={<Bell size={20} />} title="Notifications" trail="High priority" chevron onClick={() => undefined} />
+        <Row lead={<Link2 size={20} />} title="Brokers" trail={st.kyc === "verified" ? "Revolut, Coinbase" : "—"} chevron onClick={() => undefined} />
+      </Group>
+      <Group header="Notifications" footer="Quiet hours hold everything but High priority from 22:00 to 8:00.">
+        <Row lead={<Newspaper size={20} />} title="High priority news" trail={<Toggle on={notes.high} onChange={(v) => setNotes({ ...notes, high: v })} label="High priority news" />} />
+        <Row lead={<Bell size={20} />} title="Price alerts" trail={<Toggle on={notes.alerts} onChange={(v) => setNotes({ ...notes, alerts: v })} label="Price alerts" />} />
+        <Row lead={<Sparkles size={20} />} title="Daily summary" trail={<Toggle on={notes.summary} onChange={(v) => setNotes({ ...notes, summary: v })} label="Daily summary" />} />
+        <Row lead={<Moon size={20} />} title="Quiet hours" trail={<Toggle on={notes.quiet} onChange={(v) => setNotes({ ...notes, quiet: v })} label="Quiet hours" />} />
+      </Group>
+      <Group header="News">
+        <Row lead={<LayoutGrid size={20} />} title="Groups" trail={String(st.groups.length)} chevron onClick={() => set({ tab: "news" })} />
       </Group>
       <Group header="Appearance">
         <div className={s.padded}>
-          <Segmented<Theme> options={[{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: <><Moon size={13} /> Dark</> }]} value={st.theme} onChange={(theme) => set({ theme })} label="Appearance" />
+          <Segmented<Theme> options={[{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} value={st.theme} onChange={(theme) => set({ theme })} label="Appearance" />
         </div>
       </Group>
-      <Group footer="Add StockScoop widgets from the Home Screen: hold the wallpaper, tap Edit.">
+      <Group footer="Widgets live on the Home Screen: hold the wallpaper, tap Edit.">
         <Row lead={<LayoutGrid size={20} />} title="Widgets" chevron onClick={() => set({ inApp: false, page: 1, editing: true, gallery: true })} />
         <Row lead={<AppIcon size={22} />} title="Replay Onboarding" onClick={() => set({ screen: "onboarding", onboarded: false })} />
       </Group>
-    </Sheet>
+      <Group>
+        <Row title="Sign Out" destructive onClick={() => undefined} />
+      </Group>
+    </Page>
   );
 }
 
@@ -410,50 +526,44 @@ const TABS: { id: Exclude<Tab, "search">; label: string; icon: ReactNode }[] = [
   { id: "home", label: "Home", icon: <House size={22} /> },
   { id: "markets", label: "Markets", icon: <ChartNoAxesCombined size={22} /> },
   { id: "news", label: "News", icon: <Newspaper size={22} /> },
+  { id: "settings", label: "Settings", icon: <Settings size={22} /> },
 ];
 
-/** iOS tab bar: a floating glass capsule; search is its own circle at the trailing end */
+/** Tab bar: a dark glass capsule of icons, centred; the selected one sits on a light lens that slides */
 function TabBar() {
   const { s: st, set } = useStore();
   const i = TABS.findIndex((t) => t.id === st.tab);
   return (
     <div className={s.tabBarWrap}>
-      <Glass className={s.tabBar} role="tablist" aria-label="Sections" style={{ ["--i" as string]: Math.max(0, i), ["--n" as string]: TABS.length }}>
+      <div className={s.tabBar} role="tablist" aria-label="Sections" style={{ ["--i" as string]: Math.max(0, i), ["--n" as string]: TABS.length }}>
         {i >= 0 && <span className={s.tabThumb} aria-hidden />}
         {TABS.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={st.tab === t.id} className={s.tab} onClick={() => set({ tab: t.id, asset: null })} data-hint="each">
+          <button key={t.id} type="button" role="tab" aria-selected={st.tab === t.id} aria-label={t.label} className={s.tab} onClick={() => set({ tab: t.id, asset: null })}>
             {t.icon}
-            <span>{t.label}</span>
             {t.id === "news" && <span className={s.tabBadge}>3</span>}
           </button>
         ))}
-      </Glass>
-      <Glass className={s.tabSearch} data-on={st.tab === "search" || undefined}>
-        <button type="button" role="tab" aria-selected={st.tab === "search"} aria-label="Search" onClick={() => set({ tab: "search", asset: null })}>
-          <Search size={22} />
-        </button>
-      </Glass>
+      </div>
     </div>
   );
 }
 
 export function MainApp() {
   const { s: st, set } = useStore();
-  const [profile, setProfile] = useState(false);
   const asset = st.asset ? assetById(st.asset) : null;
   const news = st.news ? NEWS.find((n) => n.id === st.news) : null;
   return (
     <div className={s.app}>
       <div className={s.tabPage} key={st.tab}>
-        {st.tab === "home" && <HomeTab onProfile={() => setProfile(true)} />}
+        {st.tab === "home" && <HomeTab />}
         {st.tab === "markets" && <MarketsTab />}
         {st.tab === "news" && <NewsTab />}
+        {st.tab === "settings" && <SettingsTab />}
         {st.tab === "search" && <SearchTab />}
       </div>
       {asset && <AssetDetail key={asset.id} a={asset} />}
       {!asset && <TabBar />}
       {news && <SimilarSheet n={news} onClose={() => set({ news: null })} />}
-      {profile && <Profile onClose={() => setProfile(false)} />}
     </div>
   );
 }
