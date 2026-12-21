@@ -19,6 +19,10 @@
   --ss-brand: #a5838b;
   --ss-brand-soft: #ead9dc;
   --ss-bg: #fafafb;
+  /* the dark head of Home, and badge reds that hold white text */
+  --ss-hero: #0b0b0c;
+  --ss-up-badge: #248a3d;
+  --ss-badge: #d70015;
   /* surfaces sit flat on the page: no hairline, no shadow */
   --ss-lift: none;
   --ss-surface: #fff;
@@ -64,6 +68,9 @@
   --ss-brand: #c9a7ae;
   --ss-brand-soft: #3b2c30;
   --ss-bg: #000;
+  --ss-hero: #1c1c1e;
+  --ss-up-badge: #30d158;
+  --ss-badge: #ff453a;
   --ss-lift: none;
   --ss-surface: #1c1c1e;
   --ss-surface-2: #2c2c2e;
@@ -220,7 +227,7 @@
 .frame .pill_prominent { background: var(--ss-tint); color: var(--ss-on-tint); box-shadow: 0 6px 18px rgb(0 0 0 / 16%); }
 .frame .pill_plain { color: var(--ss-tint); }
 .frame .pill_destructive { color: var(--ss-down); background: var(--ss-fill); }
-.textBtn { color: var(--ss-tint); font-size: 15px; font-weight: 500; min-height: 32px; }
+.textBtn { color: var(--ss-tint); font-size: 15px; font-weight: 500; min-height: 44px; }
 
 /* ---------- bars ---------- */
 .navBar {
@@ -407,7 +414,7 @@
 .down { color: var(--ss-down); }
 .change { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .changeFilled { width: fit-content; padding: 2px 8px; border-radius: 999px; color: #fff; }
-.changeFilled.up { background: var(--ss-up-fill); }
+.changeFilled.up { background: var(--ss-up-badge); }
 .changeFilled.down { background: var(--ss-down-fill); }
 .frame:not([data-theme="dark"]) .changeFilled.up { background: #248a3d; }
 .frame:not([data-theme="dark"]) .changeFilled.down { background: #d70015; }
@@ -868,7 +875,7 @@
 .heroValue { font-size: 34px; font-weight: 700; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .heroChange { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ss-label-2); margin-bottom: 8px; }
 .heroChange .change { font-size: 15px; }
-.heroLocked .heroValue { color: var(--ss-label-3); }
+.heroLocked .heroValue { color: var(--ss-label-2); }
 .hero .seg { margin-top: 8px; }
 
 .assetName { display: flex; flex-direction: column; flex: 1; min-width: 0; }
@@ -952,7 +959,8 @@
 .stats b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .toast {
   position: absolute;
-  z-index: 8;
+  z-index: 30;
+  max-width: calc(100% - 32px);
   left: 50%;
   top: 112px;
   translate: -50% 0;
@@ -1136,7 +1144,7 @@
 /* ---------- Home: a wallet. Black head, the account cards in a stack, then my assets or news ---------- */
 .homeScroll { position: absolute; inset: 0; }
 .homePage {
-  background: linear-gradient(#0b0b0c 0 300px, var(--ss-bg) 300px) local;
+  background: linear-gradient(var(--ss-hero) 0 300px, var(--ss-bg) 300px) local;
 }
 .walletHead {
   display: grid;
@@ -1147,7 +1155,7 @@
   color: #fff;
 }
 .walletHead .glassIcon { --ss-glass: rgb(255 255 255 / 12%); --ss-glass-rim: rgb(255 255 255 / 18%); --ss-glass-shadow: none; color: #fff; }
-.walletHead .badgeDot { box-shadow: 0 0 0 2px #2a2a2c; }
+
 .greeting { display: flex; flex-direction: column; gap: 2px; }
 .greeting b { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
 .greeting span { font-size: 13px; color: rgb(255 255 255 / 60%); }
@@ -1290,8 +1298,61 @@
 .walletPreview { display: flex; flex-direction: column; gap: 6px; height: 190px; margin: 4px 16px 18px; padding: 18px 20px; border-radius: 26px; color: #fff; box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 22%), 0 16px 34px rgb(0 0 0 / 18%); transition: background 300ms ease; }
 .walletPreviewArt { transform: scale(1.3); transform-origin: right top; }
 .walletPreviewNo { margin-top: auto; font-family: ui-monospace, "SF Mono", monospace; font-size: 18px; letter-spacing: 0.06em; }
-.pasteBtn { align-self: flex-start; padding: 0 4px; min-height: 32px; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.pasteBtn { align-self: flex-start; padding: 0 4px; min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .swatches { display: flex; gap: 12px; padding: 0 4px; }
-.swatches button { width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 25%); }
+.swatches button { width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 25%); }
 .swatches button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--ss-bg), 0 0 0 4px var(--ss-tint); }
 .overallStats .change { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+
+/* ---------- audit fixes: hit targets, contrast, motion ---------- */
+/* 44pt hit areas without changing the look */
+.chip > button { position: relative; }
+.chip > button:first-child::before { content: ""; position: absolute; inset: -6px 0; }
+.chipX { position: relative; }
+.chipX::before { content: ""; position: absolute; inset: -10px; }
+.bottomSearch button { position: relative; }
+.bottomSearch button::before { content: ""; position: absolute; inset: -11px; }
+.pill_s { position: relative; }
+.pill_s::before { content: ""; position: absolute; inset: -5px 0; }
+.addBtn { position: relative; }
+.addBtn::before { content: ""; position: absolute; inset: -7px; }
+.cardAll { min-height: 44px; }
+.cardDots button[role="tab"] { position: relative; background: var(--ss-label-2) !important; opacity: 0.5; }
+.cardDots button[aria-selected="true"] { opacity: 1; }
+.cardDots button[role="tab"]::before,
+.dots button::before,
+.pageDots button::before { content: ""; position: absolute; inset: -18px -6px; }
+.dots button { position: relative; }
+.swatches { gap: 8px; }
+.tabBadge { background: var(--ss-badge); }
+.fieldError { padding-top: 4px; font-size: 13px; font-style: normal; color: var(--ss-down); }
+.field[data-error] { box-shadow: inset 0 0 0 1.5px var(--ss-down); }
+.alertDestructive button:last-child { background: var(--ss-down-fill) !important; color: #fff; font-weight: 600; }
+.app:has(.sheetLayer) .tabBarWrap,
+.app:has(.alertLayer) .tabBarWrap { visibility: hidden; }
+.sheet:focus, .alert:focus { outline: none; }
+.walletHead .badgeDot { box-shadow: 0 0 0 2px var(--ss-hero); }
+/* white text holds on every card: a soft dark wash at the top and bottom */
+.wCard::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(rgb(0 0 0 / 18%), transparent 40%, rgb(0 0 0 / 22%)); pointer-events: none; }
+.wCard > * { position: relative; }
+.wCard:focus-visible { outline: 2px solid var(--ss-tint); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .frame *, .frame *::before, .frame *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .frame .spinner { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; }
+}
+
+/* ---------- audit fixes: new pieces ---------- */
+.chipGroup { display: contents; }
+.textDanger { color: var(--ss-down); }
+.groupInfo > span:last-child:has(button) { display: flex; gap: 16px; }
+.reviewTag { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px; background: rgb(255 255 255 / 22%); color: #fff; font-size: 13px; font-weight: 600; }
+.seeAll { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--ss-tint); }
+.amountInput { display: flex; align-items: baseline; justify-content: center; gap: 2px; font-size: 52px; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.amountInput span { color: var(--ss-label-2); }
+.amountInput input { width: 5.2ch; border: 0; background: none; font: inherit; color: var(--ss-label); text-align: left; outline: none; }
+.amountError { font-size: 13px; color: var(--ss-down); text-align: center; }
+.trust { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: var(--ss-fill); font-size: 13px; font-weight: 600; color: var(--ss-label-2); }
+.trust[data-t="Verified outlet"] { color: var(--ss-label); }
+.heroChange { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+/* an alert carries text over anything: the glass is thick enough to read */
+.alert { background: color-mix(in srgb, var(--ss-bg) 90%, transparent); }

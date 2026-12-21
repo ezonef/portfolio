@@ -1331,7 +1331,7 @@
           {
             "id": "ss213",
             "type": "text",
-            "text": "Then a short review with a way to leave: the user can continue while it’s checked and get a notification. Home shows the state in a banner until it’s done."
+            "text": "Then a short review with a way to leave: the user can continue while it’s checked and get a notification. Leaving never undoes the review. Until it’s done, the card on Home says “In review”, the money actions explain they open after verification, and Settings shows the state instead of sending the user back into the flow."
           }
         ]
       },
@@ -1350,12 +1350,17 @@
           {
             "id": "ss302",
             "type": "bullet",
-            "text": "The wallets as cards in a stack: the total first, then each one. Swipe sideways to flip through them; tap for the list of all wallets with their totals, each drawn by what it is: a card for a broker or bank, a device for a cold wallet kept offline, a key for an app wallet. Add Wallet is a form, not a pick-list: choose the type, name it, give the account number, IBAN or a public address (never a seed phrase), pick a colour, and the card draws itself as you type."
+            "text": "The wallets as cards in a stack: the total first, then each one. Swipe sideways (or use the arrow keys) to flip through them; tap a card for that wallet, or “All wallets” for the list with every total. Each is drawn by what it is: a card for a broker or bank, a device for a cold wallet kept offline, a key for an app wallet. Add Wallet is a form, not a pick-list: choose the type, name it, give the account number, IBAN or a public address (never a seed phrase), pick a colour, and the card draws itself as you type. It checks the number before it lets you add, and the new card comes to the front."
           },
           {
             "id": "ss303",
             "type": "bullet",
-            "text": "Three money actions under the cards, icon over label: Deposit, Withdraw and Transfer between wallets. Each opens one sheet: the amount, the accounts, and a button that says exactly what will happen."
+            "text": "Three money actions under the cards, icon over label: Deposit, Withdraw and Transfer. One rule, said the same way everywhere: StockScoop reads balances and never trades, and cash moves only between the user’s own brokers and bank. Crypto wallets are watch-only, so they never appear in these sheets. Each sheet takes any amount, checks it against the cash available, lets you pick both ends, and its button says exactly what will happen. What you move lands in Recent activity."
+          },
+          {
+            "id": "ss310",
+            "type": "bullet",
+            "text": "A wallet has its own page: what it holds, its recent activity, the connection with Sync Now, the name you can change, and Remove Wallet behind a confirmation that says nothing changes at the broker or on the chain."
           },
           {
             "id": "ss304",
@@ -1370,7 +1375,7 @@
           {
             "id": "ss306",
             "type": "text",
-            "text": "The News tab is narrowed by groups: For You follows what the user follows, Tech, Markets and Crypto come ready, and “+ Group” makes a new one from any assets. A filter sheet sharpens it by priority and source, and its icon counts what’s on."
+            "text": "The News tab is narrowed by groups: For You follows what the user follows, Tech, Markets and Crypto come ready, “+ Group” makes a new one from any assets, and any group can be edited or removed (after a confirmation). A filter sheet sharpens it by priority and source, and its icon counts what’s on. Filters, the chosen group and the Home view stay put when you switch tabs."
           },
           {
             "id": "ss307",
@@ -1380,12 +1385,22 @@
           {
             "id": "ss308",
             "type": "text",
-            "text": "A floating glass tab bar with four sections, Home, Markets, News and Settings, and Search as its own circle at the end, as iOS 27 does it. Settings holds identity, brokers, notifications (high priority, price alerts, daily summary, quiet hours), news groups, appearance and widgets."
+            "text": "A floating glass tab bar with four sections, Home, Markets, News and Settings, and Search as its own circle at the end, as iOS 27 does it. The News badge counts today’s high-priority stories and clears once you look. Search finds assets, wallets, news and hashtags, and remembers what you searched. Settings edits the profile, opens the wallets, holds notifications and every price alert, news groups, appearance and widgets; Sign Out asks first."
           },
           {
             "id": "ss309",
             "type": "text",
             "text": "The accent is black, not system blue: the brand rose is kept for the cards and illustrations, and the actions read as ink."
+          },
+          {
+            "id": "ss311",
+            "type": "label",
+            "text": "Accessibility"
+          },
+          {
+            "id": "ss312",
+            "type": "text",
+            "text": "Every sheet is a real modal: focus moves in, Escape closes it, and it returns where it was. Small controls keep a 44 pt hit area. Chips say whether they are tabs or choices. White text on the cards sits on a dark wash, and the green and red badges hold their contrast. With Reduce Motion on, the cards and sheets stop moving."
           }
         ]
       },
@@ -1404,7 +1419,7 @@
           {
             "id": "ss350",
             "type": "text",
-            "text": "The periods run the full width under the chart; line or candles, the price alert and Follow sit in the navigation bar. Below, chips split the page, and News comes first and open, since news is why people open an asset here. Then Overview (position and hashtags), Wallets (where you hold it, how much and at what cost) and Key Stats. Lists and charts sit straight on the page, without white plates. In Markets, today’s movers come first."
+            "text": "The periods run the full width under the chart; line or candles, the price alert and Follow sit in the navigation bar. Below, chips split the page, and News comes first and open, since news is why people open an asset here. Then Overview (position and hashtags), Wallets (where you hold it, how much and at what cost; each opens its wallet) and Key Stats. Lists and charts sit straight on the page, without white plates. In Markets, today’s movers come first, and “+ New List” makes a real list you can delete later."
           },
           {
             "id": "ss049",
@@ -1414,7 +1429,7 @@
           {
             "id": "ss050",
             "type": "bullet",
-            "text": "Hashtags you can add and remove. News with them comes first in the feed."
+            "text": "Hashtags you can add (typed, or from suggestions) and remove. News with them comes first in the feed."
           },
           {
             "id": "ss051",
@@ -1424,7 +1439,12 @@
           {
             "id": "ss052",
             "type": "bullet",
-            "text": "A price alert in one tap, confirmed by a toast."
+            "text": "A price alert with a real price: above or below, typed or picked as ±5% or ±10%, checked against today’s price. Active alerts are listed on the asset and in Settings."
+          },
+          {
+            "id": "ss055",
+            "type": "bullet",
+            "text": "While you scrub the chart, the header shows the price at that point and its change since the start of the range."
           },
           {
             "id": "ss053",
@@ -1434,7 +1454,7 @@
           {
             "id": "ss054",
             "type": "text",
-            "text": "Any story opens with the moment in the past when similar news came out: the period marked on the chart, how far the price moved and how long it took to come back. It answers the investor’s own words, “how people have reacted in the past”, and says plainly that it is a hint and not a forecast."
+            "text": "Any story opens with its source and how far to trust it (a newsroom or the trade press), then the moment in the past when similar news came out: the period marked on the chart, how far the price moved and how long it took to come back. It answers the investor’s own words, “how people have reacted in the past”, and says plainly that it is a hint and not a forecast. Read at the source, Share, or Mute that source from the story itself."
           }
         ]
       },

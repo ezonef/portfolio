@@ -8,6 +8,9 @@ export type Tab = "home" | "markets" | "news" | "settings" | "search";
 /** card: a broker or exchange account; bank: a bank account; hot: a self-custody app wallet; cold: a hardware wallet kept offline */
 export type WalletType = "card" | "bank" | "hot" | "cold";
 export type Wallet = { id: string; name: string; kind: string; type: WalletType; mark: string; bg: string; last4?: string; assets: string[] };
+export type Alert = { id: string; asset: string; dir: "above" | "below"; price: number };
+export type Activity = { id: string; text: string; wallet: string; when: string };
+export type Notes = { high: boolean; alerts: boolean; summary: boolean; quiet: boolean };
 export type NewsGroup = { id: string; name: string; assets: string[] };
 export type AppScreen = "splash" | "onboarding" | "kyc" | "main";
 export type Kyc = "none" | "pending" | "verified";
@@ -30,6 +33,20 @@ export type State = {
   follows: string[];
   groups: NewsGroup[];
   wallets: Wallet[];
+  /** Watchlists in Markets, as groups are in News */
+  lists: NewsGroup[];
+  alerts: Alert[];
+  activity: Activity[];
+  /** Hashtags per asset, once the user has changed them */
+  tags: Record<string, string[]>;
+  notes: Notes;
+  profile: { name: string; email: string };
+  /** Views and filters that survive switching tabs */
+  homeView: "overall" | "assets" | "news";
+  newsGroup: string;
+  newsPrio: string[];
+  newsOff: string[];
+  newsSeen: boolean;
   /** Home Screen: the page shown, jiggle mode, the widget gallery, and the widgets on the pages after the first */
   page: number;
   editing: boolean;
@@ -59,6 +76,22 @@ export function initial(start: Start): State {
       { id: "coinbase", name: "Coinbase", kind: "Crypto exchange", type: "card", mark: "C", last4: "0937", bg: "linear-gradient(135deg, #5b7cff 0%, #1c2fb0 100%)", assets: ["sol"] },
       { id: "cold", name: "Cold Wallet", kind: "Hardware · offline", type: "cold", mark: "◆", bg: "linear-gradient(135deg, #5a5148 0%, #1d1a17 100%)", assets: ["btc"] },
     ],
+    lists: [
+      { id: "all", name: "All", assets: [] },
+      { id: "tech", name: "Tech", assets: ["aapl", "nvda"] },
+      { id: "indices", name: "Indices", assets: ["spx", "dji"] },
+      { id: "crypto", name: "Crypto", assets: ["sol", "btc"] },
+    ],
+    alerts: [],
+    activity: [{ id: "a0", text: "Deposit $1,000 · PKO Bank → Revolut", wallet: "revolut", when: "Yesterday" }],
+    tags: {},
+    notes: { high: true, alerts: true, summary: false, quiet: true },
+    profile: { name: "Nikita Kowalski", email: "nikita@example.com" },
+    homeView: "overall",
+    newsGroup: "you",
+    newsPrio: ["High", "Medium", "Low"],
+    newsOff: [],
+    newsSeen: false,
     groups: [
       { id: "tech", name: "Tech", assets: ["aapl", "nvda"] },
       { id: "markets", name: "Markets", assets: ["spx", "dji", "ge"] },

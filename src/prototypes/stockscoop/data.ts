@@ -46,6 +46,8 @@ export type News = {
   title: string;
   body: string;
   channel: string;
+  /** How far to trust the source: a newsroom with editors, or the trade press */
+  trust: "Verified outlet" | "Trade press";
   ago: string;
   priority: Priority;
   tags: string[];
@@ -54,12 +56,12 @@ export type News = {
 };
 
 export const NEWS: News[] = [
-  { id: "n1", asset: "aapl", title: "Apple shares dip on supply chain report", body: "Apple Inc. shares slipped after a report of slower assembly at two suppliers in Asia ahead of the spring launch.", channel: "Reuters", ago: "22 min", priority: "High", tags: ["Apple", "Supply chain"], similar: { when: "May 2022", move: "−9% in 3 weeks", recovery: "Back in 6 weeks", seed: 23, pct: -9, after: 0 } },
-  { id: "n2", asset: "nvda", title: "NVIDIA beats estimates, guides higher", body: "Data centre revenue grew 62% year on year; the company raised next quarter’s outlook above consensus.", channel: "Bloomberg", ago: "1 h", priority: "High", tags: ["Chips", "AI", "Earnings"], similar: { when: "Feb 2024", move: "+16% next day", recovery: "Held for 2 months", seed: 29, pct: 16, after: 16 } },
-  { id: "n3", asset: "spx", title: "S&P 500 eases as yields tick up", body: "The index slipped 0.4% as the 10-year yield rose to 4.38% before Fed minutes on Wednesday.", channel: "FT", ago: "2 h", priority: "Medium", tags: ["Index", "Rates"], similar: { when: "Oct 2023", move: "−5% in 4 weeks", recovery: "Back in 5 weeks", seed: 31, pct: -5, after: 0 } },
-  { id: "n4", asset: "sol", title: "Solana network fees hit a yearly low", body: "Average fees fell under $0.001 after the validator upgrade, while daily active addresses rose 12%.", channel: "CoinDesk", ago: "3 h", priority: "Low", tags: ["Crypto", "Layer 1"], similar: { when: "Mar 2024", move: "+22% in 2 weeks", recovery: "Gave back half", seed: 37, pct: 22, after: 11 } },
-  { id: "n5", asset: "ge", title: "GE Aerospace trims delivery forecast", body: "Engine deliveries will land at the low end of guidance as a casting supplier catches up.", channel: "WSJ", ago: "5 h", priority: "Medium", tags: ["Aerospace", "Supply chain"], similar: { when: "Jul 2023", move: "−7% in 2 weeks", recovery: "Back in 8 weeks", seed: 41, pct: -7, after: 0 } },
-  { id: "n6", asset: "btc", title: "Bitcoin ETFs see a third day of outflows", body: "Spot funds lost $412M on Monday as the price hovered under $98,000.", channel: "The Block", ago: "6 h", priority: "Low", tags: ["Crypto", "ETF"], similar: { when: "Aug 2024", move: "−12% in 10 days", recovery: "Back in 4 weeks", seed: 43, pct: -12, after: 0 } },
+  { id: "n1", asset: "aapl", title: "Apple shares dip on supply chain report", body: "Apple Inc. shares slipped after a report of slower assembly at two suppliers in Asia ahead of the spring launch.", channel: "Reuters", trust: "Verified outlet", ago: "22 min", priority: "High", tags: ["Apple", "Supply chain"], similar: { when: "May 2022", move: "−9% in 3 weeks", recovery: "Back in 6 weeks", seed: 23, pct: -9, after: 0 } },
+  { id: "n2", asset: "nvda", title: "NVIDIA beats estimates, guides higher", body: "Data centre revenue grew 62% year on year; the company raised next quarter’s outlook above consensus.", channel: "Bloomberg", trust: "Verified outlet", ago: "1 h", priority: "High", tags: ["Chips", "AI", "Earnings"], similar: { when: "Feb 2024", move: "+16% next day", recovery: "Held for 2 months", seed: 29, pct: 16, after: 16 } },
+  { id: "n3", asset: "spx", title: "S&P 500 eases as yields tick up", body: "The index slipped 0.4% as the 10-year yield rose to 4.38% before Fed minutes on Wednesday.", channel: "FT", trust: "Verified outlet", ago: "2 h", priority: "Medium", tags: ["Index", "Rates"], similar: { when: "Oct 2023", move: "−5% in 4 weeks", recovery: "Back in 5 weeks", seed: 31, pct: -5, after: 0 } },
+  { id: "n4", asset: "sol", title: "Solana network fees hit a yearly low", body: "Average fees fell under $0.001 after the validator upgrade, while daily active addresses rose 12%.", channel: "CoinDesk", trust: "Trade press", ago: "3 h", priority: "Low", tags: ["Crypto", "Layer 1"], similar: { when: "Mar 2024", move: "+22% in 2 weeks", recovery: "Gave back half", seed: 37, pct: 22, after: 11 } },
+  { id: "n5", asset: "ge", title: "GE Aerospace trims delivery forecast", body: "Engine deliveries will land at the low end of guidance as a casting supplier catches up.", channel: "WSJ", trust: "Verified outlet", ago: "5 h", priority: "Medium", tags: ["Aerospace", "Supply chain"], similar: { when: "Jul 2023", move: "−7% in 2 weeks", recovery: "Back in 8 weeks", seed: 41, pct: -7, after: 0 } },
+  { id: "n6", asset: "btc", title: "Bitcoin ETFs see a third day of outflows", body: "Spot funds lost $412M on Monday as the price hovered under $98,000.", channel: "The Block", trust: "Trade press", ago: "6 h", priority: "Low", tags: ["Crypto", "ETF"], similar: { when: "Aug 2024", move: "−12% in 10 days", recovery: "Back in 4 weeks", seed: 43, pct: -12, after: 0 } },
 ];
 
 /** A small seeded random, so every chart draws the same each time */

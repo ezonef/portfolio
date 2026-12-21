@@ -181,7 +181,7 @@ export function Kyc() {
     return () => clearTimeout(t);
   }, [step]);
 
-  const later = () => set({ screen: "main", kyc: st.kyc === "verified" ? "verified" : "none" });
+  const later = () => set({ screen: "main", kyc: st.kyc === "none" ? "none" : st.kyc });
 
   if (step === "scan")
     return (

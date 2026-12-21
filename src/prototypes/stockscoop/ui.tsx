@@ -5,7 +5,7 @@
  * A change to how something looks goes here (or into the --ss-* tokens), never into a screen.
  */
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import type { Candle } from "./data";
 import s from "./stockscoop.module.css";
 
@@ -135,11 +135,12 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
 }
 
 /** A hashtag or a filter. Selected chips are filled */
-export function Chip({ children, selected, onClick, onRemove }: { children: ReactNode; selected?: boolean; onClick?: () => void; onRemove?: () => void }) {
+export function Chip({ children, selected, onClick, onRemove, role }: { children: ReactNode; selected?: boolean; onClick?: () => void; onRemove?: () => void; role?: "tab" | "radio" }) {
+  const state = role === "tab" ? { role, "aria-selected": !!selected } : role === "radio" ? { role, "aria-checked": !!selected } : { "aria-pressed": selected };
   return (
     <span className={cx(s.chip, selected && s.chipOn)}>
       {onClick ? (
-        <button type="button" onClick={onClick} aria-pressed={selected}>
+        <button type="button" onClick={onClick} {...state}>
           {children}
         </button>
       ) : (
@@ -270,18 +271,47 @@ export function CandleChart({ data, h = 180 }: { data: Candle[]; h?: number }) {
   );
 }
 
-/** A bottom sheet with a grabber. Large covers most of the screen, medium half of it */
+/** Open sheets and alerts, topmost last: Escape closes only the top one */
+const layers: (() => void)[] = [];
+function useLayer(onClose: () => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const me = () => close.current();
+    layers.push(me);
+    const prev = document.activeElement as HTMLElement | null;
+    ref.current?.focus({ preventScroll: true });
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && layers[layers.length - 1] === me) {
+        e.stopPropagation();
+        me();
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("keydown", key);
+      layers.splice(layers.indexOf(me), 1);
+      prev?.focus?.({ preventScroll: true });
+    };
+  }, []);
+  return ref;
+}
+
+/** A bottom sheet with a grabber. Large covers most of the screen, medium half of it. A modal: focus moves in, Escape closes */
 export function Sheet({ title, onClose, children, detent = "large", trailing }: { title?: string; onClose: () => void; children: ReactNode; detent?: "large" | "medium"; trailing?: ReactNode }) {
+  const ref = useLayer(onClose);
+  const id = `ss-sheet-${(title ?? "sheet").replace(/\W+/g, "-").toLowerCase()}`;
   return (
     <div className={s.sheetLayer}>
       <button type="button" className={s.scrim} aria-label="Close" onClick={onClose} tabIndex={-1} />
-      <div className={cx(s.sheet, detent === "medium" && s.sheetMedium)} role="dialog" aria-label={title}>
+      <div ref={ref} tabIndex={-1} className={cx(s.sheet, detent === "medium" && s.sheetMedium)} role="dialog" aria-modal="true" aria-labelledby={title ? id : undefined} aria-label={title ? undefined : "Sheet"}>
         <span className={s.grabber} aria-hidden />
         <div className={s.sheetBar}>
           <GlassIcon label="Close" onClick={onClose}>
             <X size={18} strokeWidth={2.4} />
           </GlassIcon>
-          {title && <h2>{title}</h2>}
+          {title && <h2 id={id}>{title}</h2>}
           <div className={s.sheetTrail}>{trailing}</div>
         </div>
         <div className={s.sheetBody}>{children}</div>
@@ -290,12 +320,44 @@ export function Sheet({ title, onClose, children, detent = "large", trailing }: 
   );
 }
 
-/** Text field on a grouped row */
-export function Field({ label, value, onChange, placeholder, mono }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; mono?: boolean }) {
+/** An iOS alert that asks before something can't be undone. The destructive action is red and on the right */
+export function Confirm({ title, message, action, onConfirm, onCancel }: { title: string; message?: string; action: string; onConfirm: () => void; onCancel: () => void }) {
+  const ref = useLayer(onCancel);
+  const id = useId();
   return (
-    <label className={s.field}>
+    <div className={s.alertLayer}>
+      <div ref={ref} tabIndex={-1} className={s.alert} role="alertdialog" aria-modal="true" aria-labelledby={id}>
+        <b id={id}>{title}</b>
+        {message && <p>{message}</p>}
+        <div className={cx(s.alertButtons, s.alertDestructive)}>
+          <button type="button" onClick={onCancel}>Cancel</button>
+          <button type="button" onClick={onConfirm}>{action}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A short confirmation at the top, gone by itself */
+export function useToast(): [ReactNode, (text: string) => void] {
+  const [text, setText] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const show = (t: string) => {
+    clearTimeout(timer.current);
+    setText(t);
+    timer.current = setTimeout(() => setText(""), 2600);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return [text ? <div key={text} className={s.toast} role="status">{text}</div> : null, show];
+}
+
+/** Text field on a grouped row */
+export function Field({ label, value, onChange, placeholder, mono, error, inputMode }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; mono?: boolean; error?: string; inputMode?: "decimal" | "text" }) {
+  return (
+    <label className={s.field} data-error={error ? true : undefined}>
       <span>{label}</span>
-      <input value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className={mono ? s.mono : undefined} />
+      <input value={value} placeholder={placeholder} inputMode={inputMode} onChange={(e) => onChange(e.target.value)} className={mono ? s.mono : undefined} aria-invalid={error ? true : undefined} />
+      {error && <em className={s.fieldError}>{error}</em>}
     </label>
   );
 }
