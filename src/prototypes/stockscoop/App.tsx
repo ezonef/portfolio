@@ -252,10 +252,6 @@ function HomeTab() {
             <b>Morning, Nikita</b>
             <span>{verified ? `Verified · ${st.wallets.length} wallets` : pending ? "Verification in review" : "Not verified yet"}</span>
           </span>
-          <GlassIcon label="Notifications" onClick={() => set({ tab: "news" })}>
-            <Bell size={19} />
-            <span className={s.badgeDot} aria-hidden />
-          </GlassIcon>
         </header>
         <CardStack cards={cards} onVerify={() => set({ screen: "kyc" })} onOpen={() => setWallets(true)} />
         <div className={s.quick}>

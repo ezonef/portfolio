@@ -1140,7 +1140,7 @@
 }
 .walletHead {
   display: grid;
-  grid-template-columns: 44px 1fr 44px;
+  grid-template-columns: 44px 1fr;
   align-items: center;
   gap: 12px;
   padding: 60px 16px 18px;
