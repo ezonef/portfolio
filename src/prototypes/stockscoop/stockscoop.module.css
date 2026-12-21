@@ -1246,3 +1246,6 @@
 .walletsTotal b { font-size: 34px; font-weight: 700; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
 .groupBody:has(> .newsStack) { box-shadow: none; }
 .newsCard, .hero, .detailChart, .quick i, .banner[data-pending] { box-shadow: var(--ss-lift); }
+/* Home lists sit straight on the page: the chips above already name them */
+.plainList { margin: 0 4px 24px; }
+.plainList .assetRow { border-radius: 18px; }

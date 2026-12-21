@@ -277,13 +277,11 @@ function HomeTab() {
           <Chip selected={view === "news"} onClick={() => setView("news")}>News</Chip>
         </div>
         {view === "assets" ? (
-          <Group header={verified ? "Holdings" : "Following"} action={<button type="button" className={s.textBtn} onClick={() => set({ tab: "markets" })}>See All</button>}>
+          <div className={s.plainList}>
             {list.map((a) => <AssetRow key={a.id} a={a} held={verified} onOpen={() => set({ asset: a.id })} />)}
-          </Group>
+          </div>
         ) : (
-          <Group header="For you" action={<button type="button" className={s.textBtn} onClick={() => set({ tab: "news" })}>All News</button>}>
-            <div className={s.newsStack}>{news.map((n) => <NewsCard key={n.id} n={n} onOpen={() => set({ news: n.id })} compact />)}</div>
-          </Group>
+          <div className={s.newsStack} style={{ padding: "0 16px" }}>{news.map((n) => <NewsCard key={n.id} n={n} onOpen={() => set({ news: n.id })} compact />)}</div>
         )}
       </Page>
       {wallets && <WalletsSheet onClose={() => setWallets(false)} />}
