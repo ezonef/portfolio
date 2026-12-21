@@ -2,8 +2,8 @@
 
 import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Bell, Check, KeyRound, Star, ChartCandlestick, ChartLine, ChartNoAxesCombined, ChevronRight, House, LayoutGrid, Link2, ListFilter, Moon, Newspaper, Plus, Search, Settings, ShieldCheck, Sparkles, X } from "lucide-react";
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { ASSETS, LISTS, NEWS, RANGES, reaction, RANGE_SEED, RANGE_TREND, assetById, candles, money, portfolioDay, portfolioValue, series, type Asset, type News, type Range } from "./data";
-import { useStore, type NewsGroup, type Tab, type Theme, type Wallet } from "./store";
+import { ASSETS, LISTS, NEWS, RANGES, reaction, RANGE_SEED, RANGE_TREND, assetById, candles, holdings, money, portfolioDay, portfolioValue, series, type Asset, type News, type Range } from "./data";
+import { useStore, type NewsGroup, type Tab, type Theme, type Wallet, type WalletType } from "./store";
 import { AppIcon, CandleChart, Change, Chip, Field, Glass, GlassIcon, Group, LineChart, Mark, NavBar, Page, Pill, Row, Segmented, Sheet, Sparkline, Toggle, cx } from "./ui";
 import s from "./stockscoop.module.css";
 
@@ -132,14 +132,76 @@ function CardStack({ cards, onVerify, onOpen }: { cards: Card[] | null; onVerify
   );
 }
 
-const PROVIDERS: Omit<Wallet, "assets">[] = [
-  { id: "t212", name: "Trading 212", kind: "Stocks", type: "card", mark: "T", last4: "5502", bg: "linear-gradient(135deg, #2bb3e8, #0a6fa8)" },
-  { id: "ibkr", name: "Interactive Brokers", kind: "Stocks", type: "card", mark: "IB", last4: "7710", bg: "linear-gradient(135deg, #e2433a, #8e1b16)" },
-  { id: "binance", name: "Binance", kind: "Crypto exchange", type: "card", mark: "B", last4: "3381", bg: "linear-gradient(135deg, #f3c845, #b88a10)" },
-  { id: "hot", name: "Hot Wallet", kind: "Self-custody app", type: "hot", mark: "H", bg: "linear-gradient(135deg, #8b6cff, #4a2fb8)" },
-  { id: "cold2", name: "Hardware Wallet", kind: "Cold storage", type: "cold", mark: "◆", bg: "linear-gradient(135deg, #3d4a52, #12181c)" },
-  { id: "bank", name: "Bank Account", kind: "Cash · PKO ··4821", type: "bank", mark: "€", last4: "4821", bg: "linear-gradient(135deg, #e6c3c9, #a5838b)" },
+const WALLET_TYPES: { id: WalletType; label: string; kind: string }[] = [
+  { id: "card", label: "Broker", kind: "Brokerage account" },
+  { id: "bank", label: "Bank", kind: "Bank account" },
+  { id: "hot", label: "Hot Wallet", kind: "Self-custody app" },
+  { id: "cold", label: "Cold Wallet", kind: "Hardware · offline" },
 ];
+const SWATCHES = [
+  "linear-gradient(135deg, #3a3d45, #121316)",
+  "linear-gradient(135deg, #f0c9cf, #b58a94 45%, #5f6aa6)",
+  "linear-gradient(135deg, #5b7cff, #1c2fb0)",
+  "linear-gradient(135deg, #2fc28a, #0f6b4a)",
+  "linear-gradient(135deg, #f3c845, #b88a10)",
+  "linear-gradient(135deg, #8b6cff, #4a2fb8)",
+];
+const NETWORKS = ["Bitcoin", "Ethereum", "Solana"] as const;
+const SAMPLE_ADDRESS: Record<(typeof NETWORKS)[number], string> = { Bitcoin: "bc1q9h7…x4kz", Ethereum: "0x8f3a…c41e", Solana: "7xKX…9pQm" };
+
+/** Add a wallet by hand: what it is, what to call it, how to read it (account number, IBAN or a public address), its colour */
+function AddWallet({ onClose }: { onClose: () => void }) {
+  const { set } = useStore();
+  const [type, setType] = useState<WalletType>("card");
+  const [name, setName] = useState("");
+  const [number, setNumber] = useState("");
+  const [net, setNet] = useState<(typeof NETWORKS)[number]>("Bitcoin");
+  const [addr, setAddr] = useState("");
+  const [bg, setBg] = useState(SWATCHES[0]);
+  const crypto = type === "hot" || type === "cold";
+  const meta = WALLET_TYPES.find((x) => x.id === type)!;
+  const shown = name.trim() || meta.label;
+  const last4 = number.replace(/\s/g, "").slice(-4);
+  const ok = name.trim() && (crypto ? addr : last4.length === 4);
+  const add = () => {
+    set((p) => ({ wallets: [...p.wallets, { id: `w${p.wallets.length}${name.length}`, name: name.trim(), kind: crypto ? `${meta.kind} · ${net}` : meta.kind, type, mark: name.trim()[0].toUpperCase(), bg, last4: crypto ? undefined : last4, assets: [] }] }));
+    onClose();
+  };
+  return (
+    <Sheet title="Add Wallet" onClose={onClose} trailing={<Pill size="s" disabled={!ok} onClick={add}>Add</Pill>}>
+      <div className={s.walletPreview} style={{ background: bg }}>
+        <span className={s.wCardTop}>
+          <b>{shown}</b>
+          <span className={s.walletPreviewArt}><WalletArt w={{ type, bg: "rgb(255 255 255 / 18%)", mark: shown[0].toUpperCase(), last4: last4 || "0000" }} /></span>
+        </span>
+        <span className={s.walletPreviewNo}>{crypto ? addr || `${net} address` : `···· ···· ···· ${last4 || "····"}`}</span>
+        <span className={s.wCardSub}>{crypto ? `${meta.kind} · ${net}` : meta.kind}</span>
+      </div>
+      <div className={s.chipRow} role="tablist" aria-label="Wallet type">
+        {WALLET_TYPES.map((x) => <Chip key={x.id} selected={type === x.id} onClick={() => setType(x.id)}>{x.label}</Chip>)}
+      </div>
+      <div className={s.formStack}>
+        <Field label="Name" value={name} onChange={setName} placeholder={type === "bank" ? "e.g. Salary account" : crypto ? "e.g. Savings BTC" : "e.g. My broker"} />
+        {crypto ? (
+          <>
+            <div className={s.chipRow} style={{ padding: 0 }} role="tablist" aria-label="Network">
+              {NETWORKS.map((n) => <Chip key={n} selected={net === n} onClick={() => setNet(n)}>{n}</Chip>)}
+            </div>
+            <Field label={type === "cold" ? "Public key or address (never the seed phrase)" : "Public address"} value={addr} onChange={setAddr} placeholder="Paste an address" mono />
+            <button type="button" className={s.pasteBtn} onClick={() => setAddr(SAMPLE_ADDRESS[net])}>Paste from Clipboard</button>
+          </>
+        ) : (
+          <Field label={type === "bank" ? "IBAN" : "Account number"} value={number} onChange={setNumber} placeholder={type === "bank" ? "PL61 1090 …" : "Last digits are enough"} mono />
+        )}
+        <span className={s.formHead}>Colour</span>
+        <div className={s.swatches} role="radiogroup" aria-label="Colour">
+          {SWATCHES.map((c, i) => <button key={c} type="button" role="radio" aria-checked={bg === c} aria-label={`Colour ${i + 1}`} style={{ background: c }} onClick={() => setBg(c)} />)}
+        </div>
+        <span className={s.formHint}>{crypto ? "Watch-only: StockScoop reads the balance from the public address. It never asks for keys." : "Read-only: StockScoop sees balances and positions, it can’t move money."}</span>
+      </div>
+    </Sheet>
+  );
+}
 
 /** A wallet drawn small, by what it is: a card for accounts, a device for cold storage, a key for app wallets */
 function WalletArt({ w }: { w: Pick<Wallet, "type" | "bg" | "mark" | "last4"> }) {
@@ -167,9 +229,9 @@ function WalletArt({ w }: { w: Pick<Wallet, "type" | "bg" | "mark" | "last4"> })
 
 /** All wallets, as a bank lists its accounts: each with its total, then the ones you can add */
 function WalletsSheet({ onClose }: { onClose: () => void }) {
-  const { s: st, set } = useStore();
+  const { s: st } = useStore();
   const total = st.wallets.reduce((n, w) => n + walletValue(w), 0);
-  const free = PROVIDERS.filter((p) => !st.wallets.some((w) => w.id === p.id));
+  const [adding, setAdding] = useState(false);
   return (
     <Sheet title="Wallets" onClose={onClose}>
       <div className={s.walletsTotal}>
@@ -187,23 +249,10 @@ function WalletsSheet({ onClose }: { onClose: () => void }) {
           />
         ))}
       </Group>
-      {!!free.length && (
-        <Group header="Add a wallet" footer="Read-only: StockScoop sees balances and positions, it can’t trade.">
-          {free.map((p) => (
-            <Row
-              key={p.id}
-              lead={<WalletArt w={p} />}
-              title={p.name}
-              sub={p.kind}
-              trail={
-                <button type="button" className={s.addBtn} aria-label={`Add ${p.name}`} onClick={() => set((x) => ({ wallets: [...x.wallets, { ...p, assets: [] }] }))}>
-                  <Plus size={14} strokeWidth={2.8} />
-                </button>
-              }
-            />
-          ))}
-        </Group>
-      )}
+      <Group footer="Read-only: StockScoop sees balances and positions, it can’t trade.">
+        <Row lead={<span className={s.addBtn}><Plus size={14} strokeWidth={2.8} /></span>} title="Add Wallet" onClick={() => setAdding(true)} />
+      </Group>
+      {adding && <AddWallet onClose={() => setAdding(false)} />}
     </Sheet>
   );
 }
@@ -249,9 +298,48 @@ function MoneySheet({ kind, onClose, onDone }: { kind: MoveKind; onClose: () => 
   );
 }
 
+const CLASS_COLOR: Record<string, string> = { Stock: "#0b0b0c", Index: "#8e8e93", Crypto: "#a5838b" };
+
+/** The whole picture in one view: what it's made of, where it lives, and what moved today */
+function Overall() {
+  const { s: st, set } = useStore();
+  const verified = st.kyc === "verified";
+  if (!verified) return <div className={s.empty}><p>Verify and connect a wallet to see the overall picture.</p></div>;
+  const held = holdings();
+  const total = portfolioValue();
+  const day = portfolioDay();
+  const classes = Object.entries(held.reduce<Record<string, number>>((m, a) => ((m[a.kind] = (m[a.kind] ?? 0) + a.qty * a.price), m), {})).sort((a, b) => b[1] - a[1]);
+  const sorted = [...held].sort((a, b) => b.change - a.change);
+  const best = sorted[0];
+  const worst = sorted[sorted.length - 1];
+  const pctOf = (v: number) => `${((v / total) * 100).toFixed(0)}%`;
+  return (
+    <div className={s.overall}>
+      <div className={s.overallStats}>
+        <span><em>Today</em><Change value={day} text={money(Math.abs(day))} /></span>
+        <span><em>Return</em><b className={s.up}>+{money(held.reduce((n, a) => n + (a.price - a.avg) * a.qty, 0), 0)}</b></span>
+        <span><em>Assets</em><b>{held.length}</b></span>
+      </div>
+      <Group header="Allocation">
+        <div className={s.allocBar} aria-hidden>
+          {classes.map(([k, v]) => <i key={k} style={{ flex: v, background: CLASS_COLOR[k] }} />)}
+        </div>
+        {classes.map(([k, v]) => <Row key={k} lead={<span className={s.allocDot} style={{ background: CLASS_COLOR[k] }} />} title={k === "Index" ? "Indices" : k === "Stock" ? "Stocks" : k} trail={<span className={s.allocTrail}><b>{pctOf(v)}</b>{money(v, 0)}</span>} />)}
+      </Group>
+      <Group header="By wallet">
+        {st.wallets.map((w) => <Row key={w.id} lead={<WalletArt w={w} />} title={w.name} sub={w.kind} trail={<span className={s.allocTrail}><b>{pctOf(walletValue(w))}</b>{money(walletValue(w), 0)}</span>} />)}
+      </Group>
+      <Group header="Today">
+        <Row lead={<Mark mark={best.mark} color={best.color} size={32} />} title={`Best: ${best.ticker}`} trail={<Change value={best.change} filled />} chevron onClick={() => set({ asset: best.id })} />
+        <Row lead={<Mark mark={worst.mark} color={worst.color} size={32} />} title={`Worst: ${worst.ticker}`} trail={<Change value={worst.change} filled />} chevron onClick={() => set({ asset: worst.id })} />
+      </Group>
+    </div>
+  );
+}
+
 function HomeTab() {
   const { s: st, set } = useStore();
-  const [view, setView] = useState<"assets" | "news">("assets");
+  const [view, setView] = useState<"overall" | "assets" | "news">("overall");
   const [move, setMove] = useState<MoveKind | null>(null);
   const [toast, setToast] = useState("");
   const [dark, setDark] = useState(true);
@@ -299,10 +387,13 @@ function HomeTab() {
           </div>
         )}
         <div className={s.chipRow} role="tablist" aria-label="Show">
+          <Chip selected={view === "overall"} onClick={() => setView("overall")}>Overall</Chip>
           <Chip selected={view === "assets"} onClick={() => setView("assets")}>My Assets</Chip>
           <Chip selected={view === "news"} onClick={() => setView("news")}>News</Chip>
         </div>
-        {view === "assets" ? (
+        {view === "overall" ? (
+          <Overall />
+        ) : view === "assets" ? (
           <div className={s.plainList}>
             {list.map((a) => <AssetRow key={a.id} a={a} held={verified} onOpen={() => set({ asset: a.id })} />)}
           </div>

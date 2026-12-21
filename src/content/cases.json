@@ -1350,7 +1350,7 @@
           {
             "id": "ss302",
             "type": "bullet",
-            "text": "The wallets as cards in a stack: the total first, then each one. Swipe sideways to flip through them; tap for the list of all wallets with their totals, each drawn by what it is: a card for a broker, exchange or bank, a device for a cold wallet kept offline, a key for an app wallet. From there you add a new one, as a bank lists its accounts."
+            "text": "The wallets as cards in a stack: the total first, then each one. Swipe sideways to flip through them; tap for the list of all wallets with their totals, each drawn by what it is: a card for a broker or bank, a device for a cold wallet kept offline, a key for an app wallet. Add Wallet is a form, not a pick-list: choose the type, name it, give the account number, IBAN or a public address (never a seed phrase), pick a colour, and the card draws itself as you type."
           },
           {
             "id": "ss303",
@@ -1360,7 +1360,7 @@
           {
             "id": "ss304",
             "type": "bullet",
-            "text": "Below, chips switch between My Assets (holdings in value, with a sparkline each) and News. The black chip is the selected one, everywhere in the app."
+            "text": "Below, chips switch the view. Overall comes first: today’s change, total return, allocation by asset class and by wallet, and the best and worst mover. Then My Assets (holdings in value, with a sparkline each) and News. The black chip is the selected one, everywhere in the app."
           },
           {
             "id": "ss305",
