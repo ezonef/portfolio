@@ -1228,12 +1228,12 @@
           {
             "id": "ss203",
             "type": "bullet",
-            "text": "One idea in few shapes: a rising line that curls into a scoop, with the dot of the latest price."
+            "text": "One idea in two shapes, white on black: a thick arc that rises like a price curve, and under it the dot of the latest price."
           },
           {
             "id": "ss204",
             "type": "bullet",
-            "text": "The dusty rose from the first version, deepened into a gradient so it reads on light and dark wallpapers."
+            "text": "Black and white so it holds its own among colourful icons and reads the same on any wallpaper. The dusty rose of the first version moved into the cards inside the app."
           },
           {
             "id": "ss205",
@@ -1339,7 +1339,7 @@
         "title": "Home",
         "screen": "",
         "backdrop": "/images/cases/stockscoop/backdrop.jpg",
-        "hint": "tap the card, try Withdraw",
+        "hint": "swipe the cards, tap for all wallets",
         "prototype": "stockscoop-home",
         "body": [
           {
@@ -1350,17 +1350,17 @@
           {
             "id": "ss302",
             "type": "bullet",
-            "text": "The accounts as cards in a stack: the total across brokers first, then each broker. Tap the front card to bring the next one forward."
+            "text": "The wallets as cards in a stack: the total first, then each broker or exchange. Swipe sideways to flip through them; tap for the list of all wallets with their totals, and add a new one (Trading 212, Interactive Brokers, Binance, a bank account), as a bank lists its accounts."
           },
           {
             "id": "ss303",
             "type": "bullet",
-            "text": "Three money actions under the cards, as a bank would put them: Deposit, Withdraw and Transfer between brokers. Each opens one sheet: the amount, the accounts, and a button that says exactly what will happen."
+            "text": "Three money actions under the cards, icon over label: Deposit, Withdraw and Transfer between wallets. Each opens one sheet: the amount, the accounts, and a button that says exactly what will happen."
           },
           {
             "id": "ss304",
             "type": "bullet",
-            "text": "Below, one switch: My Assets (holdings in value, with a sparkline each) or News (followed assets and high priority first)."
+            "text": "Below, chips switch between My Assets (holdings in value, with a sparkline each) and News. The black chip is the selected one, everywhere in the app."
           },
           {
             "id": "ss305",
@@ -1400,6 +1400,11 @@
             "id": "ss048",
             "type": "text",
             "text": "The asset screen keeps the parts the first version got right and gives them room."
+          },
+          {
+            "id": "ss350",
+            "type": "text",
+            "text": "Under the chart, chips split the page: Overview (your position and hashtags), Wallets (where you hold it, how much and at what cost), News and Key Stats. In Markets, today’s movers come first."
           },
           {
             "id": "ss049",

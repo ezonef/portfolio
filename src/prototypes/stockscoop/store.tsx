@@ -4,6 +4,8 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 
 export type Tab = "home" | "markets" | "news" | "settings" | "search";
 /** A news group: a named set of assets the feed can be narrowed to. "For you" follows the follows */
+/** A wallet: a broker, exchange or bank connected to the app. Each holds some of the assets */
+export type Wallet = { id: string; name: string; kind: string; mark: string; bg: string; assets: string[] };
 export type NewsGroup = { id: string; name: string; assets: string[] };
 export type AppScreen = "splash" | "onboarding" | "kyc" | "main";
 export type Kyc = "none" | "pending" | "verified";
@@ -25,6 +27,7 @@ export type State = {
   theme: Theme;
   follows: string[];
   groups: NewsGroup[];
+  wallets: Wallet[];
   /** Home Screen: the page shown, jiggle mode, the widget gallery, and the widgets on the pages after the first */
   page: number;
   editing: boolean;
@@ -49,6 +52,10 @@ export function initial(start: Start): State {
     news: null,
     theme: "system",
     follows: ["aapl", "nvda", "sol"],
+    wallets: [
+      { id: "revolut", name: "Revolut", kind: "Stocks", mark: "R", bg: "linear-gradient(135deg, #3a3d45 0%, #121316 100%)", assets: ["aapl", "spx", "ge", "nvda"] },
+      { id: "coinbase", name: "Coinbase", kind: "Crypto", mark: "C", bg: "linear-gradient(135deg, #5b7cff 0%, #1c2fb0 100%)", assets: ["sol", "btc"] },
+    ],
     groups: [
       { id: "tech", name: "Tech", assets: ["aapl", "nvda"] },
       { id: "markets", name: "Markets", assets: ["spx", "dji", "ge"] },

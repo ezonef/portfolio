@@ -304,25 +304,20 @@ export function Field({ label, value, onChange, placeholder, mono }: { label: st
  * The StockScoop icon. One idea, few shapes: a rising line that curls into a scoop, on the brand's
  * dusty rose. Flat layers only: the glass highlight is the system's job, drawn here as a soft sheen.
  */
+/** The app icon: white on black. A thick arc that rises like a curve, and under it the dot of the latest price */
 export function AppIcon({ size = 64, glow }: { size?: number; glow?: boolean }) {
   const id = "ss-icon-";
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" className={cx(s.appIcon, glow && s.appIconGlow)} aria-hidden>
       <defs>
-        <linearGradient id={`${id}b`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#d9bfc4" />
-          <stop offset="0.55" stopColor="#a5838b" />
-          <stop offset="1" stopColor="#4a3439" />
-        </linearGradient>
         <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.45" />
+          <stop offset="0" stopColor="#fff" stopOpacity="0.16" />
           <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <rect width="100" height="100" rx="23" fill={`url(#${id}b)`} />
-      <path d="M22 66 L39 50 L50 59 L71 34" fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M26 76 C 40 88, 66 86, 78 70" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="7" strokeLinecap="round" />
-      <circle cx="74" cy="31" r="7.5" fill="#fff" />
+      <rect width="100" height="100" rx="23" fill="#0b0b0c" />
+      <path d="M18 82 A64 64 0 0 1 82 18 L82 39 A43 43 0 0 0 39 82 Z" fill="#fff" />
+      <circle cx="65" cy="65" r="11" fill="#fff" />
       <rect width="100" height="100" rx="23" fill={`url(#${id}s)`} />
     </svg>
   );
