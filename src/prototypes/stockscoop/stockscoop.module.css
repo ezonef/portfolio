@@ -989,58 +989,52 @@
 .kycStatus[data-s="none"] { color: var(--ss-down); }
 .padded { padding: 10px; }
 
-/* tab bar: a dark glass capsule of icons, centred; the selected tab sits on a light lens that slides */
+/* tab bar: a floating glass capsule; the selected tab sits on a lens that slides */
 .tabBarWrap {
   position: absolute;
   z-index: 6;
-  left: 0;
-  right: 0;
-  bottom: 28px;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
+  left: 20px;
+  right: 20px;
+  bottom: 26px;
+  display: grid;
+  grid-template-columns: 1fr 62px;
+  gap: 10px;
 }
 .tabBar {
-  --n: 4;
   position: relative;
   display: grid;
-  grid-template-columns: repeat(var(--n), 56px);
-  gap: 4px;
-  padding: 6px;
+  grid-template-columns: repeat(var(--n), 1fr);
+  height: 62px;
+  padding: 4px;
   border-radius: 999px;
-  background: rgb(18 18 20 / 82%);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
-  backdrop-filter: blur(20px) saturate(1.6);
-  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 14%), 0 10px 30px rgb(0 0 0 / 28%);
-  pointer-events: auto;
 }
-.frame[data-theme="dark"] .tabBar { background: rgb(44 44 48 / 78%); }
 .tabThumb {
   position: absolute;
-  top: 6px;
-  left: 6px;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: #fff;
-  transform: translateX(calc(var(--i) * 60px));
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--n));
+  border-radius: 999px;
+  background: var(--ss-fill);
+  transform: translateX(calc(var(--i) * 100%));
   transition: transform 380ms var(--ss-ease);
 }
 .tab {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  color: rgb(255 255 255 / 72%) !important;
-  transition: color 200ms ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  color: var(--ss-label) !important;
 }
-.tab[aria-selected="true"] { color: #0b0b0c !important; }
+.tab[aria-selected="true"] { color: var(--ss-tint) !important; }
 .tabBadge {
   position: absolute;
-  top: 7px;
-  right: 7px;
+  top: 6px;
+  left: calc(50% + 6px);
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
@@ -1048,10 +1042,11 @@
   background: var(--ss-down-fill);
   color: #fff;
   font-size: 11px;
-  font-weight: 600;
   line-height: 18px;
-  text-align: center;
 }
+.tabSearch { display: grid; border-radius: 50%; }
+.tabSearch button { display: grid; place-items: center; }
+.tabSearch[data-on] { color: var(--ss-tint); }
 
 /* ---------- KYC, the reference look: white, an illustration, a big title, plain rows ---------- */
 .kycPlain { background: var(--ss-surface); }
@@ -1241,3 +1236,6 @@
 .tabBarWrap { transition: opacity 200ms ease; }
 .app:has(.sheetLayer) .tabBarWrap { opacity: 0; pointer-events: none; }
 .app:has(.sheetLayer) .tabBar { pointer-events: none; }
+.amount { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 12px 16px 26px; }
+.amountValue { font-size: 52px; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.amountChips { display: flex; gap: 8px; }

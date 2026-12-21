@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ChartCandlestick, ChartLine, ChartNoAxesCombined, ChevronRight, House, LayoutGrid, Link2, ListFilter, Moon, Newspaper, Plus, Search, Settings, ShieldCheck, Sparkles, X } from "lucide-react";
+import { ArrowLeftRight, ArrowUpRight, Bell, Check, ChartCandlestick, ChartLine, ChartNoAxesCombined, ChevronRight, House, LayoutGrid, Link2, ListFilter, Moon, Newspaper, Plus, Search, Settings, ShieldCheck, Sparkles, X } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { ASSETS, LISTS, NEWS, RANGES, reaction, RANGE_SEED, RANGE_TREND, assetById, candles, money, portfolioDay, portfolioValue, series, type Asset, type News, type Range } from "./data";
 import { useStore, type NewsGroup, type Tab, type Theme } from "./store";
@@ -104,10 +104,54 @@ function CardStack({ cards, onVerify }: { cards: Card[] | null; onVerify: () => 
   );
 }
 
+type MoveKind = "deposit" | "withdraw" | "transfer";
+const MONEY: { id: MoveKind; label: string; verb: string; icon: ReactNode }[] = [
+  { id: "deposit", label: "Deposit", verb: "Deposit", icon: <Plus size={14} strokeWidth={2.6} /> },
+  { id: "withdraw", label: "Withdraw", verb: "Withdraw", icon: <ArrowUpRight size={14} strokeWidth={2.6} /> },
+  { id: "transfer", label: "Transfer", verb: "Transfer", icon: <ArrowLeftRight size={13} strokeWidth={2.6} /> },
+];
+const ACCOUNTS = [
+  { id: "revolut", name: "Revolut", sub: "Stocks · $1,240.00 cash", mark: "R", color: "#191c1f" },
+  { id: "coinbase", name: "Coinbase", sub: "Crypto · $312.50 cash", mark: "C", color: "#1c4fff" },
+];
+const BANK = { id: "bank", name: "PKO Bank ··4821", sub: "Linked bank account", mark: "B", color: "#a5838b" };
+
+/** Deposit, withdraw or move cash: amount first, then where from and to, one button that says exactly what happens */
+function MoneySheet({ kind, onClose, onDone }: { kind: MoveKind; onClose: () => void; onDone: (text: string) => void }) {
+  const m = MONEY.find((x) => x.id === kind)!;
+  const [amount, setAmount] = useState(500);
+  const [acc, setAcc] = useState("revolut");
+  const a = ACCOUNTS.find((x) => x.id === acc)!;
+  const other = ACCOUNTS.find((x) => x.id !== acc)!;
+  const from = kind === "deposit" ? BANK : a;
+  const to = kind === "deposit" ? a : kind === "withdraw" ? BANK : other;
+  const pick = kind === "deposit" ? "To" : "From";
+  return (
+    <Sheet title={m.label} detent="large" onClose={onClose}>
+      <div className={s.amount}>
+        <span className={s.amountValue}>{money(amount, 0)}</span>
+        <div className={s.amountChips}>
+          {[100, 500, 1000].map((v) => <Chip key={v} selected={amount === v} onClick={() => setAmount(v)}>{money(v, 0)}</Chip>)}
+        </div>
+      </div>
+      <Group header={pick}>
+        {ACCOUNTS.map((x) => <Row key={x.id} lead={<span className={s.brokerMark} style={{ background: x.color }}>{x.mark}</span>} title={x.name} sub={x.sub} checked={acc === x.id} onClick={() => setAcc(x.id)} />)}
+      </Group>
+      <Group header={kind === "deposit" ? "From" : "To"} footer={kind === "transfer" ? "Between your brokers. Usually takes a few minutes." : "Bank transfers arrive in 1–2 business days. No fee."}>
+        <Row lead={<span className={s.brokerMark} style={{ background: (kind === "deposit" ? from : to).color }}>{(kind === "deposit" ? from : to).mark}</span>} title={(kind === "deposit" ? from : to).name} sub={(kind === "deposit" ? from : to).sub} />
+      </Group>
+      <div className={s.padded} style={{ padding: "4px 16px 24px" }}>
+        <Pill block onClick={() => onDone(`${m.verb} ${money(amount, 0)}: ${from.name} → ${to.name}`)}>{m.verb} {money(amount, 0)}</Pill>
+      </div>
+    </Sheet>
+  );
+}
+
 function HomeTab() {
   const { s: st, set } = useStore();
   const [view, setView] = useState<"assets" | "news">("assets");
-  const [adding, setAdding] = useState(false);
+  const [move, setMove] = useState<MoveKind | null>(null);
+  const [toast, setToast] = useState("");
   const [dark, setDark] = useState(true);
   const verified = st.kyc === "verified";
   const pending = st.kyc === "pending";
@@ -139,9 +183,11 @@ function HomeTab() {
         </header>
         <CardStack cards={cards} onVerify={() => set({ screen: "kyc" })} />
         <div className={s.quick}>
-          <button type="button" onClick={() => setAdding(true)}>Follow <i><Plus size={14} strokeWidth={2.6} /></i></button>
-          <button type="button" onClick={() => set({ tab: "news" })}>Alerts <i><Bell size={13} strokeWidth={2.4} /></i></button>
-          <button type="button" onClick={() => set({ tab: "settings" })}>Brokers <i><Link2 size={13} strokeWidth={2.4} /></i></button>
+          {MONEY.map((m) => (
+            <button key={m.id} type="button" onClick={() => (verified ? setMove(m.id) : set({ screen: "kyc" }))}>
+              {m.label} <i>{m.icon}</i>
+            </button>
+          ))}
         </div>
         {pending && (
           <div className={s.banner} data-pending>
@@ -166,7 +212,8 @@ function HomeTab() {
           </Group>
         )}
       </Page>
-      {adding && <AddAssets onClose={() => setAdding(false)} />}
+      {move && <MoneySheet kind={move} onClose={() => setMove(null)} onDone={(text) => (setMove(null), setToast(text), setTimeout(() => setToast(""), 2600))} />}
+      {toast && <div className={s.toast} role="status"><Check size={15} /> {toast}</div>}
     </div>
   );
 }
@@ -213,7 +260,7 @@ function MarketsTab() {
   const shown = ASSETS.filter((a) => ids.includes(a.id) && (list !== "all" || st.follows.includes(a.id) || a.qty > 0));
   return (
     <Page>
-      <NavBar title="Markets" trailing={<><GlassIcon label="Search" onClick={() => set({ tab: "search" })}><Search size={19} /></GlassIcon><GlassIcon label="Add assets" onClick={() => setAdding(true)}><Plus size={20} /></GlassIcon></>} />
+      <NavBar title="Markets" trailing={<GlassIcon label="Add assets" onClick={() => setAdding(true)}><Plus size={20} /></GlassIcon>} />
       <div className={s.chipRow} role="tablist" aria-label="Lists">
         {LISTS.map((l) => <Chip key={l.id} selected={l.id === list} onClick={() => setList(l.id)}>{l.name}</Chip>)}
         <Chip onClick={() => setAdding(true)}>+ New List</Chip>
@@ -339,7 +386,7 @@ function SearchTab() {
   const news = NEWS.filter((n) => q && (n.title + n.tags.join(" ")).toLowerCase().includes(q.toLowerCase()));
   return (
     <Page bottom={170}>
-      <NavBar title="Search" onBack={() => set({ tab: "markets" })} large={false} />
+      <NavBar title="Search" />
       {!q && (
         <Group header="Recent">
           {["NVDA", "#Supply chain", "Bitcoin ETF"].map((r) => <Row key={r} lead={<Search size={16} />} title={r} onClick={() => setQ(r.replace("#", ""))} />)}
@@ -529,21 +576,27 @@ const TABS: { id: Exclude<Tab, "search">; label: string; icon: ReactNode }[] = [
   { id: "settings", label: "Settings", icon: <Settings size={22} /> },
 ];
 
-/** Tab bar: a dark glass capsule of icons, centred; the selected one sits on a light lens that slides */
+/** iOS tab bar: a floating glass capsule; search is its own circle at the trailing end */
 function TabBar() {
   const { s: st, set } = useStore();
   const i = TABS.findIndex((t) => t.id === st.tab);
   return (
     <div className={s.tabBarWrap}>
-      <div className={s.tabBar} role="tablist" aria-label="Sections" style={{ ["--i" as string]: Math.max(0, i), ["--n" as string]: TABS.length }}>
+      <Glass className={s.tabBar} role="tablist" aria-label="Sections" style={{ ["--i" as string]: Math.max(0, i), ["--n" as string]: TABS.length }}>
         {i >= 0 && <span className={s.tabThumb} aria-hidden />}
         {TABS.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={st.tab === t.id} aria-label={t.label} className={s.tab} onClick={() => set({ tab: t.id, asset: null })}>
+          <button key={t.id} type="button" role="tab" aria-selected={st.tab === t.id} className={s.tab} onClick={() => set({ tab: t.id, asset: null })}>
             {t.icon}
+            <span>{t.label}</span>
             {t.id === "news" && <span className={s.tabBadge}>3</span>}
           </button>
         ))}
-      </div>
+      </Glass>
+      <Glass className={s.tabSearch} data-on={st.tab === "search" || undefined}>
+        <button type="button" role="tab" aria-selected={st.tab === "search"} aria-label="Search" onClick={() => set({ tab: "search", asset: null })}>
+          <Search size={22} />
+        </button>
+      </Glass>
     </div>
   );
 }

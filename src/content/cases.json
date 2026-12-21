@@ -1339,7 +1339,7 @@
         "title": "Home",
         "screen": "",
         "backdrop": "/images/cases/stockscoop/backdrop.jpg",
-        "hint": "tap the card, switch to News",
+        "hint": "tap the card, try Withdraw",
         "prototype": "stockscoop-home",
         "body": [
           {
@@ -1355,7 +1355,7 @@
           {
             "id": "ss303",
             "type": "bullet",
-            "text": "Three quick actions under the cards: follow an asset, alerts, brokers."
+            "text": "Three money actions under the cards, as a bank would put them: Deposit, Withdraw and Transfer between brokers. Each opens one sheet: the amount, the accounts, and a button that says exactly what will happen."
           },
           {
             "id": "ss304",
@@ -1380,7 +1380,7 @@
           {
             "id": "ss308",
             "type": "text",
-            "text": "A dark floating tab bar of four icons, Home, Markets, News and Settings; the selected one sits on a light lens that slides. Search lives in Markets. Settings holds identity, brokers, notifications (high priority, price alerts, daily summary, quiet hours), news groups, appearance and widgets."
+            "text": "A floating glass tab bar with four sections, Home, Markets, News and Settings, and Search as its own circle at the end, as iOS 27 does it. Settings holds identity, brokers, notifications (high priority, price alerts, daily summary, quiet hours), news groups, appearance and widgets."
           },
           {
             "id": "ss309",
