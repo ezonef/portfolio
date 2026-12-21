@@ -31,5 +31,11 @@ export const PROTOTYPE_COMPONENTS: Record<string, ComponentType> = {
   "nls-ai-context": dynamic(() => import("./nls").then((m) => m.AiContextScreen)),
   "nls-ai-widget": dynamic(() => import("./nls").then((m) => m.AiWidgetScreen)),
   "nls-ai-skill": dynamic(() => import("./nls").then((m) => m.AiSkillScreen)),
+  "stockscoop-home-screen": dynamic(() => import("./stockscoop").then((m) => m.FromHomeScreen)),
+  "stockscoop-onboarding": dynamic(() => import("./stockscoop").then((m) => m.OnboardingScreen)),
+  "stockscoop-kyc": dynamic(() => import("./stockscoop").then((m) => m.KycScreen)),
+  "stockscoop-home": dynamic(() => import("./stockscoop").then((m) => m.HomeScreen)),
+  "stockscoop-asset": dynamic(() => import("./stockscoop").then((m) => m.AssetScreen)),
+  "stockscoop-widgets": dynamic(() => import("./stockscoop").then((m) => m.WidgetsScreen)),
   "portfolio-pipeline": dynamic(() => import("./portfolio")),
 };

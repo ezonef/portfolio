@@ -1111,6 +1111,401 @@
       }
     ]
   },
+  "stockscoop": {
+    "headline": "StockScoop, rebuilt for iOS 27.",
+    "lead": "A 2022 news tracker for private investors becomes a portfolio app. The path starts with the icon on the Home Screen and goes through onboarding and identity verification to the holdings, the news that moves them, and the widgets.",
+    "role": "Product Designer · iOS, flows, prototype",
+    "story": [
+      {
+        "id": "ss001",
+        "type": "h2",
+        "text": "Context"
+      },
+      {
+        "id": "ss002",
+        "type": "text",
+        "text": "StockScoop started in 2022 as a news tracker for private investors. It came from a talk with an investor who wanted to stay on top of the news about his positions without living in ten browser tabs, even on holiday."
+      },
+      {
+        "id": "ss003",
+        "type": "label",
+        "text": "What people said"
+      },
+      {
+        "id": "ss004",
+        "type": "quote",
+        "text": "“When I work, I often have to be distracted between app notifications and tabs. And often the news I don’t need.”"
+      },
+      {
+        "id": "ss005",
+        "type": "quote",
+        "text": "“News is mostly in the ‘General’ type and does not affect the price much.”"
+      },
+      {
+        "id": "ss006",
+        "type": "quote",
+        "text": "“I’m mostly based on the past: how people have reacted in the past, making analogies and then making a decision.”"
+      },
+      {
+        "id": "ss007",
+        "type": "label",
+        "text": "Pain points from the first version"
+      },
+      {
+        "id": "ss008",
+        "type": "bullet",
+        "text": "Flipping through tabs in the hope of finding the right one."
+      },
+      {
+        "id": "ss009",
+        "type": "bullet",
+        "text": "The credibility of the source is unclear."
+      },
+      {
+        "id": "ss010",
+        "type": "bullet",
+        "text": "It’s hard to understand the mechanics of the market."
+      },
+      {
+        "id": "ss011",
+        "type": "bullet",
+        "text": "A lot of unnecessary news, with no sorting."
+      },
+      {
+        "id": "ss012",
+        "type": "label",
+        "text": "Why redo it now"
+      },
+      {
+        "id": "ss013",
+        "type": "text",
+        "text": "The first version was a watchlist with news under it. Four years later it is redrawn for iOS 27 and grows into what an iOS designer would ship: a real Home with the user’s holdings, which means connecting a broker, which means verifying identity. The path now starts on the Home Screen and ends in a widget."
+      },
+      {
+        "id": "ss014",
+        "type": "label",
+        "text": "Principles"
+      },
+      {
+        "id": "ss015",
+        "type": "numbered",
+        "text": "System first. Liquid Glass only on what floats over content: the tab bar, the bar buttons, sheets. Content stays on plain surfaces."
+      },
+      {
+        "id": "ss016",
+        "type": "numbered",
+        "text": "One primary action per screen, at the bottom, in reach of the thumb."
+      },
+      {
+        "id": "ss017",
+        "type": "numbered",
+        "text": "Colour never works alone. Every gain and loss has an arrow, every priority has a word."
+      },
+      {
+        "id": "ss018",
+        "type": "numbered",
+        "text": "History is a hint, not advice. The similar period is shown for comparison, with a line that says so."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Home Screen",
+        "screen": "",
+        "backdrop": "",
+        "hint": "tap the StockScoop icon",
+        "prototype": "stockscoop-home-screen",
+        "body": [
+          {
+            "id": "ss019",
+            "type": "text",
+            "text": "The prototype starts where a user does: on the Home Screen. The icon is the first thing anyone sees of the product."
+          },
+          {
+            "id": "ss020",
+            "type": "label",
+            "text": "The icon"
+          },
+          {
+            "id": "ss021",
+            "type": "bullet",
+            "text": "One idea in few shapes: a rising line that curls into a scoop, with the dot of the latest price."
+          },
+          {
+            "id": "ss022",
+            "type": "bullet",
+            "text": "The dusty rose from the first version, deepened into a gradient so it reads on light and dark wallpapers."
+          },
+          {
+            "id": "ss023",
+            "type": "bullet",
+            "text": "Flat layers. Highlights and refraction are the system’s job in iOS 27, so the icon doesn’t draw its own."
+          },
+          {
+            "id": "ss024",
+            "type": "label",
+            "text": "Motion"
+          },
+          {
+            "id": "ss025",
+            "type": "text",
+            "text": "The app opens out of the icon and closes back into it, so it’s always clear where it lives. The bar at the bottom of the phone goes home from any screen."
+          }
+        ]
+      },
+      {
+        "title": "Onboarding",
+        "screen": "",
+        "backdrop": "",
+        "hint": "Continue, pick assets, allow notifications",
+        "prototype": "stockscoop-onboarding",
+        "body": [
+          {
+            "id": "ss026",
+            "type": "text",
+            "text": "Three pages, one idea each, drawn with the app’s own parts instead of illustrations: the asset rows, a news card, a chart with the similar period marked."
+          },
+          {
+            "id": "ss027",
+            "type": "numbered",
+            "text": "All your assets on one screen."
+          },
+          {
+            "id": "ss028",
+            "type": "numbered",
+            "text": "Only the news that moves them."
+          },
+          {
+            "id": "ss029",
+            "type": "numbered",
+            "text": "History as a hint."
+          },
+          {
+            "id": "ss030",
+            "type": "label",
+            "text": "Then"
+          },
+          {
+            "id": "ss031",
+            "type": "bullet",
+            "text": "Pick what you follow. It builds the feed and the widgets, so the first screen is never empty."
+          },
+          {
+            "id": "ss032",
+            "type": "bullet",
+            "text": "Notifications are asked after the value is shown, with a preview of the one kind that will come: high-priority news on followed assets. Then the system alert."
+          }
+        ]
+      },
+      {
+        "title": "KYC verification",
+        "screen": "",
+        "backdrop": "",
+        "hint": "Start Verification, then let the camera work",
+        "prototype": "stockscoop-kyc",
+        "body": [
+          {
+            "id": "ss033",
+            "type": "text",
+            "text": "Showing real holdings means connecting a broker, and that requires knowing who the user is. The check is one-time, and nothing else waits on it: watchlists and news work without it, and “Later” is always on screen."
+          },
+          {
+            "id": "ss034",
+            "type": "label",
+            "text": "Four steps, shown as four"
+          },
+          {
+            "id": "ss035",
+            "type": "numbered",
+            "text": "Document: issuing country and type. The country opens a sheet, the type is a checked list."
+          },
+          {
+            "id": "ss036",
+            "type": "numbered",
+            "text": "Scan: the frame finds the card, turns yellow on “Hold still”, green when it has it. No shutter needed, but it’s there."
+          },
+          {
+            "id": "ss037",
+            "type": "numbered",
+            "text": "Selfie: a ring fills as the head turns, which proves it’s a person and not a photo. The video isn’t kept."
+          },
+          {
+            "id": "ss038",
+            "type": "numbered",
+            "text": "Details: read from the document, editable, with the reason for the check (EU AML rules) next to the consent."
+          },
+          {
+            "id": "ss039",
+            "type": "text",
+            "text": "Then a short review with a way to leave: the user can continue while it’s checked and get a notification. Home shows the state in a banner until it’s done."
+          }
+        ]
+      },
+      {
+        "title": "Home",
+        "screen": "",
+        "backdrop": "",
+        "hint": "drag across the chart",
+        "prototype": "stockscoop-home",
+        "body": [
+          {
+            "id": "ss040",
+            "type": "text",
+            "text": "Home is the new screen. Before, the app opened on a list of tickers. Now it opens on what the user owns."
+          },
+          {
+            "id": "ss041",
+            "type": "bullet",
+            "text": "The total across brokers, with today’s change in money and percent."
+          },
+          {
+            "id": "ss042",
+            "type": "bullet",
+            "text": "A chart you can drag across: the total in the header follows the finger, then springs back."
+          },
+          {
+            "id": "ss043",
+            "type": "bullet",
+            "text": "Holdings in value, not price, with a sparkline each."
+          },
+          {
+            "id": "ss044",
+            "type": "bullet",
+            "text": "Two stories for you: followed assets first, high priority first."
+          },
+          {
+            "id": "ss045",
+            "type": "bullet",
+            "text": "Connected brokers with the time of the last sync."
+          },
+          {
+            "id": "ss046",
+            "type": "label",
+            "text": "Navigation"
+          },
+          {
+            "id": "ss047",
+            "type": "text",
+            "text": "A floating glass tab bar with three sections, Home, Markets and News, and Search as its own circle at the end, as iOS 27 does it. The search field sits at the bottom, where the thumb is. The account lives behind the avatar: identity, brokers, theme and widgets."
+          }
+        ]
+      },
+      {
+        "title": "Asset and news",
+        "screen": "",
+        "backdrop": "",
+        "hint": "open a story for its similar period",
+        "prototype": "stockscoop-asset",
+        "body": [
+          {
+            "id": "ss048",
+            "type": "text",
+            "text": "The asset screen keeps the parts the first version got right and gives them room."
+          },
+          {
+            "id": "ss049",
+            "type": "bullet",
+            "text": "Line or candles in any range, from one day to all time."
+          },
+          {
+            "id": "ss050",
+            "type": "bullet",
+            "text": "Hashtags you can add and remove. News with them comes first in the feed."
+          },
+          {
+            "id": "ss051",
+            "type": "bullet",
+            "text": "Your position once verified: value, shares, average cost, return."
+          },
+          {
+            "id": "ss052",
+            "type": "bullet",
+            "text": "A price alert in one tap, confirmed by a toast."
+          },
+          {
+            "id": "ss053",
+            "type": "label",
+            "text": "Similar period"
+          },
+          {
+            "id": "ss054",
+            "type": "text",
+            "text": "Any story opens with the moment in the past when similar news came out: the period marked on the chart, how far the price moved and how long it took to come back. It answers the investor’s own words, “how people have reacted in the past”, and says plainly that it is a hint and not a forecast."
+          }
+        ]
+      },
+      {
+        "title": "Widgets",
+        "screen": "",
+        "backdrop": "",
+        "hint": "pick a widget, add it, tap Done",
+        "prototype": "stockscoop-widgets",
+        "body": [
+          {
+            "id": "ss055",
+            "type": "text",
+            "text": "The fastest way to check a portfolio is not to open the app. Three widgets cover the three things people check most."
+          },
+          {
+            "id": "ss056",
+            "type": "numbered",
+            "text": "Portfolio, small: the total and today’s change."
+          },
+          {
+            "id": "ss057",
+            "type": "numbered",
+            "text": "Watchlist, medium: three followed assets with price and change."
+          },
+          {
+            "id": "ss058",
+            "type": "numbered",
+            "text": "Top news, medium: the most important story, with its priority and hashtag."
+          },
+          {
+            "id": "ss059",
+            "type": "text",
+            "text": "Each opens the app where it points. They are added the iOS way: hold the wallpaper, Edit, pick from the gallery. The account sheet links here too."
+          }
+        ]
+      }
+    ],
+    "outcome": [
+      {
+        "id": "ss060",
+        "type": "h2",
+        "text": "What changed"
+      },
+      {
+        "id": "ss061",
+        "type": "bullet",
+        "text": "From a news list to a portfolio app: Home, holdings, brokers, with identity checked once and never in the way."
+      },
+      {
+        "id": "ss062",
+        "type": "bullet",
+        "text": "From a custom look to the system’s: Liquid Glass bars, a floating tab bar, sheets, the search tab, light and dark."
+      },
+      {
+        "id": "ss063",
+        "type": "bullet",
+        "text": "The first version’s ideas stay at the centre: priority, hashtags and the similar period."
+      },
+      {
+        "id": "ss064",
+        "type": "bullet",
+        "text": "The whole path is in one prototype, from the icon on the Home Screen to a widget on it."
+      },
+      {
+        "id": "ss065",
+        "type": "label",
+        "text": "Note"
+      },
+      {
+        "id": "ss066",
+        "type": "text",
+        "text": "The prototype runs on test data. Prices, holdings, brokers and news are made up."
+      }
+    ]
+  },
   "spike-product": {
     "headline": "Spike: one campaign across five connected products.",
     "lead": "An internal ecosystem for a media buying company. Tasks, buying, automation, hiring and documents share one structure, so a launch keeps its context from the first brief to the results.",
