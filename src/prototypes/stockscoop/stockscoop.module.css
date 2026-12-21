@@ -1277,7 +1277,7 @@
 /* Home · Overall */
 .overall { padding-bottom: 8px; }
 .overallStats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 20px 22px; }
-.overallStats span { display: flex; flex-direction: column; gap: 3px; }
+.overallStats > span { display: flex; flex-direction: column; gap: 3px; }
 .overallStats em { font-style: normal; font-size: 13px; color: var(--ss-label-2); }
 .overallStats b, .overallStats .change { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .allocBar { display: flex; gap: 3px; height: 12px; margin: 4px 0 6px; border-radius: 6px; overflow: hidden; }
