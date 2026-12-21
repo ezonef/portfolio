@@ -69,7 +69,10 @@ export function PrototypeFrame({ id, label }: { id: string; label?: string }) {
     const el = box.current;
     if (!el || !meta) return;
     const measure = () => {
-      if (meta.fill && el.closest("[data-full]") && el.clientWidth >= MIN_REAL_WIDTH) {
+      if (meta.bare) {
+        // an object on the backdrop: the whole stage at real size, the prototype sizes itself
+        setFit({ scale: 1, w: el.clientWidth, h: el.clientHeight });
+      } else if (meta.fill && el.closest("[data-full]") && el.clientWidth >= MIN_REAL_WIDTH) {
         // fullscreen: the real product at its real sizes, reflowed to the window
         setFit({ scale: 1, w: el.clientWidth, h: el.clientHeight });
       } else if (meta.fill) {
@@ -91,6 +94,7 @@ export function PrototypeFrame({ id, label }: { id: string; label?: string }) {
       <div
         className={styles.device}
         data-fill={meta.fill || undefined}
+        data-bare={meta.bare || undefined}
         role="group"
         aria-label={label ?? meta.title}
         onClick={showHint}

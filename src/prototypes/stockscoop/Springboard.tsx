@@ -1,45 +1,28 @@
 "use client";
 
-import { Calendar, Camera, Clock, Compass, Image as ImageIcon, Mail, Map, MessageCircle, Music, Phone as PhoneIcon, Plus, Search, Settings, StickyNote, Wallet } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
-import { NEWS, assetById, money, portfolioDay, portfolioValue, series } from "./data";
+import { Plus } from "lucide-react";
+import { useRef, useState, type PointerEvent, type WheelEvent } from "react";
+import { ASSETS, NEWS, assetById, money, portfolioDay, portfolioValue, series } from "./data";
 import { useStore, type WidgetKind } from "./store";
 import { AppIcon, Change, Mark, Pill, Sheet, Sparkline, cx } from "./ui";
 import s from "./stockscoop.module.css";
 
-/** Other apps on the Home Screen: plain glyphs on colour, so StockScoop is the one that stands out */
-const APPS: { name: string; icon: ReactNode; bg: string }[] = [
-  { name: "Mail", icon: <Mail />, bg: "#3d8ef0" },
-  { name: "Calendar", icon: <Calendar />, bg: "#f2f2f2" },
-  { name: "Photos", icon: <ImageIcon />, bg: "#f6c445" },
-  { name: "Camera", icon: <Camera />, bg: "#8e8e93" },
-  { name: "Maps", icon: <Map />, bg: "#5cc27a" },
-  { name: "Clock", icon: <Clock />, bg: "#1c1c1e" },
-  { name: "Notes", icon: <StickyNote />, bg: "#f7d35a" },
-  { name: "Wallet", icon: <Wallet />, bg: "#232325" },
-  { name: "Music", icon: <Music />, bg: "#f2485e" },
-  { name: "Compass", icon: <Compass />, bg: "#2c2c2e" },
-  { name: "Settings", icon: <Settings />, bg: "#8e8e93" },
-];
-const DOCK: { name: string; icon: ReactNode; bg: string }[] = [
-  { name: "Phone", icon: <PhoneIcon />, bg: "#4cd964" },
-  { name: "Messages", icon: <MessageCircle />, bg: "#34c759" },
-  { name: "Browser", icon: <Compass />, bg: "#2f7cf6" },
-  { name: "Music", icon: <Music />, bg: "#f2485e" },
-];
-
 const WIDGET_INFO: Record<WidgetKind, { title: string; note: string; size: "small" | "medium" }> = {
   portfolio: { title: "Portfolio", note: "Your total and today’s change", size: "small" },
+  mover: { title: "Top mover", note: "The asset you follow that moved most today", size: "small" },
   watchlist: { title: "Watchlist", note: "Three assets you follow, live", size: "medium" },
   news: { title: "Top news", note: "The most important story for your assets", size: "medium" },
 };
+const KINDS = Object.keys(WIDGET_INFO) as WidgetKind[];
+/** The asset that moved most today, in either direction */
+const topMover = () => [...ASSETS].sort((x, y) => Math.abs(y.change) - Math.abs(x.change))[0];
 
 /** The widgets themselves. A tap opens the app where the widget points */
 export function Widget({ kind, onOpen }: { kind: WidgetKind; onOpen?: () => void }) {
-  const value = portfolioValue();
-  const day = portfolioDay();
   const body = (() => {
-    if (kind === "portfolio")
+    if (kind === "portfolio") {
+      const value = portfolioValue();
+      const day = portfolioDay();
       return (
         <>
           <span className={s.wHead}>
@@ -47,9 +30,26 @@ export function Widget({ kind, onOpen }: { kind: WidgetKind; onOpen?: () => void
           </span>
           <span className={s.wValue}>{money(value, 0)}</span>
           <Change value={day} text={`${money(Math.abs(day), 0)} today`} />
-          <Sparkline data={series(9, 30, value, 0.03)} up={day >= 0} w={130} h={34} />
+          <Sparkline data={series(9, 30, value, 0.03, 0.012)} up={day >= 0} w={130} h={34} />
         </>
       );
+    }
+    if (kind === "mover") {
+      const a = topMover();
+      return (
+        <>
+          <span className={s.wHead}>
+            <AppIcon size={18} /> Top mover
+          </span>
+          <span className={s.wMover}>
+            <Mark mark={a.mark} color={a.color} size={30} />
+            <b>{a.ticker}</b>
+          </span>
+          <span className={s.wValue}>{money(a.price)}</span>
+          <Change value={a.change} filled />
+        </>
+      );
+    }
     if (kind === "watchlist")
       return (
         <>
@@ -93,24 +93,18 @@ export function Widget({ kind, onOpen }: { kind: WidgetKind; onOpen?: () => void
   );
 }
 
-function AppTile({ name, icon, bg, editing, onClick }: { name: string; icon: ReactNode; bg: string; editing: boolean; onClick?: (el: HTMLElement) => void }) {
-  return (
-    <button type="button" className={cx(s.tile, editing && s.jiggle)} onClick={(e) => onClick?.(e.currentTarget)} aria-label={name} tabIndex={onClick ? 0 : -1} data-inert={!onClick || undefined}>
-      <span className={s.tileIcon} style={{ background: bg, color: bg === "#f2f2f2" || bg === "#f7d35a" || bg === "#f6c445" ? "#1c1c1e" : "#fff" }}>
-        {icon}
-      </span>
-      <span className={s.tileName}>{name}</span>
-    </button>
-  );
-}
-
 /** The widget gallery, as iOS shows it: a preview per size, swipe through, add */
 function Gallery({ onClose }: { onClose: () => void }) {
   const { s: st, set } = useStore();
-  const kinds: WidgetKind[] = ["portfolio", "watchlist", "news"];
   const [i, setI] = useState(0);
-  const kind = kinds[i];
-  const placed = st.widgets.includes(kind);
+  const kind = KINDS[i];
+  const placed = st.pages.some((p) => p.includes(kind));
+  const add = () =>
+    set((p) => {
+      const pages = p.pages.map((x) => [...x]);
+      pages[pages.length - 1].push(kind);
+      return { pages, gallery: false, page: pages.length };
+    });
   return (
     <Sheet title="StockScoop" onClose={onClose}>
       <div className={s.galleryHead}>
@@ -125,12 +119,12 @@ function Gallery({ onClose }: { onClose: () => void }) {
         <p>{WIDGET_INFO[kind].note}</p>
       </div>
       <div className={s.dots} role="tablist" aria-label="Widget">
-        {kinds.map((k, j) => (
+        {KINDS.map((k, j) => (
           <button key={k} type="button" role="tab" aria-selected={j === i} aria-label={WIDGET_INFO[k].title} onClick={() => setI(j)} />
         ))}
       </div>
       <div className={s.sheetActions}>
-        <Pill block disabled={placed} onClick={() => set((p) => ({ widgets: [...p.widgets, kind], gallery: false }))} icon={<Plus size={18} strokeWidth={2.6} />}>
+        <Pill block disabled={placed} onClick={add} icon={<Plus size={18} strokeWidth={2.6} />}>
           {placed ? "On Home Screen" : "Add Widget"}
         </Pill>
       </div>
@@ -138,25 +132,62 @@ function Gallery({ onClose }: { onClose: () => void }) {
   );
 }
 
+/**
+ * The Home Screen: StockScoop alone on the first page, its widgets on the pages after it.
+ * Swipe (or drag, or scroll sideways) between pages; hold the wallpaper to edit.
+ */
 export function Springboard() {
   const { s: st, set } = useStore();
   const screen = useRef<HTMLDivElement>(null);
   const press = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const drag = useRef<{ x: number; moved: boolean } | null>(null);
+  const [dx, setDx] = useState(0);
+  const wheelLock = useRef(0);
+  const count = 1 + st.pages.length;
+  const goPage = (p: number) => set({ page: Math.max(0, Math.min(count - 1, p)) });
 
   const open = (el: Element | null, patch: Parameters<typeof set>[0] = {}) => {
+    if (drag.current?.moved) return;
     const box = screen.current?.getBoundingClientRect();
     const r = el?.getBoundingClientRect();
     const origin = box && r ? { x: (r.left + r.width / 2 - box.left) / box.width, y: (r.top + r.height / 2 - box.top) / box.height } : st.origin;
     set((p) => ({ inApp: true, screen: p.onboarded ? "main" : "splash", origin, editing: false, gallery: false, ...(typeof patch === "function" ? patch(p) : patch) }));
   };
-  // Hold on the wallpaper to edit the Home Screen, as on iOS
-  const hold = () => {
-    press.current = setTimeout(() => set({ editing: true }), 550);
+
+  // Hold to edit; drag sideways to change page. Both start on the same press
+  const down = (e: PointerEvent) => {
+    if (st.gallery || ((e.target as Element).closest("button") && st.editing)) return;
+    drag.current = { x: e.clientX, moved: false };
+    press.current = setTimeout(() => !drag.current?.moved && set({ editing: true }), 550);
   };
-  const release = () => clearTimeout(press.current);
+  const move = (e: PointerEvent) => {
+    if (!drag.current) return;
+    const d = e.clientX - drag.current.x;
+    if (Math.abs(d) > 6) {
+      drag.current.moved = true;
+      clearTimeout(press.current);
+    }
+    if (drag.current.moved) setDx(d);
+  };
+  const up = () => {
+    clearTimeout(press.current);
+    if (drag.current?.moved) {
+      if (dx < -50) goPage(st.page + 1);
+      else if (dx > 50) goPage(st.page - 1);
+      // the click that follows this release still sees "moved", then the drag is forgotten
+      setTimeout(() => (drag.current = null), 0);
+    } else drag.current = null;
+    setDx(0);
+  };
+  const wheel = (e: WheelEvent) => {
+    if (st.gallery || Math.abs(e.deltaX) < 24 || Math.abs(e.deltaX) < Math.abs(e.deltaY) || Date.now() < wheelLock.current) return;
+    wheelLock.current = Date.now() + 500;
+    goPage(st.page + (e.deltaX > 0 ? 1 : -1));
+  };
+  const remove = (pi: number, w: WidgetKind) => set((p) => ({ pages: p.pages.map((x, i) => (i === pi ? x.filter((k) => k !== w) : x)) }));
 
   return (
-    <div ref={screen} className={s.springboard} data-ink="light" onPointerDown={(e) => e.target === e.currentTarget && hold()} onPointerUp={release} onPointerLeave={release}>
+    <div ref={screen} className={s.springboard} data-ink="light" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} onWheel={wheel}>
       {st.editing && (
         <div className={s.editBar}>
           <Pill kind="glass" size="s" onClick={() => set({ gallery: true })} icon={<Plus size={16} strokeWidth={2.6} />}>
@@ -167,31 +198,38 @@ export function Springboard() {
           </Pill>
         </div>
       )}
-      <div className={s.grid} onPointerDown={(e) => e.target === e.currentTarget && hold()}>
-        {st.widgets.map((w) => (
-          <div key={w} className={cx(s.widgetSlot, WIDGET_INFO[w].size === "medium" && s.widgetSlotWide, st.editing && s.jiggle)}>
-            <Widget kind={w} onOpen={st.editing ? undefined : () => open(screen.current, w === "news" ? { tab: "news" } : { tab: "home" })} />
-            {st.editing && (
-              <button type="button" className={s.removeBadge} aria-label={`Remove ${WIDGET_INFO[w].title} widget`} onClick={() => set((p) => ({ widgets: p.widgets.filter((x) => x !== w) }))}>
-                −
-              </button>
-            )}
+      <div className={s.pager} style={{ transform: `translateX(calc(${-st.page * 100}% + ${dx}px))` }} data-dragging={dx !== 0 || undefined}>
+        <div className={s.sbPage} aria-hidden={st.page !== 0} inert={st.page !== 0}>
+          <div className={s.grid}>
+            <button type="button" className={cx(s.tile, st.editing && s.jiggle)} onClick={(e) => (st.editing ? undefined : open(e.currentTarget.querySelector("svg")))} aria-label="StockScoop" data-hint="each">
+              <span className={s.tileIcon}>
+                <AppIcon size={62} />
+              </span>
+              <span className={s.tileName}>StockScoop</span>
+            </button>
+          </div>
+        </div>
+        {st.pages.map((ws, pi) => (
+          <div key={pi} className={s.sbPage} aria-hidden={st.page !== pi + 1} inert={st.page !== pi + 1}>
+            <div className={s.grid}>
+              {ws.map((w) => (
+                <div key={w} className={cx(s.widgetSlot, WIDGET_INFO[w].size === "medium" && s.widgetSlotWide, st.editing && s.jiggle)}>
+                  <Widget kind={w} onOpen={st.editing ? undefined : () => open(screen.current, w === "news" ? { tab: "news" } : w === "mover" ? { asset: topMover().id } : { tab: "home" })} />
+                  {st.editing && (
+                    <button type="button" className={s.removeBadge} aria-label={`Remove ${WIDGET_INFO[w].title} widget`} onClick={() => remove(pi, w)}>
+                      −
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         ))}
-        {APPS.slice(0, 6).map((a) => <AppTile key={a.name} {...a} editing={st.editing} />)}
-        <button type="button" className={cx(s.tile, st.editing && s.jiggle)} onClick={(e) => (st.editing ? undefined : open(e.currentTarget.querySelector("svg")))} aria-label="StockScoop" data-hint="each">
-          <span className={s.tileIcon}>
-            <AppIcon size={62} />
-          </span>
-          <span className={s.tileName}>StockScoop</span>
-        </button>
-        {APPS.slice(6).map((a) => <AppTile key={a.name} {...a} editing={st.editing} />)}
       </div>
-      <div className={s.searchPill} aria-hidden>
-        <Search size={13} strokeWidth={2.6} /> Search
-      </div>
-      <div className={cx(s.glass, s.dock)}>
-        {DOCK.map((a) => <AppTile key={a.name} {...a} editing={st.editing} />)}
+      <div className={s.pageDots} role="tablist" aria-label="Home Screen page">
+        {Array.from({ length: count }, (_, i) => (
+          <button key={i} type="button" role="tab" aria-selected={i === st.page} aria-label={i ? `Widgets, page ${i + 1}` : "Apps, page 1"} onClick={() => goPage(i)} data-hint="each" />
+        ))}
       </div>
       {st.gallery && <Gallery onClose={() => set({ gallery: false })} />}
     </div>

@@ -1211,42 +1211,42 @@
       {
         "title": "Home Screen",
         "screen": "",
-        "backdrop": "",
-        "hint": "tap the StockScoop icon",
+        "backdrop": "/images/cases/stockscoop/backdrop.jpg",
+        "hint": "tap the icon, or swipe to the widgets",
         "prototype": "stockscoop-home-screen",
         "body": [
           {
-            "id": "ss019",
+            "id": "ss201",
             "type": "text",
-            "text": "The prototype starts where a user does: on the Home Screen. The icon is the first thing anyone sees of the product."
+            "text": "The prototype starts where a user does: on the Home Screen. The first page holds only the StockScoop icon, so it is the first thing anyone sees of the product. Swipe, or tap the dots, for its widgets on the next pages."
           },
           {
-            "id": "ss020",
+            "id": "ss202",
             "type": "label",
             "text": "The icon"
           },
           {
-            "id": "ss021",
+            "id": "ss203",
             "type": "bullet",
             "text": "One idea in few shapes: a rising line that curls into a scoop, with the dot of the latest price."
           },
           {
-            "id": "ss022",
+            "id": "ss204",
             "type": "bullet",
             "text": "The dusty rose from the first version, deepened into a gradient so it reads on light and dark wallpapers."
           },
           {
-            "id": "ss023",
+            "id": "ss205",
             "type": "bullet",
             "text": "Flat layers. Highlights and refraction are the system’s job in iOS 27, so the icon doesn’t draw its own."
           },
           {
-            "id": "ss024",
+            "id": "ss206",
             "type": "label",
             "text": "Motion"
           },
           {
-            "id": "ss025",
+            "id": "ss207",
             "type": "text",
             "text": "The app opens out of the icon and closes back into it, so it’s always clear where it lives. The bar at the bottom of the phone goes home from any screen."
           }
@@ -1255,7 +1255,7 @@
       {
         "title": "Onboarding",
         "screen": "",
-        "backdrop": "",
+        "backdrop": "/images/cases/stockscoop/backdrop.jpg",
         "hint": "Continue, pick assets, allow notifications",
         "prototype": "stockscoop-onboarding",
         "body": [
@@ -1299,42 +1299,37 @@
       {
         "title": "KYC verification",
         "screen": "",
-        "backdrop": "",
-        "hint": "Start Verification, then let the camera work",
+        "backdrop": "/images/cases/stockscoop/backdrop.jpg",
+        "hint": "take the ID, then the selfie",
         "prototype": "stockscoop-kyc",
         "body": [
           {
-            "id": "ss033",
+            "id": "ss208",
             "type": "text",
-            "text": "Showing real holdings means connecting a broker, and that requires knowing who the user is. The check is one-time, and nothing else waits on it: watchlists and news work without it, and “Later” is always on screen."
+            "text": "Showing real holdings means connecting a broker, and that requires knowing who the user is. The check is one-time and nothing else waits on it: watchlists and news work without it, and the back button leaves it for later."
           },
           {
-            "id": "ss034",
+            "id": "ss209",
             "type": "label",
-            "text": "Four steps, shown as four"
+            "text": "Two tasks on one screen"
           },
           {
-            "id": "ss035",
+            "id": "ss210",
             "type": "numbered",
-            "text": "Document: issuing country and type. The country opens a sheet, the type is a checked list."
+            "text": "Take a picture of your valid ID: pick the document (ID card, passport or driving licence, issued in a country you can change), and the camera finds the card, asks to hold still and takes it by itself."
           },
           {
-            "id": "ss036",
+            "id": "ss211",
             "type": "numbered",
-            "text": "Scan: the frame finds the card, turns yellow on “Hold still”, green when it has it. No shutter needed, but it’s there."
+            "text": "Take a selfie: a dashed oval fills green as the head turns left and right, which proves it’s a person and not a photo. The video isn’t kept."
           },
           {
-            "id": "ss037",
-            "type": "numbered",
-            "text": "Selfie: a ring fills as the head turns, which proves it’s a person and not a photo. The video isn’t kept."
+            "id": "ss212",
+            "type": "text",
+            "text": "Each task gets a tick when it’s done, in any order. Once both are in, Continue leads to the details read from the document, editable, with the reason for the check (EU AML rules) beside the consent. “Why is this needed?” answers before anyone has to ask."
           },
           {
-            "id": "ss038",
-            "type": "numbered",
-            "text": "Details: read from the document, editable, with the reason for the check (EU AML rules) next to the consent."
-          },
-          {
-            "id": "ss039",
+            "id": "ss213",
             "type": "text",
             "text": "Then a short review with a way to leave: the user can continue while it’s checked and get a notification. Home shows the state in a banner until it’s done."
           }
@@ -1343,7 +1338,7 @@
       {
         "title": "Home",
         "screen": "",
-        "backdrop": "",
+        "backdrop": "/images/cases/stockscoop/backdrop.jpg",
         "hint": "drag across the chart",
         "prototype": "stockscoop-home",
         "body": [
@@ -1392,7 +1387,7 @@
       {
         "title": "Asset and news",
         "screen": "",
-        "backdrop": "",
+        "backdrop": "/images/cases/stockscoop/backdrop.jpg",
         "hint": "open a story for its similar period",
         "prototype": "stockscoop-asset",
         "body": [
@@ -1436,34 +1431,39 @@
       {
         "title": "Widgets",
         "screen": "",
-        "backdrop": "",
-        "hint": "pick a widget, add it, tap Done",
+        "backdrop": "/images/cases/stockscoop/backdrop.jpg",
+        "hint": "swipe the pages, hold to edit",
         "prototype": "stockscoop-widgets",
         "body": [
           {
-            "id": "ss055",
+            "id": "ss214",
             "type": "text",
-            "text": "The fastest way to check a portfolio is not to open the app. Three widgets cover the three things people check most."
+            "text": "The fastest way to check a portfolio is not to open the app. The pages after the icon are StockScoop’s widgets."
           },
           {
-            "id": "ss056",
+            "id": "ss215",
             "type": "numbered",
             "text": "Portfolio, small: the total and today’s change."
           },
           {
-            "id": "ss057",
+            "id": "ss216",
+            "type": "numbered",
+            "text": "Top mover, small: the followed asset that moved most today."
+          },
+          {
+            "id": "ss217",
             "type": "numbered",
             "text": "Watchlist, medium: three followed assets with price and change."
           },
           {
-            "id": "ss058",
+            "id": "ss218",
             "type": "numbered",
             "text": "Top news, medium: the most important story, with its priority and hashtag."
           },
           {
-            "id": "ss059",
+            "id": "ss219",
             "type": "text",
-            "text": "Each opens the app where it points. They are added the iOS way: hold the wallpaper, Edit, pick from the gallery. The account sheet links here too."
+            "text": "Each opens the app where it points. Hold the wallpaper to edit: remove one, or tap Edit for the gallery and add it back. The account sheet links here too."
           }
         ]
       }

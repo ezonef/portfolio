@@ -8,6 +8,8 @@ import s from "./stockscoop.module.css";
 export const SCREEN_W = 402;
 export const SCREEN_H = 874;
 const BEZEL = 12;
+/** The site header floats over the top of the case stage */
+const HEADER = 84;
 
 function StatusBar() {
   return (
@@ -48,14 +50,20 @@ function Splash() {
 export function Phone({ home, app }: { home: ReactNode; app: ReactNode }) {
   const { s: st, set } = useStore();
   const wrap = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
+  const [zoom, setZoom] = useState(0);
+  const [top, setTop] = useState(HEADER);
   const [closing, setClosing] = useState(false);
   const [sysDark, setSysDark] = useState(false);
 
   useLayoutEffect(() => {
     const el = wrap.current;
     if (!el) return;
-    const fit = () => setScale(Math.min(1, (el.clientHeight - 24) / (SCREEN_H + BEZEL * 2), (el.clientWidth - 24) / (SCREEN_W + BEZEL * 2)));
+    // As big as the stage allows, up to real size. Clear of the site header that floats over the case (not in fullscreen)
+    const fit = () => {
+      const t = el.closest("[data-full]") ? 24 : HEADER;
+      setTop(t);
+      setZoom(Math.min(1, (el.clientHeight - t - 24) / (SCREEN_H + BEZEL * 2), (el.clientWidth - 48) / (SCREEN_W + BEZEL * 2)));
+    };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
@@ -81,8 +89,9 @@ export function Phone({ home, app }: { home: ReactNode; app: ReactNode }) {
   };
 
   return (
-    <div ref={wrap} className={s.phoneWrap}>
-      <div className={s.frame} style={{ transform: `scale(${scale})`, opacity: scale ? 1 : 0 }} data-theme={dark ? "dark" : "light"}>
+    <div ref={wrap} className={s.phoneWrap} style={{ paddingTop: top }}>
+      {/* zoom, not a transform: the phone is laid out at its size, so text and lines stay sharp */}
+      <div className={s.frame} style={{ zoom: zoom || 1, opacity: zoom ? 1 : 0 }} data-theme={dark ? "dark" : "light"}>
         <div className={s.screen} data-home={!st.inApp || closing || undefined}>
           <div className={s.homeLayer} data-dim={(st.inApp && !closing) || undefined}>
             {home}

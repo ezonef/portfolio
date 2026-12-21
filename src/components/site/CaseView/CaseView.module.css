@@ -564,3 +564,18 @@
     display: none;
   }
 }
+
+/* A bare prototype (a phone on the backdrop): the whole stage, edge to edge, with no window around it.
+   After the desktop and framed rules, at the same weight, so it wins over both. */
+.stageWrap .screens[data-fill][data-bare] {
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  border-radius: 0;
+  box-shadow: none;
+}
+.stageWrap .screens[data-fill][data-bare]::after {
+  display: none;
+}

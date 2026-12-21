@@ -17,6 +17,11 @@ export type PrototypeMeta = {
   height: number;
   /** Fills the whole screen box edge to edge and reflows to its shape (width sets the scale of the text) */
   fill?: boolean;
+  /**
+   * An object on the screen's own backdrop, like a phone: no box and no frame, it gets the whole stage
+   * at real size (1 CSS px = 1 px) and sizes itself to fit. Needs fill.
+   */
+  bare?: boolean;
 };
 
 export const PROTOTYPES: PrototypeMeta[] = [
@@ -218,6 +223,7 @@ export const PROTOTYPES: PrototypeMeta[] = [
     width: 1120,
     height: 755,
     fill: true,
+    bare: true,
   },
   {
     id: "stockscoop-onboarding",
@@ -226,6 +232,7 @@ export const PROTOTYPES: PrototypeMeta[] = [
     width: 1120,
     height: 755,
     fill: true,
+    bare: true,
   },
   {
     id: "stockscoop-kyc",
@@ -234,6 +241,7 @@ export const PROTOTYPES: PrototypeMeta[] = [
     width: 1120,
     height: 755,
     fill: true,
+    bare: true,
   },
   {
     id: "stockscoop-home",
@@ -242,6 +250,7 @@ export const PROTOTYPES: PrototypeMeta[] = [
     width: 1120,
     height: 755,
     fill: true,
+    bare: true,
   },
   {
     id: "stockscoop-asset",
@@ -250,6 +259,7 @@ export const PROTOTYPES: PrototypeMeta[] = [
     width: 1120,
     height: 755,
     fill: true,
+    bare: true,
   },
   {
     id: "stockscoop-widgets",
@@ -258,6 +268,7 @@ export const PROTOTYPES: PrototypeMeta[] = [
     width: 1120,
     height: 755,
     fill: true,
+    bare: true,
   },
 ];
 

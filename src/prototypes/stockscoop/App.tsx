@@ -397,7 +397,7 @@ function Profile({ onClose }: { onClose: () => void }) {
         </div>
       </Group>
       <Group footer="Add StockScoop widgets from the Home Screen: hold the wallpaper, tap Edit.">
-        <Row lead={<LayoutGrid size={20} />} title="Widgets" chevron onClick={() => set({ inApp: false, editing: true, gallery: true })} />
+        <Row lead={<LayoutGrid size={20} />} title="Widgets" chevron onClick={() => set({ inApp: false, page: 1, editing: true, gallery: true })} />
         <Row lead={<AppIcon size={22} />} title="Replay Onboarding" onClick={() => set({ screen: "onboarding", onboarded: false })} />
       </Group>
     </Sheet>

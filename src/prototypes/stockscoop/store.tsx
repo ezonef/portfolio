@@ -6,9 +6,9 @@ export type Tab = "home" | "markets" | "news" | "search";
 export type AppScreen = "splash" | "onboarding" | "kyc" | "main";
 export type Kyc = "none" | "pending" | "verified";
 export type Theme = "system" | "light" | "dark";
-export type WidgetKind = "portfolio" | "watchlist" | "news";
+export type WidgetKind = "portfolio" | "mover" | "watchlist" | "news";
 
-/** Where a prototype step starts, and the stage the journey rail lights up */
+/** Where a case screen starts the prototype */
 export type Start = "springboard" | "onboarding" | "kyc" | "home" | "asset" | "widgets";
 
 export type State = {
@@ -22,10 +22,11 @@ export type State = {
   news: string | null;
   theme: Theme;
   follows: string[];
-  /** Home Screen: jiggle mode, the widget gallery, and the StockScoop widgets placed */
+  /** Home Screen: the page shown, jiggle mode, the widget gallery, and the widgets on the pages after the first */
+  page: number;
   editing: boolean;
   gallery: boolean;
-  widgets: WidgetKind[];
+  pages: WidgetKind[][];
   /** Where the app icon sits, so the app opens from it and closes back into it */
   origin: { x: number; y: number };
   /** Bumps on every jump, so screens reset their own local state */
@@ -45,9 +46,10 @@ export function initial(start: Start): State {
     news: null,
     theme: "system",
     follows: ["aapl", "nvda", "sol"],
+    page: 0,
     editing: false,
     gallery: false,
-    widgets: [],
+    pages: [["portfolio", "mover", "watchlist"], ["news"]],
     origin: ICON_ORIGIN,
     epoch: 0,
   };
@@ -59,31 +61,21 @@ export function initial(start: Start): State {
     case "kyc":
       return { ...base, inApp: true, screen: "kyc", onboarded: true };
     case "home":
-      return { ...base, inApp: true, screen: "main", onboarded: true, kyc: "verified", widgets: ["portfolio"] };
+      return { ...base, inApp: true, screen: "main", onboarded: true, kyc: "verified" };
     case "asset":
-      return { ...base, inApp: true, screen: "main", onboarded: true, kyc: "verified", asset: "aapl", widgets: ["portfolio"] };
+      return { ...base, inApp: true, screen: "main", onboarded: true, kyc: "verified", asset: "aapl" };
     case "widgets":
-      return { ...base, onboarded: true, kyc: "verified", editing: true, gallery: true };
+      return { ...base, onboarded: true, kyc: "verified", page: 1 };
   }
 }
 
-/** Which step of the journey the state is on */
-export function stageOf(s: State): Start {
-  if (!s.inApp) return s.editing || s.widgets.length ? "widgets" : "springboard";
-  if (s.screen === "splash" || s.screen === "onboarding") return "onboarding";
-  if (s.screen === "kyc") return "kyc";
-  return s.asset || s.news ? "asset" : "home";
-}
-
-type Ctx = { s: State; set: (patch: Partial<State> | ((s: State) => Partial<State>)) => void; jump: (to: Start) => void };
+type Ctx = { s: State; set: (patch: Partial<State> | ((s: State) => Partial<State>)) => void };
 const StoreCtx = createContext<Ctx | null>(null);
 
 export function StoreProvider({ start, children }: { start: Start; children: ReactNode }) {
   const [s, setS] = useState(() => initial(start));
   const set: Ctx["set"] = (patch) => setS((prev) => ({ ...prev, ...(typeof patch === "function" ? patch(prev) : patch) }));
-  // A jump keeps the theme, everything else starts the step afresh
-  const jump = (to: Start) => setS((prev) => ({ ...initial(to), theme: prev.theme, epoch: prev.epoch + 1 }));
-  return <StoreCtx.Provider value={{ s, set, jump }}>{children}</StoreCtx.Provider>;
+  return <StoreCtx.Provider value={{ s, set }}>{children}</StoreCtx.Provider>;
 }
 
 export function useStore() {
