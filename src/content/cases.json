@@ -1350,7 +1350,7 @@
           {
             "id": "ss302",
             "type": "bullet",
-            "text": "The wallets as cards in a stack: the total first, then each broker or exchange. Swipe sideways to flip through them; tap for the list of all wallets with their totals, and add a new one (Trading 212, Interactive Brokers, Binance, a bank account), as a bank lists its accounts."
+            "text": "The wallets as cards in a stack: the total first, then each one. Swipe sideways to flip through them; tap for the list of all wallets with their totals, each drawn by what it is: a card for a broker, exchange or bank, a device for a cold wallet kept offline, a key for an app wallet. From there you add a new one, as a bank lists its accounts."
           },
           {
             "id": "ss303",
@@ -1404,7 +1404,7 @@
           {
             "id": "ss350",
             "type": "text",
-            "text": "Under the chart, chips split the page: Overview (your position and hashtags), Wallets (where you hold it, how much and at what cost), News and Key Stats. In Markets, today’s movers come first."
+            "text": "The periods run the full width under the chart; line or candles, the price alert and Follow sit in the navigation bar. Below, chips split the page, and News comes first and open, since news is why people open an asset here. Then Overview (position and hashtags), Wallets (where you hold it, how much and at what cost) and Key Stats. Lists and charts sit straight on the page, without white plates. In Markets, today’s movers come first."
           },
           {
             "id": "ss049",

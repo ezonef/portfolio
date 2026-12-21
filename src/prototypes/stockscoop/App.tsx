@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Bell, Check, ChartCandlestick, ChartLine, ChartNoAxesCombined, ChevronRight, House, LayoutGrid, Link2, ListFilter, Moon, Newspaper, Plus, Search, Settings, ShieldCheck, Sparkles, X } from "lucide-react";
+import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Bell, Check, KeyRound, Star, ChartCandlestick, ChartLine, ChartNoAxesCombined, ChevronRight, House, LayoutGrid, Link2, ListFilter, Moon, Newspaper, Plus, Search, Settings, ShieldCheck, Sparkles, X } from "lucide-react";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { ASSETS, LISTS, NEWS, RANGES, reaction, RANGE_SEED, RANGE_TREND, assetById, candles, money, portfolioDay, portfolioValue, series, type Asset, type News, type Range } from "./data";
 import { useStore, type NewsGroup, type Tab, type Theme, type Wallet } from "./store";
@@ -132,12 +132,38 @@ function CardStack({ cards, onVerify, onOpen }: { cards: Card[] | null; onVerify
   );
 }
 
-const PROVIDERS = [
-  { id: "t212", name: "Trading 212", kind: "Stocks", mark: "T", bg: "linear-gradient(135deg, #2bb3e8, #0a6fa8)" },
-  { id: "ibkr", name: "Interactive Brokers", kind: "Stocks", mark: "IB", bg: "linear-gradient(135deg, #e2433a, #8e1b16)" },
-  { id: "binance", name: "Binance", kind: "Crypto", mark: "B", bg: "linear-gradient(135deg, #f3c845, #b88a10)" },
-  { id: "bank", name: "Bank Account", kind: "Cash", mark: "€", bg: "linear-gradient(135deg, #e6c3c9, #a5838b)" },
+const PROVIDERS: Omit<Wallet, "assets">[] = [
+  { id: "t212", name: "Trading 212", kind: "Stocks", type: "card", mark: "T", last4: "5502", bg: "linear-gradient(135deg, #2bb3e8, #0a6fa8)" },
+  { id: "ibkr", name: "Interactive Brokers", kind: "Stocks", type: "card", mark: "IB", last4: "7710", bg: "linear-gradient(135deg, #e2433a, #8e1b16)" },
+  { id: "binance", name: "Binance", kind: "Crypto exchange", type: "card", mark: "B", last4: "3381", bg: "linear-gradient(135deg, #f3c845, #b88a10)" },
+  { id: "hot", name: "Hot Wallet", kind: "Self-custody app", type: "hot", mark: "H", bg: "linear-gradient(135deg, #8b6cff, #4a2fb8)" },
+  { id: "cold2", name: "Hardware Wallet", kind: "Cold storage", type: "cold", mark: "◆", bg: "linear-gradient(135deg, #3d4a52, #12181c)" },
+  { id: "bank", name: "Bank Account", kind: "Cash · PKO ··4821", type: "bank", mark: "€", last4: "4821", bg: "linear-gradient(135deg, #e6c3c9, #a5838b)" },
 ];
+
+/** A wallet drawn small, by what it is: a card for accounts, a device for cold storage, a key for app wallets */
+function WalletArt({ w }: { w: Pick<Wallet, "type" | "bg" | "mark" | "last4"> }) {
+  if (w.type === "cold")
+    return (
+      <span className={s.artCold} style={{ background: w.bg }} aria-hidden>
+        <i />
+        <b />
+      </span>
+    );
+  if (w.type === "hot")
+    return (
+      <span className={s.artHot} style={{ background: w.bg }} aria-hidden>
+        <KeyRound size={16} strokeWidth={2.2} />
+      </span>
+    );
+  return (
+    <span className={s.artCard} style={{ background: w.bg }} aria-hidden>
+      <i />
+      <b>{w.mark}</b>
+      <em>··{w.last4}</em>
+    </span>
+  );
+}
 
 /** All wallets, as a bank lists its accounts: each with its total, then the ones you can add */
 function WalletsSheet({ onClose }: { onClose: () => void }) {
@@ -154,7 +180,7 @@ function WalletsSheet({ onClose }: { onClose: () => void }) {
         {st.wallets.map((w) => (
           <Row
             key={w.id}
-            lead={<span className={s.walletChip} style={{ background: w.bg }}>{w.mark}</span>}
+            lead={<WalletArt w={w} />}
             title={w.name}
             sub={w.assets.length ? `${w.kind} · ${w.assets.map((id) => assetById(id).ticker).join(", ")}` : `${w.kind} · syncing…`}
             trail={money(walletValue(w), 0)}
@@ -166,7 +192,7 @@ function WalletsSheet({ onClose }: { onClose: () => void }) {
           {free.map((p) => (
             <Row
               key={p.id}
-              lead={<span className={s.walletChip} style={{ background: p.bg }}>{p.mark}</span>}
+              lead={<WalletArt w={p} />}
               title={p.name}
               sub={p.kind}
               trail={
@@ -520,7 +546,7 @@ function AssetDetail({ a }: { a: Asset }) {
   const [at, setAt] = useState<number | null>(null);
   const [tags, setTags] = useState(a.tags);
   const [alert, setAlert] = useState(false);
-  const [sec, setSec] = useState<"overview" | "wallets" | "news" | "stats">("overview");
+  const [sec, setSec] = useState<"overview" | "wallets" | "news" | "stats">("news");
   const data = useMemo(() => series(a.seed + RANGE_SEED[range], 64, a.price, RANGE_TREND[range] * Math.sign(a.change || 1), 0.014), [a, range]);
   const cs = useMemo(() => candles(a.seed + RANGE_SEED[range], 34, a.price), [a, range]);
   const following = st.follows.includes(a.id);
@@ -538,12 +564,15 @@ function AssetDetail({ a }: { a: Asset }) {
           backLabel="Back"
           trailing={
             <>
+              <GlassIcon label={type === "line" ? "Show candles" : "Show line"} onClick={() => setType(type === "line" ? "candles" : "line")}>
+                {type === "line" ? <ChartCandlestick size={19} /> : <ChartLine size={19} />}
+              </GlassIcon>
               <GlassIcon label={alert ? "Price alert on" : "Set price alert"} onClick={() => setAlert(!alert)} data-on={alert || undefined}>
                 <Bell size={18} />
               </GlassIcon>
-              <Pill kind={following ? "glass" : "prominent"} size="s" onClick={() => set((p) => ({ follows: following ? p.follows.filter((x) => x !== a.id) : [...p.follows, a.id] }))}>
-                {following ? "Following" : "Follow"}
-              </Pill>
+              <GlassIcon label={following ? "Unfollow" : "Follow"} onClick={() => set((p) => ({ follows: following ? p.follows.filter((x) => x !== a.id) : [...p.follows, a.id] }))} data-on={following || undefined}>
+                <Star size={19} fill={following ? "currentColor" : "none"} />
+              </GlassIcon>
             </>
           }
         />
@@ -559,20 +588,10 @@ function AssetDetail({ a }: { a: Asset }) {
           {type === "line" ? <LineChart data={data} up={data[data.length - 1] >= data[0]} onScrub={setAt} /> : <CandleChart data={cs} />}
           <div className={s.chartTools}>
             <Segmented options={RANGES} value={range} onChange={setRange} label="Range" small />
-            <Segmented
-              options={[
-                { value: "line" as const, label: <ChartLine size={15} aria-label="Line" /> },
-                { value: "candles" as const, label: <ChartCandlestick size={15} aria-label="Candles" /> },
-              ]}
-              value={type}
-              onChange={setType}
-              label="Chart type"
-              small
-            />
           </div>
         </div>
         <div className={s.chipRow} role="tablist" aria-label="Sections">
-          {(["overview", "wallets", "news", "stats"] as const).map((x) => (
+          {(["news", "overview", "wallets", "stats"] as const).map((x) => (
             <Chip key={x} selected={sec === x} onClick={() => setSec(x)}>
               {{ overview: "Overview", wallets: "Wallets", news: `News${news.length ? ` · ${news.length}` : ""}`, stats: "Key Stats" }[x]}
             </Chip>
@@ -602,7 +621,7 @@ function AssetDetail({ a }: { a: Asset }) {
           <Group header={`Where you hold ${a.ticker}`} footer={holders.length ? "Values update with every sync." : "Buy it in any wallet and it shows up here."}>
             {holders.length ? (
               holders.map((w) => (
-                <Row key={w.id} lead={<span className={s.walletChip} style={{ background: w.bg }}>{w.mark}</span>} title={w.name} sub={`${a.qty} ${a.kind === "Crypto" ? a.ticker : "shares"} · avg ${money(a.avg)}`} trail={money(a.qty * a.price)} />
+                <Row key={w.id} lead={<WalletArt w={w} />} title={w.name} sub={`${a.qty} ${a.kind === "Crypto" ? a.ticker : "shares"} · avg ${money(a.avg)}`} trail={money(a.qty * a.price)} />
               ))
             ) : (
               <div className={s.empty}><p>You don’t hold {a.ticker} in any wallet.</p></div>

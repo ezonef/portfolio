@@ -5,7 +5,9 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 export type Tab = "home" | "markets" | "news" | "settings" | "search";
 /** A news group: a named set of assets the feed can be narrowed to. "For you" follows the follows */
 /** A wallet: a broker, exchange or bank connected to the app. Each holds some of the assets */
-export type Wallet = { id: string; name: string; kind: string; mark: string; bg: string; assets: string[] };
+/** card: a broker or exchange account; bank: a bank account; hot: a self-custody app wallet; cold: a hardware wallet kept offline */
+export type WalletType = "card" | "bank" | "hot" | "cold";
+export type Wallet = { id: string; name: string; kind: string; type: WalletType; mark: string; bg: string; last4?: string; assets: string[] };
 export type NewsGroup = { id: string; name: string; assets: string[] };
 export type AppScreen = "splash" | "onboarding" | "kyc" | "main";
 export type Kyc = "none" | "pending" | "verified";
@@ -53,8 +55,9 @@ export function initial(start: Start): State {
     theme: "system",
     follows: ["aapl", "nvda", "sol"],
     wallets: [
-      { id: "revolut", name: "Revolut", kind: "Stocks", mark: "R", bg: "linear-gradient(135deg, #3a3d45 0%, #121316 100%)", assets: ["aapl", "spx", "ge", "nvda"] },
-      { id: "coinbase", name: "Coinbase", kind: "Crypto", mark: "C", bg: "linear-gradient(135deg, #5b7cff 0%, #1c2fb0 100%)", assets: ["sol", "btc"] },
+      { id: "revolut", name: "Revolut", kind: "Stocks", type: "card", mark: "R", last4: "4821", bg: "linear-gradient(135deg, #3a3d45 0%, #121316 100%)", assets: ["aapl", "spx", "ge", "nvda"] },
+      { id: "coinbase", name: "Coinbase", kind: "Crypto exchange", type: "card", mark: "C", last4: "0937", bg: "linear-gradient(135deg, #5b7cff 0%, #1c2fb0 100%)", assets: ["sol"] },
+      { id: "cold", name: "Cold Wallet", kind: "Hardware · offline", type: "cold", mark: "◆", bg: "linear-gradient(135deg, #5a5148 0%, #1d1a17 100%)", assets: ["btc"] },
     ],
     groups: [
       { id: "tech", name: "Tech", assets: ["aapl", "nvda"] },
