@@ -16,6 +16,10 @@ export type AppScreen = "splash" | "onboarding" | "kyc" | "main";
 export type Kyc = "none" | "pending" | "verified";
 export type Theme = "system" | "light" | "dark";
 export type WidgetKind = "portfolio" | "mover" | "watchlist" | "news";
+/** My Assets rows show the money in the position, or the price of one share/coin */
+export type AssetShow = "value" | "price";
+/** The Markets highlight: the held coin with the biggest gain, or the biggest loss */
+export type MoverMode = "gain" | "loss";
 
 /** Where a case screen starts the prototype */
 export type Start = "springboard" | "onboarding" | "kyc" | "home" | "asset" | "widgets";
@@ -30,6 +34,8 @@ export type State = {
   asset: string | null;
   news: string | null;
   theme: Theme;
+  assetShow: AssetShow;
+  moverMode: MoverMode;
   follows: string[];
   groups: NewsGroup[];
   wallets: Wallet[];
@@ -70,6 +76,8 @@ export function initial(start: Start): State {
     asset: null,
     news: null,
     theme: "system",
+    assetShow: "value",
+    moverMode: "gain",
     follows: ["aapl", "nvda", "sol"],
     wallets: [
       { id: "revolut", name: "Revolut", kind: "Stocks", type: "card", mark: "R", last4: "4821", bg: "linear-gradient(135deg, #3a3d45 0%, #121316 100%)", assets: ["aapl", "spx", "ge", "nvda"] },

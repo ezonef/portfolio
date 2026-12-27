@@ -2,7 +2,7 @@
 
 import { Plus } from "lucide-react";
 import { useRef, useState, type PointerEvent, type WheelEvent } from "react";
-import { ASSETS, NEWS, assetById, money, portfolioDay, portfolioValue, series } from "./data";
+import { ASSETS, NEWS, assetById, money, portfolioDay, portfolioValue, series, moved } from "./data";
 import { useStore, type WidgetKind } from "./store";
 import { AppIcon, Change, Mark, Pill, Sheet, Sparkline, cx } from "./ui";
 import s from "./stockscoop.module.css";
@@ -62,7 +62,7 @@ export function Widget({ kind, onOpen }: { kind: WidgetKind; onOpen?: () => void
               <span key={id} className={s.wRow}>
                 <Mark mark={a.mark} color={a.color} size={22} />
                 <b>{a.ticker}</b>
-                <Sparkline data={series(a.seed, 24, a.price)} up={a.change >= 0} w={70} h={20} />
+                <Sparkline data={moved(a.seed, 24, a.price, a.change)} up={a.change >= 0} w={70} h={20} />
                 <span className={s.wPrice}>{money(a.price)}</span>
                 <Change value={a.change} />
               </span>

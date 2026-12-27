@@ -1,25 +1,29 @@
 "use client";
 
-import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, ArrowUpRight, Bell, BellOff, ChartCandlestick, ChartLine, ChartNoAxesCombined, ChevronRight, House, KeyRound, LayoutGrid, Moon, Newspaper, Plus, RefreshCw, Search, Settings, Share, ShieldCheck, Sparkles, Star, Wallet as WalletIcon, X, ListFilter, BadgeCheck } from "lucide-react";
-import { useMemo, useRef, useState, type ReactNode } from "react";
-import { ASSETS, NEWS, RANGES, reaction, RANGE_SEED, RANGE_TREND, assetById, candles, money, series, type Asset, type News, type Range } from "./data";
-import { useStore, type NewsGroup, type Tab, type Theme, type Wallet, type WalletType } from "./store";
-import { AppIcon, CandleChart, Change, Chip, Confirm, Field, Glass, GlassIcon, Group, LineChart, Mark, NavBar, Page, Pill, Row, Segmented, Sheet, Sparkline, Toggle, cx, useToast } from "./ui";
+import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, ArrowUpRight, Bell, BellOff, ChartCandlestick, ChartLine, ChevronRight, House, KeyRound, LayoutGrid, Moon, Newspaper, Plus, RefreshCw, Search, Settings, Share, ShieldCheck, Sparkles, Star, Wallet as WalletIcon, X, ListFilter, BadgeCheck } from "lucide-react";
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ABOUT, ASSETS, MARKET, NEWS, RANGES, reaction, RANGE_SEED, RANGE_TREND, assetById, candles, money, moved, series, type Asset, type News, type Range } from "./data";
+import { useStore, type AssetShow, type MoverMode, type NewsGroup, type Tab, type Theme, type Wallet, type WalletType } from "./store";
+import { AppIcon, CandleChart, Change, Chip, Confirm, Field, Glass, GlassGroup, GlassIcon, Group, LayerHost, LineChart, Mark, NavBar, Page, Pill, PushPage, Rail, Row, Segmented, Sheet, Sparkline, Toggle, cx, useToast } from "./ui";
 import s from "./stockscoop.module.css";
 
 /* ---------- shared rows ---------- */
 
+/** A row for an asset. Held ones show what the position is worth, or the price, as set in Settings; the line under says the other */
 function AssetRow({ a, onOpen, held }: { a: Asset; onOpen: () => void; held?: boolean }) {
+  const { s: st } = useStore();
+  const unit = a.kind === "Crypto" ? a.ticker : "shares";
+  const byValue = !!held && st.assetShow === "value";
   return (
     <button type="button" className={s.assetRow} onClick={onOpen}>
       <Mark mark={a.mark} color={a.color} />
       <span className={s.assetName}>
         <b>{a.ticker}</b>
-        <span>{held ? `${a.qty} ${a.kind === "Crypto" ? a.ticker : "shares"}` : a.name}</span>
+        <span>{held ? `${a.qty} ${unit} · ${byValue ? money(a.price, 0) : money(a.qty * a.price, 0)}` : a.name}</span>
       </span>
-      <Sparkline data={series(a.seed, 28, a.price, a.change / 100)} up={a.change >= 0} />
+      <Sparkline data={moved(a.seed, 28, a.price, a.change)} up={a.change >= 0} />
       <span className={s.assetPrice}>
-        <b>{held ? money(a.qty * a.price) : money(a.price)}</b>
+        <b>{byValue ? money(a.qty * a.price) : money(a.price)}</b>
         <Change value={a.change} filled />
       </span>
     </button>
@@ -77,7 +81,7 @@ function WalletArt({ w }: { w: Pick<Wallet, "type" | "bg" | "mark" | "last4"> })
       </span>
     );
   return (
-    <span className={s.artCard} style={{ background: w.bg }} aria-hidden>
+    <span className={s.walletArtCard} style={{ background: w.bg }} aria-hidden>
       <i />
       <b>{w.mark}</b>
       <em>··{w.last4}</em>
@@ -85,93 +89,56 @@ function WalletArt({ w }: { w: Pick<Wallet, "type" | "bg" | "mark" | "last4"> })
   );
 }
 
-type Card = { id: string; name: string; sub: string; value: number; day: number; seed: number; mark: string; bg: string };
+/** Everything you own as one number, straight on the page: the total is not a wallet, so it is not drawn as a card */
+function Total({ label, value, note, children }: { label: string; value: string; note?: ReactNode; children?: ReactNode }) {
+  const [whole, cents] = value.split(".");
+  return (
+    <div className={s.total}>
+      <span className={s.totalLabel}>{label}</span>
+      <b>{whole}{cents && <small>.{cents}</small>}</b>
+      {note && <span className={s.totalNote}>{note}</span>}
+      {children}
+    </div>
+  );
+}
 
-/** The wallets as cards in a stack: the total first, then each wallet.
- *  Swipe sideways (or arrow keys) to flip through; tap opens the card: all wallets, or that wallet */
-function CardStack({ cards, front, setFront, locked, onVerify, onOpen }: { cards: Card[]; front: number; setFront: (i: number) => void; locked: "none" | "pending" | null; onVerify: () => void; onOpen: (id: string) => void }) {
-  const [dx, setDx] = useState(0);
-  const drag = useRef<{ x: number; d: number; moved: boolean } | null>(null);
+function AllWallets({ children }: { children?: ReactNode }) {
+  const { s: st } = useStore();
+  const day = dayOf(st.wallets);
+  return <Total label={`All wallets · ${st.wallets.length}`} value={money(totalOf(st.wallets))} note={<Change value={day} text={`${money(Math.abs(day))} today`} />}>{children}</Total>;
+}
+
+/** The head of Home: the total first, then each wallet's card to the side. Tap a card for that wallet */
+function HomeRail({ front, setFront, locked, onVerify, onOpen }: { front: number; setFront: (i: number) => void; locked: "none" | "pending" | null; onVerify: () => void; onOpen: (id: string) => void }) {
+  const { s: st } = useStore();
   if (locked)
     return (
-      <div className={s.stack}>
-        <div className={cx(s.wCard, s.wCardLocked)} style={{ ["--k" as string]: 0 }}>
-          <span className={s.wCardTop}>
-            <b>Portfolio</b>
-            <AppIcon size={26} />
-          </span>
-          <span className={s.wCardValue}>$ — —</span>
-          <span className={s.wCardSub}>{locked === "pending" ? "Your documents are in review. The total shows up here once you’re verified." : "Verify once, then connect a wallet to see your total here."}</span>
-          <span className={s.wCardFoot}>{locked === "pending" ? <span className={s.reviewTag}>In review</span> : <Pill size="s" kind="glass" onClick={onVerify}>Verify Identity</Pill>}</span>
-        </div>
-      </div>
+      <Total label="Portfolio" value="$ — —" note={locked === "pending" ? "Your total shows up here once you’re verified." : "Verify once, then connect a wallet to see your total."}>
+        {locked === "pending" ? <span className={s.reviewTag}>In review</span> : <Pill size="s" kind="glass" onClick={onVerify}>Verify Identity</Pill>}
+      </Total>
     );
-  const n = cards.length;
-  const go = (d: number) => setFront((front + d + n) % n);
-  const current = cards[front % n];
   return (
-    <>
-      <div
-        className={s.stack}
-        role="group"
-        aria-roledescription="carousel"
-        aria-label="Wallets"
-        onKeyDown={(e) => (e.key === "ArrowRight" ? go(1) : e.key === "ArrowLeft" ? go(-1) : undefined)}
-        onPointerDown={(e) => ((drag.current = { x: e.clientX, d: 0, moved: false }), (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId))}
-        onPointerMove={(e) => {
-          if (!drag.current) return;
-          const d = e.clientX - drag.current.x;
-          drag.current.d = d;
-          if (Math.abs(d) > 6) drag.current.moved = true;
-          setDx(d);
-        }}
-        onPointerUp={() => {
-          const d = drag.current;
-          drag.current = null;
-          setDx(0);
-          if (!d) return;
-          if (!d.moved) return onOpen(current.id);
-          if (Math.abs(d.d) > 50) go(d.d < 0 ? 1 : -1);
-        }}
-        onPointerCancel={() => ((drag.current = null), setDx(0))}
-        data-dragging={dx !== 0 || undefined}
-      >
-        {cards
-          .map((c, i) => ({ c, k: (i - front + n) % n }))
-          .sort((a, b) => b.k - a.k)
-          .map(({ c, k }) => (
-            <button
-              key={c.id}
-              type="button"
-              className={s.wCard}
-              style={{ ["--k" as string]: k, background: c.bg, ...(k === 0 && dx ? { transform: `translateX(${dx}px) rotate(${dx / 40}deg)` } : null) }}
-              aria-hidden={k !== 0 || undefined}
-              tabIndex={k === 0 ? 0 : -1}
-              aria-label={k === 0 ? `${c.name}, ${money(c.value)}. Open` : undefined}
-              onClick={(e) => e.detail === 0 && onOpen(c.id)}
-            >
-              <span className={s.wCardTop}>
-                <b>{c.name}</b>
-                <span className={s.wCardMark}>{c.mark}</span>
-              </span>
-              <span className={s.wCardValue}>{money(c.value)}</span>
-              <span className={s.wCardSub}>
-                <Change value={c.day} text={`${money(Math.abs(c.day))} today`} />
-              </span>
-              <span className={s.wCardFoot}>
-                <span>{c.sub}</span>
-                <Sparkline data={series(c.seed, 28, c.value || 1, 0.02)} up w={96} h={30} />
-              </span>
-            </button>
-          ))}
-      </div>
-      <div className={s.cardDots}>
-        <div role="tablist" aria-label="Wallet cards">
-          {cards.map((c, i) => <button key={c.id} type="button" role="tab" aria-selected={i === front} aria-label={c.name} onClick={() => setFront(i)} />)}
-        </div>
-        <button type="button" className={s.cardAll} onClick={() => onOpen("all")}>All wallets</button>
-      </div>
-    </>
+    <Rail index={front} onIndex={setFront} label="Wallets" labels={["All wallets", ...st.wallets.map((w) => w.name)]} className={s.homeRail}>
+      <AllWallets>
+        <Pill size="s" kind="glass" onClick={() => onOpen("all")}>All Wallets</Pill>
+      </AllWallets>
+      {st.wallets.map((w, i) => (
+        <button key={w.id} type="button" className={s.wCard} style={{ background: w.bg }} aria-label={`${w.name}, ${money(walletValue(w))}. Open`} onClick={() => onOpen(w.id)}>
+          <span className={s.wCardTop}>
+            <b>{w.name}</b>
+            <span className={s.wCardMark}>{w.mark}</span>
+          </span>
+          <span className={s.wCardValue}>{money(walletValue(w))}</span>
+          <span className={s.wCardSub}>
+            <Change value={walletDay(w)} text={`${money(Math.abs(walletDay(w)))} today`} />
+          </span>
+          <span className={s.wCardFoot}>
+            <span>{w.assets.length ? `${w.kind} · ${w.assets.length} ${w.assets.length === 1 ? "asset" : "assets"}` : `${w.kind} · no assets yet`}</span>
+            {!!w.assets.length && <Sparkline data={moved(53 + i * 4, 28, walletValue(w), (walletDay(w) / (walletValue(w) - walletDay(w))) * 100)} up={walletDay(w) >= 0} w={96} h={30} />}
+          </span>
+        </button>
+      ))}
+    </Rail>
   );
 }
 
@@ -250,29 +217,35 @@ function AddWallet({ onClose, onAdded }: { onClose: () => void; onAdded: (w: Wal
   );
 }
 
-/** One wallet: its total, what it holds, what moved, how it's connected; rename or remove it */
-function WalletSheet({ id, onClose }: { id: string; onClose: () => void }) {
+/** A wallet's card drawn large: its kind, its total and today's move */
+function WalletPreview({ w }: { w: Wallet }) {
+  return (
+    <div className={s.walletPreview} style={{ background: w.bg }}>
+      <span className={s.wCardTop}>
+        <b>{w.kind}</b>
+        <span className={s.walletPreviewArt}><WalletArt w={{ ...w, bg: "rgb(255 255 255 / 18%)" }} /></span>
+      </span>
+      <span className={s.wCardValue}>{money(walletValue(w))}</span>
+      <span className={s.wCardSub}>{w.assets.length ? <Change value={walletDay(w)} text={`${money(Math.abs(walletDay(w)))} today`} /> : "No assets yet"}</span>
+    </div>
+  );
+}
+
+/** One wallet's stats: what it holds, what moved, how it's connected; rename or remove it. On a sheet, opening an asset closes the sheet;
+ *  on a page it doesn't (`stay`), so Back returns to the wallet */
+function WalletBody({ id, onClose, stay }: { id: string; onClose: () => void; stay?: boolean }) {
   const { s: st, set } = useStore();
   const w = st.wallets.find((x) => x.id === id);
   const [removing, setRemoving] = useState(false);
   const [toast, show] = useToast();
   if (!w) return null;
-  const value = walletValue(w);
   const crypto = w.type === "hot" || w.type === "cold";
   const acts = st.activity.filter((a) => a.wallet === w.id);
   const rename = (name: string) => set((p) => ({ wallets: p.wallets.map((x) => (x.id === w.id ? { ...x, name, mark: (name.trim()[0] ?? x.mark).toUpperCase() } : x)) }));
   return (
-    <Sheet title={w.name || "Wallet"} onClose={onClose}>
-      <div className={s.walletPreview} style={{ background: w.bg }}>
-        <span className={s.wCardTop}>
-          <b>{w.kind}</b>
-          <span className={s.walletPreviewArt}><WalletArt w={{ ...w, bg: "rgb(255 255 255 / 18%)" }} /></span>
-        </span>
-        <span className={s.wCardValue}>{money(value)}</span>
-        <span className={s.wCardSub}>{w.assets.length ? <Change value={walletDay(w)} text={`${money(Math.abs(walletDay(w)))} today`} /> : "No assets yet"}</span>
-      </div>
+    <>
       <Group header="Holdings" footer={w.assets.length ? undefined : crypto ? "Coins sent to this address show up here at the next sync." : "Positions bought in this account show up here at the next sync."}>
-        {w.assets.length ? holdingsOf([w]).map((a) => <AssetRow key={a.id} a={a} held onOpen={() => (onClose(), set({ asset: a.id }))} />) : <div className={s.empty}><p>Nothing here yet.</p></div>}
+        {w.assets.length ? holdingsOf([w]).map((a) => <AssetRow key={a.id} a={a} held onOpen={() => (stay || onClose(), set({ asset: a.id }))} />) : <div className={s.empty}><p>Nothing here yet.</p></div>}
       </Group>
       {!!acts.length && (
         <Group header="Recent activity">
@@ -299,41 +272,105 @@ function WalletSheet({ id, onClose }: { id: string; onClose: () => void }) {
         />
       )}
       {toast}
+    </>
+  );
+}
+
+/** One wallet on its own sheet: the card, then its stats */
+function WalletSheet({ id, onClose }: { id: string; onClose: () => void }) {
+  const { s: st } = useStore();
+  const w = st.wallets.find((x) => x.id === id);
+  if (!w) return null;
+  return (
+    <Sheet title={w.name || "Wallet"} onClose={onClose}>
+      <WalletPreview w={w} />
+      <WalletBody id={id} onClose={onClose} />
     </Sheet>
   );
 }
 
-/** All wallets, as a bank lists its accounts: each with its total; tap one for its page, or add a new one */
-function WalletsSheet({ onClose, onAdded }: { onClose: () => void; onAdded: (w: Wallet) => void }) {
+/** The card opened: swipe sideways through the total and each wallet, or add one at the end. Under the card, that card's stats */
+function CardDetail({ start, onClose, onAdded }: { start: string; onClose: () => void; onAdded: (w: Wallet) => void }) {
+  const { s: st, set } = useStore();
+  const ids = ["all", ...st.wallets.map((w) => w.id)];
+  const [idx, setIdx] = useState(Math.max(0, ids.indexOf(start)));
+  const [adding, setAdding] = useState(false);
+  const cur = ids[idx];
+  const w = st.wallets.find((x) => x.id === cur);
+  return (
+    <Sheet title={cur === "all" ? "All wallets" : cur ? w?.name || "Wallet" : "New wallet"} onClose={onClose}>
+      <Rail index={idx} onIndex={setIdx} label="Wallet cards" labels={["All wallets", ...st.wallets.map((x) => x.name)]} className={s.cardRail}>
+        <AllWallets />
+        {st.wallets.map((x) => <WalletPreview key={x.id} w={x} />)}
+        <button type="button" className={s.railAdd} onClick={() => setAdding(true)}>
+          <Plus size={22} strokeWidth={2.4} />
+          Add Wallet
+        </button>
+      </Rail>
+      {cur === "all" && (
+        <>
+          <Group header="Holdings">
+            {holdingsOf(st.wallets).length ? (
+              holdingsOf(st.wallets).map((a) => <AssetRow key={a.id} a={a} held onOpen={() => (onClose(), set({ asset: a.id }))} />)
+            ) : (
+              <div className={s.empty}><p>Nothing here yet.</p></div>
+            )}
+          </Group>
+          <Group header="Your wallets" footer={READ_ONLY}>
+            {st.wallets.map((x) => (
+              <Row key={x.id} lead={<WalletArt w={x} />} title={x.name} sub={x.kind} trail={money(walletValue(x), 0)} chevron onClick={() => setIdx(ids.indexOf(x.id))} />
+            ))}
+          </Group>
+        </>
+      )}
+      {w && <WalletBody id={w.id} onClose={onClose} />}
+      {adding && (
+        <AddWallet
+          onClose={() => setAdding(false)}
+          onAdded={(nw) => {
+            setAdding(false);
+            onAdded(nw);
+            setIdx(ids.length); // the new card takes the place of the Add card
+          }}
+        />
+      )}
+    </Sheet>
+  );
+}
+
+/** Settings → Wallets: each with its total; tap one for its page. Adding one is a task of its own, so that is the sheet */
+function WalletsPage({ onBack }: { onBack: () => void }) {
   const { s: st } = useStore();
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const [toast, show] = useToast();
+  const w = st.wallets.find((x) => x.id === open);
   return (
-    <Sheet title="Wallets" onClose={onClose}>
-      <div className={s.walletsTotal}>
-        <span>Total</span>
-        <b>{money(totalOf(st.wallets))}</b>
-      </div>
-      <Group header="Your wallets">
-        {st.wallets.map((w) => (
+    <PushPage title="Wallets" onBack={onBack} trailing={<GlassIcon label="Add wallet" onClick={() => setAdding(true)}><Plus size={20} /></GlassIcon>}>
+      <Total label="Total" value={money(totalOf(st.wallets))} />
+      <Group header="Your wallets" footer={READ_ONLY}>
+        {st.wallets.map((x) => (
           <Row
-            key={w.id}
-            lead={<WalletArt w={w} />}
-            title={w.name}
-            sub={w.assets.length ? `${w.kind} · ${w.assets.map((id) => assetById(id).ticker).join(", ")}` : `${w.kind} · no assets yet`}
-            trail={money(walletValue(w), 0)}
+            key={x.id}
+            lead={<WalletArt w={x} />}
+            title={x.name}
+            sub={x.assets.length ? `${x.kind} · ${x.assets.map((id) => assetById(id).ticker).join(", ")}` : `${x.kind} · no assets yet`}
+            trail={money(walletValue(x), 0)}
             chevron
-            onClick={() => setOpen(w.id)}
+            onClick={() => setOpen(x.id)}
           />
         ))}
         {!st.wallets.length && <div className={s.empty}><p>No wallets yet. Add the first one.</p></div>}
       </Group>
-      <Group footer={READ_ONLY}>
-        <Row lead={<span className={s.addBtn}><Plus size={14} strokeWidth={2.8} /></span>} title="Add Wallet" onClick={() => setAdding(true)} />
-      </Group>
-      {open && <WalletSheet id={open} onClose={() => setOpen(null)} />}
-      {adding && <AddWallet onClose={() => setAdding(false)} onAdded={(w) => (setAdding(false), onAdded(w))} />}
-    </Sheet>
+      {w && (
+        <PushPage title={w.name || "Wallet"} onBack={() => setOpen(null)}>
+          <WalletPreview w={w} />
+          <WalletBody id={w.id} onClose={() => setOpen(null)} stay />
+        </PushPage>
+      )}
+      {adding && <AddWallet onClose={() => setAdding(false)} onAdded={(nw) => (setAdding(false), show(`${nw.name} added`))} />}
+      {toast}
+    </PushPage>
   );
 }
 
@@ -356,7 +393,7 @@ function MoneySheet({ kind, onClose, onDone }: { kind: MoveKind; onClose: () => 
   const { s: st } = useStore();
   const label = MONEY.find((x) => x.id === kind)!.label;
   const brokers = st.wallets.filter((w) => w.type === "card");
-  const bank = st.wallets.find((w) => w.type === "bank") ?? ({ id: "pko", name: "PKO Bank ··4821", kind: "Bank account", type: "bank", mark: "€", last4: "4821", bg: "linear-gradient(135deg, #b58a94, #8a6a85)", assets: [] } as Wallet);
+  const bank = st.wallets.find((w) => w.type === "bank") ?? ({ id: "pko", name: "PKO Bank ··7305", kind: "Bank account", type: "bank", mark: "€", last4: "7305", bg: "linear-gradient(135deg, #b58a94, #8a6a85)", assets: [] } as Wallet);
   const sources = kind === "deposit" ? [bank] : brokers;
   const [fromId, setFrom] = useState(sources[0]?.id ?? "");
   const from = sources.find((w) => w.id === fromId) ?? sources[0];
@@ -378,7 +415,7 @@ function MoneySheet({ kind, onClose, onDone }: { kind: MoveKind; onClose: () => 
   return (
     <Sheet title={label} detent="large" onClose={onClose}>
       <div className={s.amount}>
-        <label className={s.amountInput}>
+        <label className={s.amountInput} style={{ "--len": Math.max(raw.length, 1) } as CSSProperties}>
           <span>$</span>
           <input value={raw} onChange={(e) => setRaw(e.target.value)} inputMode="decimal" aria-label="Amount" />
         </label>
@@ -404,10 +441,8 @@ function MoneySheet({ kind, onClose, onDone }: { kind: MoveKind; onClose: () => 
 
 /* ---------- Home: a wallet of accounts, then the overall picture, my assets or news ---------- */
 
-const CLASS_COLOR: Record<string, string> = { Stock: "#0b0b0c", Index: "#8e8e93", Crypto: "#a5838b" };
-
-/** The whole picture in one view: what it's made of, where it lives, what moved today and what you did */
-function Overall({ onVerify, onWallet }: { onVerify: () => void; onWallet: (id: string) => void }) {
+/** The picture of your own money: the totals, where it lives, what moved today */
+function OverallPicture({ onVerify, onWallet }: { onVerify: () => void; onWallet: (id: string) => void }) {
   const { s: st, set } = useStore();
   if (st.kyc !== "verified")
     return (
@@ -421,7 +456,6 @@ function Overall({ onVerify, onWallet }: { onVerify: () => void; onWallet: (id: 
   const total = totalOf(st.wallets);
   const day = dayOf(st.wallets);
   const ret = held.reduce((n, a) => n + (a.price - a.avg) * a.qty, 0);
-  const classes = Object.entries(held.reduce<Record<string, number>>((m, a) => ((m[a.kind] = (m[a.kind] ?? 0) + a.qty * a.price), m), {})).sort((a, b) => b[1] - a[1]);
   const sorted = [...held].sort((a, b) => b.change - a.change);
   const best = sorted[0];
   const worst = sorted[sorted.length - 1];
@@ -433,12 +467,6 @@ function Overall({ onVerify, onWallet }: { onVerify: () => void; onWallet: (id: 
         <span><em>Return</em><Change value={ret} text={money(Math.abs(ret), 0)} /></span>
         <span><em>Assets</em><b>{held.length}</b></span>
       </div>
-      <Group header="Allocation">
-        <div className={s.allocBar} aria-hidden>
-          {classes.map(([k, v]) => <i key={k} style={{ flex: v, background: CLASS_COLOR[k] }} />)}
-        </div>
-        {classes.map(([k, v]) => <Row key={k} lead={<span className={s.allocDot} style={{ background: CLASS_COLOR[k] }} />} title={k === "Index" ? "Indices" : k === "Stock" ? "Stocks" : k} trail={<span className={s.allocTrail}><b>{pctOf(v)}</b>{money(v, 0)}</span>} />)}
-      </Group>
       <Group header="By wallet">
         {st.wallets.map((w) => <Row key={w.id} lead={<WalletArt w={w} />} title={w.name} sub={w.kind} trail={<span className={s.allocTrail}><b>{pctOf(walletValue(w))}</b>{money(walletValue(w), 0)}</span>} onClick={() => onWallet(w.id)} />)}
       </Group>
@@ -446,12 +474,62 @@ function Overall({ onVerify, onWallet }: { onVerify: () => void; onWallet: (id: 
         <Row lead={<Mark mark={best.mark} color={best.color} size={32} />} title={`Best: ${best.ticker}`} trail={<Change value={best.change} filled />} chevron onClick={() => set({ asset: best.id })} />
         {worst.id !== best.id && <Row lead={<Mark mark={worst.mark} color={worst.color} size={32} />} title={`Worst: ${worst.ticker}`} trail={<Change value={worst.change} filled />} chevron onClick={() => set({ asset: worst.id })} />}
       </Group>
-      {!!st.activity.length && (
-        <Group header="Recent activity">
-          {st.activity.slice(0, 3).map((a) => <Row key={a.id} lead={<ArrowLeftRight size={18} />} title={a.text} sub={a.when} />)}
-        </Group>
-      )}
     </div>
+  );
+}
+
+type MarketSort = "cap" | "vol" | "change";
+const MKT_SORTS: { value: MarketSort; label: string }[] = [
+  { value: "cap", label: "Market cap" },
+  { value: "vol", label: "Volume" },
+  { value: "change", label: "24h" },
+];
+const billions = (b: number | null) => (b === null ? "—" : b >= 1000 ? `$${(b / 1000).toFixed(2)}T` : `$${b}B`);
+
+/** The market as an exchange lists it: every asset with its price, today's move, market cap and volume. Sort by any of them */
+function MarketTable({ onOpen }: { onOpen: (id: string) => void }) {
+  const [sort, setSort] = useState<MarketSort>("cap");
+  const key = (a: Asset) => (sort === "change" ? a.change : (MARKET[a.id][sort] ?? -1));
+  const rows = [...ASSETS].sort((a, b) => key(b) - key(a));
+  return (
+    <Group header="Market">
+      <div className={s.mktBox}>
+        <div className={s.chipRow} role="radiogroup" aria-label="Sort market by">
+          {MKT_SORTS.map((x) => <Chip key={x.value} role="radio" selected={sort === x.value} onClick={() => setSort(x.value)}>{x.label}</Chip>)}
+        </div>
+        <div className={s.mktCols} aria-hidden>
+          <span>Name</span>
+          <span>Price</span>
+          <span>24h</span>
+          <span>Mkt cap</span>
+        </div>
+        {rows.map((a) => (
+          <button key={a.id} type="button" className={s.mktRow} onClick={() => onOpen(a.id)}>
+            <span className={s.mktName}>
+              <Mark mark={a.mark} color={a.color} size={28} />
+              <span>
+                <b>{a.ticker}</b>
+                <em>{a.name}</em>
+              </span>
+            </span>
+            <span className={s.mktNum}>{money(a.price)}</span>
+            <span className={s.mktNum}><Change value={a.change} /></span>
+            <span className={s.mktNum}>{billions(MARKET[a.id].cap)}</span>
+          </button>
+        ))}
+      </div>
+    </Group>
+  );
+}
+
+/** The Overall tab: your picture first, then the market */
+function Overall({ onVerify, onWallet }: { onVerify: () => void; onWallet: (id: string) => void }) {
+  const { set } = useStore();
+  return (
+    <>
+      <OverallPicture onVerify={onVerify} onWallet={onWallet} />
+      <MarketTable onOpen={(id) => set({ asset: id })} />
+    </>
   );
 }
 
@@ -461,24 +539,21 @@ function HomeTab() {
   const [sheet, setSheet] = useState<string | null>(null);
   const [front, setFront] = useState(0);
   const [dark, setDark] = useState(true);
+  const hero = useRef<HTMLDivElement>(null);
   const [toast, show] = useToast();
   const verified = st.kyc === "verified";
   const pending = st.kyc === "pending";
   const view = st.homeView;
-  const cards: Card[] = [
-    { id: "all", name: "All wallets", sub: `${st.wallets.length} wallets · synced now`, value: totalOf(st.wallets), day: dayOf(st.wallets), seed: 51, mark: "SS", bg: "linear-gradient(135deg, #b58a94 0%, #8a6a85 45%, #5f6aa6 100%)" },
-    ...st.wallets.map((w, i) => ({ id: w.id, name: w.name, sub: w.assets.length ? `${w.kind} · ${w.assets.length} assets` : `${w.kind} · no assets yet`, value: walletValue(w), day: walletDay(w), seed: 53 + i * 4, mark: w.mark, bg: w.bg })),
-  ];
   const list = verified ? holdingsOf(st.wallets) : ASSETS.filter((a) => st.follows.includes(a.id));
   const news = NEWS.filter((n) => st.follows.includes(n.asset) || n.priority === "High");
   const added = (w: Wallet) => {
-    setSheet(null);
     setFront(st.wallets.length + 1);
     show(`${w.name} added`);
   };
   return (
-    <div className={s.homeScroll} onScrollCapture={(e) => setDark((e.target as HTMLElement).scrollTop < 300)} data-ink={dark && !st.asset ? "light" : undefined}>
+    <div className={s.homeScroll} onScrollCapture={(e) => (e.target as HTMLElement).contains(hero.current) && setDark((e.target as HTMLElement).scrollTop < (hero.current?.offsetHeight ?? 0) - 36)} data-ink={dark && !st.asset ? "light-top" : undefined}>
       <Page className={s.homePage}>
+        <div ref={hero} className={s.homeHero}>
         <header className={s.walletHead}>
           <button type="button" className={s.avatar} aria-label="Settings" onClick={() => set({ tab: "settings" })}>{st.profile.name.split(" ").map((x) => x[0]).join("").slice(0, 2)}</button>
           <span className={s.greeting}>
@@ -486,7 +561,7 @@ function HomeTab() {
             <span>{verified ? `Verified · ${st.wallets.length} wallets` : pending ? "Verification in review" : "Not verified yet"}</span>
           </span>
         </header>
-        <CardStack cards={cards} front={front} setFront={setFront} locked={verified ? null : pending ? "pending" : "none"} onVerify={() => set({ screen: "kyc" })} onOpen={setSheet} />
+        <HomeRail front={front} setFront={setFront} locked={verified ? null : pending ? "pending" : "none"} onVerify={() => set({ screen: "kyc" })} onOpen={setSheet} />
         <div className={s.quick}>
           {MONEY.map((m) => (
             <button key={m.id} type="button" onClick={() => (verified ? setMove(m.id) : pending ? show("Available once you’re verified") : set({ screen: "kyc" }))}>
@@ -494,6 +569,7 @@ function HomeTab() {
               {m.label}
             </button>
           ))}
+        </div>
         </div>
         {pending && (
           <div className={s.banner} data-pending>
@@ -523,15 +599,14 @@ function HomeTab() {
             )}
           </div>
         ) : (
-          <div className={s.newsStack} style={{ padding: "0 16px" }}>
+          <div className={s.newsStack} style={{ padding: "0 20px" }}>
             {news.slice(0, 4).map((n) => <NewsCard key={n.id} n={n} onOpen={() => set({ news: n.id })} compact />)}
             {!news.length && <div className={s.empty}><p>No news about what you follow today.</p></div>}
             <button type="button" className={s.seeAll} onClick={() => set({ tab: "news" })}>See All in News <ChevronRight size={16} /></button>
           </div>
         )}
       </Page>
-      {sheet === "all" && <WalletsSheet onClose={() => setSheet(null)} onAdded={added} />}
-      {sheet && sheet !== "all" && <WalletSheet id={sheet} onClose={() => setSheet(null)} />}
+      {sheet && <CardDetail start={sheet} onClose={() => setSheet(null)} onAdded={added} />}
       {move && (
         <MoneySheet
           kind={move}
@@ -601,6 +676,29 @@ function AddAssets({ onClose }: { onClose: () => void }) {
         {!hits.length && <div className={s.empty}><p>Nothing matches “{q}”.</p></div>}
       </Group>
     </Sheet>
+  );
+}
+
+/** The coin you hold that moved most (or of all assets, before a wallet is connected). Gain or loss is set in Settings */
+function useMover() {
+  const { s: st } = useStore();
+  const held = st.kyc === "verified" ? holdingsOf(st.wallets) : [];
+  const gain = st.moverMode === "gain";
+  return [...(held.length ? held : ASSETS)].sort((a, b) => (gain ? b.change - a.change : a.change - b.change))[0];
+}
+
+/** The Markets tab's icon is live: the asset that moved most, which way it went, and by how much */
+function MarketsIcon() {
+  const a = useMover();
+  const up = a.change >= 0;
+  return (
+    <span className={s.tabLive}>
+      <Mark mark={a.mark} color={a.color} size={18} />
+      <span aria-hidden>
+        <Sparkline data={moved(a.seed, 7, a.price, a.change)} up={up} w={18} h={10} />
+        <b className={up ? s.up : s.down}>{Math.abs(a.change).toFixed(1)}%</b>
+      </span>
+    </span>
   );
 }
 
@@ -686,17 +784,25 @@ function NewsTab() {
   const group = st.newsGroup;
   const g = st.groups.find((x) => x.id === group);
   const assets = group === "you" ? st.follows : group === "all" ? ASSETS.map((a) => a.id) : (g?.assets ?? []);
-  const items = NEWS.filter((n) => assets.includes(n.asset) && st.newsPrio.includes(n.priority) && !st.newsOff.includes(n.channel));
+  // news with a hashtag the user added to an asset comes first; the rest keeps its order
+  const mine = Object.entries(st.tags).flatMap(([id, ts]) => ts.filter((x) => !assetById(id).tags.includes(x))).map((x) => x.toLowerCase());
+  const hit = (n: News) => Number(n.tags.some((x) => mine.includes(x.toLowerCase())));
+  const items = NEWS.filter((n) => assets.includes(n.asset) && st.newsPrio.includes(n.priority) && !st.newsOff.includes(n.channel)).sort((a, b) => hit(b) - hit(a));
   const active = PRIORITIES.length - st.newsPrio.length + st.newsOff.length;
   return (
     <Page>
       <NavBar
         title="News"
         trailing={
-          <GlassIcon label={active ? `Filter, ${active} on` : "Filter"} onClick={() => setFilters(true)} data-on={active || undefined}>
-            <ListFilter size={19} />
-            {!!active && <span className={s.countBadge} aria-hidden>{active}</span>}
-          </GlassIcon>
+          <GlassGroup>
+            <GlassIcon label={active ? `Filter, ${active} on` : "Filter"} onClick={() => setFilters(true)} data-on={active || undefined}>
+              <ListFilter size={19} />
+              {!!active && <span className={s.countBadge} aria-hidden>{active}</span>}
+            </GlassIcon>
+            <GlassIcon label="New group" onClick={() => setEditing("new")}>
+              <Plus size={20} />
+            </GlassIcon>
+          </GlassGroup>
         }
       />
       <div className={s.chipRow}>
@@ -705,7 +811,6 @@ function NewsTab() {
           {st.groups.map((x) => <Chip key={x.id} role="tab" selected={group === x.id} onClick={() => set({ newsGroup: x.id })}>{x.name}</Chip>)}
           <Chip role="tab" selected={group === "all"} onClick={() => set({ newsGroup: "all" })}>All</Chip>
         </span>
-        <Chip onClick={() => setEditing("new")}>+ Group</Chip>
       </div>
       {g && (
         <div className={s.groupInfo}>
@@ -877,29 +982,40 @@ function AlertSheet({ a, onClose, onSaved }: { a: Asset; onClose: () => void; on
   );
 }
 
+/** Chart time per point, so a scrubbed point can say when it was */
+const STEP_MIN: Record<Range, number> = { "1D": 15, "1W": 120, "1M": 720, "3M": 2160, "1Y": 8640, All: 43200 };
+const stampOf = (range: Range, i: number, n: number) => {
+  const d = new Date(Date.now() - (n - 1 - i) * STEP_MIN[range] * 60000);
+  return range === "1D" ? d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
+};
+
+/** One asset's page, as a stock page reads: the price and the chart first, then your position, the key stats, news and about.
+ *  Scrolls in one piece; tap the price line's chart to read any point; the header says when that point was */
 function AssetDetail({ a }: { a: Asset }) {
   const { s: st, set } = useStore();
-  const [range, setRange] = useState<Range>("3M");
+  const [range, setRange] = useState<Range>("1D");
   const [type, setType] = useState<"line" | "candles">("line");
   const [at, setAt] = useState<number | null>(null);
   const [sheet, setSheet] = useState<"alert" | "tag" | null>(null);
   const [wallet, setWallet] = useState<string | null>(null);
-  const [sec, setSec] = useState<"overview" | "wallets" | "news" | "stats">("news");
   const [toast, show] = useToast();
-  const data = useMemo(() => series(a.seed + RANGE_SEED[range], 64, a.price, RANGE_TREND[range] * Math.sign(a.change || 1), 0.014), [a, range]);
+  const data = useMemo(() => range === "1D" ? moved(a.seed + 1, 64, a.price, a.change) : series(a.seed + RANGE_SEED[range], 64, a.price, RANGE_TREND[range] * Math.sign(a.change || 1), 0.014), [a, range]);
   const cs = useMemo(() => candles(a.seed + RANGE_SEED[range], 34, a.price), [a, range]);
   const following = st.follows.includes(a.id);
   const news = NEWS.filter((n) => n.asset === a.id);
-  const verified = st.kyc === "verified";
+  const held = st.kyc === "verified" && a.qty > 0;
   const ret = (a.price - a.avg) * a.qty;
-  const holders = verified && a.qty > 0 ? st.wallets.filter((w) => w.assets.includes(a.id)) : [];
+  const holders = held ? st.wallets.filter((w) => w.assets.includes(a.id)) : [];
   const tags = st.tags[a.id] ?? a.tags;
   const setTags = (next: string[]) => set((p) => ({ tags: { ...p.tags, [a.id]: next } }));
   const hasAlert = st.alerts.some((x) => x.asset === a.id);
+  // The move the header shows: today's for 1D (as the lists show it), else across the range; while scrubbing, from the start of the range
+  const endPct = ((data[data.length - 1] - data[0]) / data[0]) * 100;
   const shown = at === null ? a.price : data[at];
-  const rangePct = ((shown - data[0]) / data[0]) * 100;
+  const movePct = at !== null ? ((data[at] - data[0]) / data[0]) * 100 : range === "1D" ? a.change : endPct;
+  const moveLabel = at !== null ? "since start" : range === "1D" ? "today" : `in ${range}`;
   return (
-    <div className={s.push}>
+    <div className={cx(s.push, s.pushTop)}>
       <Page>
         <NavBar
           large={false}
@@ -907,17 +1023,17 @@ function AssetDetail({ a }: { a: Asset }) {
           onBack={() => set({ asset: null })}
           backLabel="Back"
           trailing={
-            <>
-              <GlassIcon label={type === "line" ? "Show candles" : "Show line"} onClick={() => setType(type === "line" ? "candles" : "line")}>
-                {type === "line" ? <ChartCandlestick size={19} /> : <ChartLine size={19} />}
-              </GlassIcon>
+            <GlassGroup>
               <GlassIcon label={hasAlert ? "Price alerts, on" : "Set a price alert"} onClick={() => setSheet("alert")} data-on={hasAlert || undefined}>
                 <Bell size={18} fill={hasAlert ? "currentColor" : "none"} />
               </GlassIcon>
               <GlassIcon label={following ? "Unfollow" : "Follow"} onClick={() => (set((p) => ({ follows: following ? p.follows.filter((x) => x !== a.id) : [...p.follows, a.id] })), show(following ? `Unfollowed ${a.ticker}` : `Following ${a.ticker}`))} data-on={following || undefined}>
                 <Star size={19} fill={following ? "currentColor" : "none"} />
               </GlassIcon>
-            </>
+              <GlassIcon label="Share" onClick={() => show("Link copied")}>
+                <Share size={18} />
+              </GlassIcon>
+            </GlassGroup>
           }
         />
         <section className={s.detailHead}>
@@ -926,46 +1042,48 @@ function AssetDetail({ a }: { a: Asset }) {
             <span className={s.heroLabel}>{a.name} · {a.kind}</span>
             <span className={s.heroValue}>{money(shown)}</span>
             <span className={s.heroChange}>
-              {at === null ? <Change value={a.change} text={`${Math.abs(a.change).toFixed(2)}% today`} /> : null}
-              <Change value={rangePct} text={`${Math.abs(rangePct).toFixed(2)}% ${at === null ? `in ${range}` : `since start of ${range}`}`} />
+              {at !== null && <span className={s.heroStamp}>{stampOf(range, at, data.length)}</span>}
+              <Change value={movePct} text={`${Math.abs(movePct).toFixed(2)}% ${moveLabel}`} />
             </span>
           </span>
         </section>
         <div className={s.detailChart}>
-          {type === "line" ? <LineChart data={data} up={data[data.length - 1] >= data[0]} onScrub={setAt} /> : <CandleChart data={cs} />}
+          {type === "line" ? <LineChart data={data} up={endPct >= 0} onScrub={setAt} /> : <CandleChart data={cs} />}
+          <div className={s.chartTools}>
+            <Segmented
+              options={[
+                { value: "line" as const, label: <ChartLine size={17} aria-label="Line" /> },
+                { value: "candles" as const, label: <ChartCandlestick size={17} aria-label="Candles" /> },
+              ]}
+              value={type}
+              onChange={setType}
+              label="Chart type"
+              small
+            />
+          </div>
           <div className={s.chartTools}>
             <Segmented options={RANGES} value={range} onChange={setRange} label="Range" small />
           </div>
         </div>
-        <div className={s.chipRow} role="tablist" aria-label="Sections">
-          {(["news", "overview", "wallets", "stats"] as const).map((x) => (
-            <Chip key={x} role="tab" selected={sec === x} onClick={() => setSec(x)}>
-              {{ overview: "Overview", wallets: "Wallets", news: `News${news.length ? ` · ${news.length}` : ""}`, stats: "Key Stats" }[x]}
-            </Chip>
-          ))}
-        </div>
-        {sec === "overview" && (
-          <>
-            {verified && a.qty > 0 && (
-              <Group header="Your position">
-                <div className={s.stats}>
-                  <span><em>Value</em><b>{money(a.qty * a.price)}</b></span>
-                  <span><em>{a.kind === "Crypto" ? "Amount" : "Shares"}</em><b>{a.qty}</b></span>
-                  <span><em>Avg cost</em><b>{money(a.avg)}</b></span>
-                  <span><em>Return</em><b className={ret >= 0 ? s.up : s.down}>{ret >= 0 ? "+" : "−"}{money(Math.abs(ret), 0)}</b></span>
-                </div>
-              </Group>
-            )}
-            <Group header="Hashtags" footer="News with these hashtags comes first in your feed.">
-              <div className={s.tagWrap}>
-                {tags.map((t) => <Chip key={t} onRemove={() => setTags(tags.filter((x) => x !== t))}>#{t}</Chip>)}
-                <Chip onClick={() => setSheet("tag")}>+ Add</Chip>
-              </div>
-            </Group>
-          </>
+        {held && (
+          <Group header="Your position">
+            <div className={s.statGrid2}>
+              <span><em>Balance</em><b>{a.qty} {a.kind === "Crypto" ? a.ticker : "shares"}</b></span>
+              <span><em>Value</em><b>{money(a.qty * a.price)}</b></span>
+              <span><em>Avg cost</em><b>{money(a.avg)}</b></span>
+              <span><em>Return</em><b className={ret >= 0 ? s.up : s.down}>{ret >= 0 ? "+" : "−"}{money(Math.abs(ret), 0)}</b></span>
+            </div>
+          </Group>
         )}
-        {sec === "wallets" && (
-          <Group header={`Where you hold ${a.ticker}`} footer={holders.length ? "Values update with every sync." : "Buy it in any wallet and it shows up here."}>
+        <Group header="Key Stats">
+          <div className={s.statGrid}>
+            {a.stats.map(([k, v]) => (
+              <span key={k}><em>{k}</em><b>{v}</b></span>
+            ))}
+          </div>
+        </Group>
+        {held && (
+          <Group header="Wallets" footer={holders.length ? "Values update with every sync." : "Buy it in any wallet and it shows up here."}>
             {holders.length ? (
               holders.map((w) => <Row key={w.id} lead={<WalletArt w={w} />} title={w.name} sub={`${a.qty} ${a.kind === "Crypto" ? a.ticker : "shares"} · avg ${money(a.avg)}`} trail={money(a.qty * a.price)} chevron onClick={() => setWallet(w.id)} />)
             ) : (
@@ -973,16 +1091,18 @@ function AssetDetail({ a }: { a: Asset }) {
             )}
           </Group>
         )}
-        {sec === "news" && (
-          <Group header="News">
-            {news.length ? <div className={s.newsStack}>{news.map((n) => <NewsCard key={n.id} n={n} onOpen={() => set({ news: n.id })} />)}</div> : <div className={s.empty}><p>No news about {a.ticker} today.</p></div>}
-          </Group>
-        )}
-        {sec === "stats" && (
-          <Group header="Key stats">
-            <div className={s.stats}>{a.stats.map(([k, v]) => <span key={k}><em>{k}</em><b>{v}</b></span>)}</div>
-          </Group>
-        )}
+        <Group header="News">
+          {news.length ? <div className={s.newsStack}>{news.map((n) => <NewsCard key={n.id} n={n} onOpen={() => set({ news: n.id })} />)}</div> : <div className={s.empty}><p>No news about {a.ticker} today.</p></div>}
+        </Group>
+        <Group header="About">
+          <p className={s.aboutText}>{ABOUT[a.id]}</p>
+        </Group>
+        <Group header="Hashtags" footer="News with hashtags you add comes first in your feed.">
+          <div className={s.tagWrap}>
+            {tags.map((t) => <Chip key={t} onRemove={() => setTags(tags.filter((x) => x !== t))}>#{t}</Chip>)}
+            <Chip onClick={() => setSheet("tag")}>+ Add</Chip>
+          </div>
+        </Group>
       </Page>
       {sheet === "alert" && <AlertSheet a={a} onClose={() => setSheet(null)} onSaved={(t) => (setSheet(null), show(t))} />}
       {sheet === "tag" && <TagSheet have={tags} onClose={() => setSheet(null)} onAdd={(t) => (setTags([...tags, t]), setSheet(null))} />}
@@ -994,26 +1114,26 @@ function AssetDetail({ a }: { a: Asset }) {
 
 /* ---------- Settings ---------- */
 
-function ProfileSheet({ onClose }: { onClose: () => void }) {
+function ProfilePage({ onBack }: { onBack: () => void }) {
   const { s: st, set } = useStore();
   const [name, setName] = useState(st.profile.name);
   const [email, setEmail] = useState(st.profile.email);
   const emailError = email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? "Check the email address" : undefined;
   return (
-    <Sheet title="Profile" detent="medium" onClose={onClose} trailing={<Pill size="s" disabled={!name.trim() || !!emailError} onClick={() => (set({ profile: { name: name.trim(), email } }), onClose())}>Save</Pill>}>
+    <PushPage title="Profile" onBack={onBack} trailing={<Pill size="s" disabled={!name.trim() || !!emailError} onClick={() => (set({ profile: { name: name.trim(), email } }), onBack())}>Save</Pill>}>
       <div className={s.formStack}>
         <Field label="Name" value={name} onChange={setName} />
         <Field label="Email" value={email} onChange={setEmail} error={emailError} />
         <span className={s.formHint}>Your legal name comes from your ID and changes only with a new verification.</span>
       </div>
-    </Sheet>
+    </PushPage>
   );
 }
 
-function AlertsSheet({ onClose }: { onClose: () => void }) {
+function AlertsPage({ onBack }: { onBack: () => void }) {
   const { s: st, set } = useStore();
   return (
-    <Sheet title="Price Alerts" onClose={onClose}>
+    <PushPage title="Price Alerts" onBack={onBack}>
       <Group footer="Create an alert from any asset: the bell at the top of its page.">
         {st.alerts.map((x) => {
           const a = assetById(x.asset);
@@ -1021,13 +1141,13 @@ function AlertsSheet({ onClose }: { onClose: () => void }) {
         })}
         {!st.alerts.length && <div className={s.empty}><p>No alerts yet.</p></div>}
       </Group>
-    </Sheet>
+    </PushPage>
   );
 }
 
 function SettingsTab() {
   const { s: st, set } = useStore();
-  const [sheet, setSheet] = useState<"profile" | "wallets" | "alerts" | null>(null);
+  const [page, setPage] = useState<"profile" | "wallets" | "alerts" | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const kycText = { none: "Not verified", pending: "In review", verified: "Verified" }[st.kyc];
   const note = (k: keyof typeof st.notes) => (v: boolean) => set((p) => ({ notes: { ...p.notes, [k]: v } }));
@@ -1035,21 +1155,29 @@ function SettingsTab() {
     <Page>
       <NavBar title="Settings" />
       <Group>
-        <Row lead={<span className={cx(s.avatar, s.avatarM)}>{st.profile.name.split(" ").map((x) => x[0]).join("").slice(0, 2)}</span>} title={st.profile.name} sub={st.profile.email} chevron onClick={() => setSheet("profile")} />
+        <Row lead={<span className={cx(s.avatar, s.avatarM)}>{st.profile.name.split(" ").map((x) => x[0]).join("").slice(0, 2)}</span>} title={st.profile.name} sub={st.profile.email} chevron onClick={() => setPage("profile")} />
       </Group>
       <Group header="Account">
         <Row lead={<ShieldCheck size={20} />} title="Identity" trail={<span className={s.kycStatus} data-s={st.kyc}>{kycText}</span>} chevron={st.kyc === "none"} onClick={st.kyc === "none" ? () => set({ screen: "kyc" }) : undefined} />
-        <Row lead={<WalletIcon size={20} />} title="Wallets" trail={String(st.wallets.length)} chevron onClick={() => setSheet("wallets")} />
+        <Row lead={<WalletIcon size={20} />} title="Wallets" trail={String(st.wallets.length)} chevron onClick={() => setPage("wallets")} />
       </Group>
       <Group header="Notifications" footer="Quiet hours hold everything but High priority from 22:00 to 8:00.">
         <Row lead={<Newspaper size={20} />} title="High priority news" trail={<Toggle on={st.notes.high} onChange={note("high")} label="High priority news" />} />
         <Row lead={<Bell size={20} />} title="Price alerts" trail={<Toggle on={st.notes.alerts} onChange={note("alerts")} label="Price alerts" />} />
         <Row lead={<Sparkles size={20} />} title="Daily summary" trail={<Toggle on={st.notes.summary} onChange={note("summary")} label="Daily summary" />} />
         <Row lead={<Moon size={20} />} title="Quiet hours" trail={<Toggle on={st.notes.quiet} onChange={note("quiet")} label="Quiet hours" />} />
-        <Row lead={<Bell size={20} />} title="Manage Price Alerts" trail={String(st.alerts.length)} chevron onClick={() => setSheet("alerts")} />
+        <Row lead={<Bell size={20} />} title="Manage Price Alerts" trail={String(st.alerts.length)} chevron onClick={() => setPage("alerts")} />
       </Group>
       <Group header="News">
         <Row lead={<LayoutGrid size={20} />} title="Groups" trail={String(st.groups.length)} chevron onClick={() => set({ tab: "news" })} />
+      </Group>
+      <Group header="Display" footer="My Assets shows what each position is worth, or the price of one share. The Markets tab shows your biggest gain or loss.">
+        <div className={s.padded}>
+          <Segmented<AssetShow> options={[{ value: "value", label: "My money" }, { value: "price", label: "Price" }]} value={st.assetShow} onChange={(assetShow) => set({ assetShow })} label="My Assets shows" />
+        </div>
+        <div className={s.padded}>
+          <Segmented<MoverMode> options={[{ value: "gain", label: "Biggest gain" }, { value: "loss", label: "Biggest loss" }]} value={st.moverMode} onChange={(moverMode) => set({ moverMode })} label="Markets tab shows" />
+        </div>
       </Group>
       <Group header="Appearance">
         <div className={s.padded}>
@@ -1063,9 +1191,9 @@ function SettingsTab() {
       <Group>
         <Row title="Sign Out" destructive onClick={() => setSigningOut(true)} />
       </Group>
-      {sheet === "profile" && <ProfileSheet onClose={() => setSheet(null)} />}
-      {sheet === "wallets" && <WalletsSheet onClose={() => setSheet(null)} onAdded={() => undefined} />}
-      {sheet === "alerts" && <AlertsSheet onClose={() => setSheet(null)} />}
+      {page === "profile" && <ProfilePage onBack={() => setPage(null)} />}
+      {page === "wallets" && <WalletsPage onBack={() => setPage(null)} />}
+      {page === "alerts" && <AlertsPage onBack={() => setPage(null)} />}
       {signingOut && (
         <Confirm title="Sign out of StockScoop?" message="Your wallets stay connected; sign in to see them again." action="Sign Out" onCancel={() => setSigningOut(false)} onConfirm={() => set({ screen: "onboarding", onboarded: false, kyc: "none", tab: "home", homeView: "overall" })} />
       )}
@@ -1077,17 +1205,18 @@ function SettingsTab() {
 
 const TABS: { id: Exclude<Tab, "search">; label: string; icon: ReactNode }[] = [
   { id: "home", label: "Home", icon: <House size={22} /> },
-  { id: "markets", label: "Markets", icon: <ChartNoAxesCombined size={22} /> },
+  { id: "markets", label: "Markets", icon: <MarketsIcon /> },
   { id: "news", label: "News", icon: <Newspaper size={22} /> },
   { id: "settings", label: "Settings", icon: <Settings size={22} /> },
 ];
 
-/** iOS tab bar: a floating glass capsule; search is its own circle at the trailing end. One tablist for all five */
-function TabBar() {
+/** iOS tab bar: a floating glass capsule; search is its own circle at the trailing end. One tablist for all five.
+ *  Tapping the tab you are on goes back to its first page */
+function TabBar({ onRoot }: { onRoot: () => void }) {
   const { s: st, set } = useStore();
   const i = TABS.findIndex((t) => t.id === st.tab);
   const unread = st.newsSeen ? 0 : NEWS.filter((n) => n.priority === "High").length;
-  const go = (tab: Tab) => set({ tab, asset: null, ...(tab === "news" ? { newsSeen: true } : null) });
+  const go = (tab: Tab) => tab === st.tab ? onRoot() : set({ tab, asset: null, ...(tab === "news" ? { newsSeen: true } : null) });
   return (
     <div className={s.tabBarWrap} role="tablist" aria-label="Sections">
       <Glass className={s.tabBar} role="presentation" style={{ ["--i" as string]: Math.max(0, i), ["--n" as string]: TABS.length }}>
@@ -1118,9 +1247,12 @@ export function MainApp() {
   const { s: st, set } = useStore();
   const asset = st.asset ? assetById(st.asset) : null;
   const news = st.news ? NEWS.find((n) => n.id === st.news) : null;
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  const [root, setRoot] = useState(0);
   return (
-    <div className={s.app}>
-      <div className={s.tabPage} key={st.tab}>
+    <LayerHost.Provider value={host}>
+    <div className={s.app} ref={setHost}>
+      <div className={s.tabPage} key={`${st.tab}-${root}`}>
         {st.tab === "home" && <HomeTab />}
         {st.tab === "markets" && <MarketsTab />}
         {st.tab === "news" && <NewsTab />}
@@ -1128,8 +1260,9 @@ export function MainApp() {
         {st.tab === "search" && <SearchTab />}
       </div>
       {asset && <AssetDetail key={asset.id} a={asset} />}
-      {!asset && <TabBar />}
+      {!asset && <TabBar onRoot={() => setRoot(root + 1)} />}
       {news && <StorySheet n={news} onClose={() => set({ news: null })} />}
     </div>
+    </LayerHost.Provider>
   );
 }

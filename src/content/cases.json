@@ -1256,7 +1256,7 @@
         "title": "Onboarding",
         "screen": "",
         "backdrop": "/images/cases/stockscoop/backdrop.jpg",
-        "hint": "Continue, pick assets, allow notifications",
+        "hint": "Continue, sign up, pick assets",
         "prototype": "stockscoop-onboarding",
         "body": [
           {
@@ -1287,7 +1287,7 @@
           {
             "id": "ss031",
             "type": "bullet",
-            "text": "Pick what you follow. It builds the feed and the widgets, so the first screen is never empty."
+            "text": "Create an account with the name on your ID, then pick what you follow. It builds the feed and the widgets, so the first screen is never empty."
           },
           {
             "id": "ss032",
@@ -1300,7 +1300,7 @@
         "title": "KYC verification",
         "screen": "",
         "backdrop": "/images/cases/stockscoop/backdrop.jpg",
-        "hint": "take the ID, then the selfie",
+        "hint": "take the ID, then turn your head",
         "prototype": "stockscoop-kyc",
         "body": [
           {
@@ -1321,7 +1321,7 @@
           {
             "id": "ss211",
             "type": "numbered",
-            "text": "Take a selfie: a dashed oval fills green as the head turns left and right, which proves it’s a person and not a photo. The video isn’t kept."
+            "text": "Take a selfie, the way an iPhone sets up Face ID, because people already know it: a square frame finds the face, opens into a circle, and the ticks around it turn green where the head has turned. Two scans prove it’s a person and not a photo. Accessibility Options finishes a scan without moving the head. The video isn’t kept."
           },
           {
             "id": "ss212",
@@ -1331,7 +1331,7 @@
           {
             "id": "ss213",
             "type": "text",
-            "text": "Then a short review with a way to leave: the user can continue while it’s checked and get a notification. Leaving never undoes the review. Until it’s done, the card on Home says “In review”, the money actions explain they open after verification, and Settings shows the state instead of sending the user back into the flow."
+            "text": "Then a short review with a way to leave: the user can continue while it’s checked and get a notification. Leaving never undoes the review. Until it’s done, Home says “In review”, the money actions explain they open after verification, and Settings shows the state instead of sending the user back into the flow."
           }
         ]
       },
@@ -1339,7 +1339,7 @@
         "title": "Home",
         "screen": "",
         "backdrop": "/images/cases/stockscoop/backdrop.jpg",
-        "hint": "swipe the cards, tap for all wallets",
+        "hint": "swipe the total for each wallet",
         "prototype": "stockscoop-home",
         "body": [
           {
@@ -1350,12 +1350,12 @@
           {
             "id": "ss302",
             "type": "bullet",
-            "text": "The wallets as cards in a stack: the total first, then each one. Swipe sideways (or use the arrow keys) to flip through them; tap a card for that wallet, or “All wallets” for the list with every total. Each is drawn by what it is: a card for a broker or bank, a device for a cold wallet kept offline, a key for an app wallet. Add Wallet is a form, not a pick-list: choose the type, name it, give the account number, IBAN or a public address (never a seed phrase), pick a colour, and the card draws itself as you type. It checks the number before it lets you add, and the new card comes to the front."
+            "text": "The dark head holds the money. The total comes first, as plain type: it is not a wallet, so it isn’t drawn as a card. Swipe sideways (or use the arrow keys, or the dots) for each wallet’s card; tap a card for that wallet, or “All Wallets” for everything together. Each wallet is drawn by what it is: a card for a broker or bank, a device for a cold wallet kept offline, a key for an app wallet. Add Wallet is a form, not a pick-list: choose the type, name it, give the account number, IBAN or a public address (never a seed phrase), pick a colour, and the card draws itself as you type. It checks the number before it lets you add."
           },
           {
             "id": "ss303",
             "type": "bullet",
-            "text": "Three money actions under the cards, icon over label: Deposit, Withdraw and Transfer. One rule, said the same way everywhere: StockScoop reads balances and never trades, and cash moves only between the user’s own brokers and bank. Crypto wallets are watch-only, so they never appear in these sheets. Each sheet takes any amount, checks it against the cash available, lets you pick both ends, and its button says exactly what will happen. What you move lands in Recent activity."
+            "text": "Three money actions sit in the same dark block, icon over label: Deposit, Withdraw and Transfer. One rule, said the same way everywhere: StockScoop reads balances and never trades, and cash moves only between the user’s own brokers and bank. Crypto wallets are watch-only, so they never appear in these sheets. Each sheet takes any amount, checks it against the cash available, lets you pick both ends, and its button says exactly what will happen. What you move lands in Recent activity."
           },
           {
             "id": "ss310",
@@ -1365,7 +1365,7 @@
           {
             "id": "ss304",
             "type": "bullet",
-            "text": "Below, chips switch the view. Overall comes first: today’s change, total return, allocation by asset class and by wallet, and the best and worst mover. Then My Assets (holdings in value, with a sparkline each) and News. The black chip is the selected one, everywhere in the app."
+            "text": "Below, chips switch the view. Overall comes first: today’s change, total return, the share of each wallet, the best and worst mover, then the market as an exchange lists it, sorted by market cap, volume or the day’s change. Then My Assets (holdings in value, with a sparkline each) and News. The black chip is the selected one, everywhere in the app."
           },
           {
             "id": "ss305",
@@ -1375,7 +1375,7 @@
           {
             "id": "ss306",
             "type": "text",
-            "text": "The News tab is narrowed by groups: For You follows what the user follows, Tech, Markets and Crypto come ready, “+ Group” makes a new one from any assets, and any group can be edited or removed (after a confirmation). A filter sheet sharpens it by priority and source, and its icon counts what’s on. Filters, the chosen group and the Home view stay put when you switch tabs."
+            "text": "The News tab is narrowed by groups: For You follows what the user follows, Tech, Markets and Crypto come ready, the plus in the bar makes a new one from any assets, and any group can be edited or removed (after a confirmation). The filter beside it sharpens the feed by priority and source, and its icon counts what’s on. As the feed scrolls, the large title gives way to a small one in the bar, and the two buttons stay on one piece of glass. Filters, the chosen group and the Home view stay put when you switch tabs."
           },
           {
             "id": "ss307",
@@ -1385,7 +1385,7 @@
           {
             "id": "ss308",
             "type": "text",
-            "text": "A floating glass tab bar with four sections, Home, Markets, News and Settings, and Search as its own circle at the end, as iOS 27 does it. The News badge counts today’s high-priority stories and clears once you look. Search finds assets, wallets, news and hashtags, and remembers what you searched. Settings edits the profile, opens the wallets, holds notifications and every price alert, news groups, appearance and widgets; Sign Out asks first."
+            "text": "A floating glass tab bar with four sections, Home, Markets, News and Settings, and Search as its own circle at the end, as iOS 27 does it. The Markets icon is live: the asset you hold that moved most, its line and its percent. The News badge counts today’s high-priority stories and clears once you look. Search finds assets, wallets, news and hashtags, and remembers what you searched. Going deeper opens a page, a short task opens a sheet. Settings leads to pages for the profile, wallets and price alerts; adding a wallet from there is a sheet. A half-height sheet floats off the edges, a tall one meets them, and you can drag between the two or down to close. Sign Out asks first."
           },
           {
             "id": "ss309",
@@ -1419,7 +1419,7 @@
           {
             "id": "ss350",
             "type": "text",
-            "text": "The periods run the full width under the chart; line or candles, the price alert and Follow sit in the navigation bar. Below, chips split the page, and News comes first and open, since news is why people open an asset here. Then Overview (position and hashtags), Wallets (where you hold it, how much and at what cost; each opens its wallet) and Key Stats. Lists and charts sit straight on the page, without white plates. In Markets, today’s movers come first, and “+ New List” makes a real list you can delete later."
+            "text": "The page reads top to bottom, like a stock page: the price and the chart, your position, the key stats, the wallets that hold it, news, a line on what it is, and the hashtags. The periods run the full width under the chart. The price alert, Follow and Share share one piece of glass in the navigation bar. Lists and charts sit straight on the page, without white plates. In Markets, today’s movers come first, and “+ New List” makes a real list you can delete later."
           },
           {
             "id": "ss049",
@@ -1429,7 +1429,7 @@
           {
             "id": "ss050",
             "type": "bullet",
-            "text": "Hashtags you can add (typed, or from suggestions) and remove. News with them comes first in the feed."
+            "text": "Hashtags you can add (typed, or from suggestions) and remove. News with the ones you add comes first in the feed."
           },
           {
             "id": "ss051",
@@ -1493,7 +1493,7 @@
           {
             "id": "ss219",
             "type": "text",
-            "text": "Each opens the app where it points. Hold the wallpaper to edit: remove one, or tap Edit for the gallery and add it back. The account sheet links here too."
+            "text": "Each opens the app where it points. Hold the wallpaper to edit: remove one, or tap Edit for the gallery and add it back. Settings links here too."
           }
         ]
       }

@@ -31,6 +31,28 @@ export const ASSETS: Asset[] = [
 
 export const assetById = (id: string) => ASSETS.find((a) => a.id === id)!;
 
+/** One line on what each asset is, for its page */
+export const ABOUT: Record<string, string> = {
+  aapl: "Designs and sells iPhone, Mac and iPad, and the services that run on them.",
+  spx: "Five hundred of the largest US companies, weighted by their market value.",
+  dji: "Thirty large US companies, weighted by share price.",
+  ge: "Builds jet engines and aerospace systems for airlines and militaries.",
+  nvda: "Designs graphics chips, now the main hardware in AI data centres.",
+  sol: "A blockchain built for fast, cheap transactions, and its token, SOL.",
+  btc: "The first cryptocurrency: a digital currency with a capped supply of 21 million.",
+};
+
+/** Market cap and 24h volume in $ billions, for the market table on Overall. Indices have no market cap */
+export const MARKET: Record<string, { cap: number | null; vol: number | null }> = {
+  aapl: { cap: 3580, vol: 11.5 },
+  spx: { cap: null, vol: null },
+  dji: { cap: null, vol: null },
+  ge: { cap: 151, vol: 0.9 },
+  nvda: { cap: 4510, vol: 39 },
+  sol: { cap: 86, vol: 4.2 },
+  btc: { cap: 1930, vol: 38 },
+};
+
 /** Watchlists — the "folders" from the first version, now lists on the Markets tab */
 export const LISTS: { id: string; name: string; ids: string[] }[] = [
   { id: "all", name: "All", ids: ASSETS.map((a) => a.id) },
@@ -62,6 +84,14 @@ export const NEWS: News[] = [
   { id: "n4", asset: "sol", title: "Solana network fees hit a yearly low", body: "Average fees fell under $0.001 after the validator upgrade, while daily active addresses rose 12%.", channel: "CoinDesk", trust: "Trade press", ago: "3 h", priority: "Low", tags: ["Crypto", "Layer 1"], similar: { when: "Mar 2024", move: "+22% in 2 weeks", recovery: "Gave back half", seed: 37, pct: 22, after: 11 } },
   { id: "n5", asset: "ge", title: "GE Aerospace trims delivery forecast", body: "Engine deliveries will land at the low end of guidance as a casting supplier catches up.", channel: "WSJ", trust: "Verified outlet", ago: "5 h", priority: "Medium", tags: ["Aerospace", "Supply chain"], similar: { when: "Jul 2023", move: "−7% in 2 weeks", recovery: "Back in 8 weeks", seed: 41, pct: -7, after: 0 } },
   { id: "n6", asset: "btc", title: "Bitcoin ETFs see a third day of outflows", body: "Spot funds lost $412M on Monday as the price hovered under $98,000.", channel: "The Block", trust: "Trade press", ago: "6 h", priority: "Low", tags: ["Crypto", "ETF"], similar: { when: "Aug 2024", move: "−12% in 10 days", recovery: "Back in 4 weeks", seed: 43, pct: -12, after: 0 } },
+  { id: "n7", asset: "aapl", title: "Apple opens Vision tools to more developers", body: "The update lets third-party apps share one space, a step toward wider business use.", channel: "Bloomberg", trust: "Verified outlet", ago: "7 h", priority: "Medium", tags: ["Apple", "Vision"], similar: { when: "Jun 2023", move: "+4% in 2 weeks", recovery: "Held for 1 month", seed: 47, pct: 4, after: 4 } },
+  { id: "n8", asset: "nvda", title: "Cloud providers raise AI spending plans again", body: "Three large buyers lifted next year’s budgets, with most of the increase going to data centre chips.", channel: "Reuters", trust: "Verified outlet", ago: "9 h", priority: "Medium", tags: ["Chips", "AI"], similar: { when: "Apr 2024", move: "+11% in 3 weeks", recovery: "Held for 6 weeks", seed: 53, pct: 11, after: 11 } },
+  { id: "n9", asset: "sol", title: "Solana wallet makers agree on one login standard", body: "Five wallets will share a sign-in format, so apps no longer need a separate button for each.", channel: "The Block", trust: "Trade press", ago: "11 h", priority: "Low", tags: ["Crypto", "Wallets"], similar: { when: "Nov 2023", move: "+8% in 1 week", recovery: "Gave back half", seed: 59, pct: 8, after: 4 } },
+  { id: "n10", asset: "dji", title: "Dow edges up as banks lead", body: "Lenders gained ahead of their quarterly reports while energy names slipped with oil.", channel: "WSJ", trust: "Verified outlet", ago: "12 h", priority: "Low", tags: ["Index", "Banks"], similar: { when: "Jan 2024", move: "+2% in 2 weeks", recovery: "Held for 1 month", seed: 61, pct: 2, after: 2 } },
+  { id: "n11", asset: "aapl", title: "Services revenue sets another record", body: "Subscriptions and the App Store grew 14%, making up for flat iPhone sales in the quarter.", channel: "FT", trust: "Verified outlet", ago: "1 d", priority: "Medium", tags: ["Apple", "Earnings"], similar: { when: "Aug 2023", move: "+6% in 1 week", recovery: "Held for 2 months", seed: 67, pct: 6, after: 6 } },
+  { id: "n12", asset: "nvda", title: "New export rules leave most chip sales untouched", body: "Analysts expect less than 3% of revenue to be affected by the updated list.", channel: "WSJ", trust: "Verified outlet", ago: "1 d", priority: "Low", tags: ["Chips", "Regulation"], similar: { when: "Oct 2023", move: "−8% in 2 weeks", recovery: "Back in 3 weeks", seed: 71, pct: -8, after: 0 } },
+  { id: "n13", asset: "btc", title: "Bitcoin miners sell less of what they mine", body: "Reserves rose for a fourth week, the longest run since spring.", channel: "CoinDesk", trust: "Trade press", ago: "1 d", priority: "Low", tags: ["Crypto", "Mining"], similar: { when: "Feb 2024", move: "+18% in 3 weeks", recovery: "Held for 1 month", seed: 73, pct: 18, after: 18 } },
+  { id: "n14", asset: "sol", title: "Solana validators vote to raise block limits", body: "The change adds room for about a fifth more transactions and takes effect next month.", channel: "CoinDesk", trust: "Trade press", ago: "2 d", priority: "Medium", tags: ["Crypto", "Layer 1"], similar: { when: "May 2024", move: "+9% in 10 days", recovery: "Gave back half", seed: 79, pct: 9, after: 4 } },
 ];
 
 /** A small seeded random, so every chart draws the same each time */
@@ -84,6 +114,21 @@ export function series(seed: number, n = 60, end = 100, trend = 0.08, vol = 0.02
   }
   const k = end / out[n - 1];
   return out.map((x) => x * k);
+}
+
+/** A price walk whose first and last points differ by exactly `change` %, so a small chart never contradicts the number beside it */
+export function moved(seed: number, n: number, end: number, change: number) {
+  const r = rand(seed);
+  const start = end / (1 + change / 100);
+  const swing = Math.max(Math.abs(end - start), end * 0.002);
+  let walk = 0;
+  const raw = Array.from({ length: n }, () => (walk += r() - 0.5));
+  const peak = Math.max(...raw.map(Math.abs)) || 1;
+  return raw.map((v, i) => {
+    const k = i / (n - 1);
+    const noise = v - raw[0] - (raw[n - 1] - raw[0]) * k; // zero at both ends
+    return start + (end - start) * k + (noise / peak) * swing * 0.45;
+  });
 }
 
 /**

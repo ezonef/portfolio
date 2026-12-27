@@ -1,10 +1,10 @@
 "use client";
 
-import { Bell, Hash, History, LayoutGrid } from "lucide-react";
+import { Bell, ChevronLeft, Hash, History, LayoutGrid } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { ASSETS, money, series } from "./data";
+import { ASSETS, money, moved } from "./data";
 import { useStore } from "./store";
-import { AppIcon, Change, Chip, Mark, Pill, Sparkline, cx } from "./ui";
+import { AppIcon, Change, Chip, Field, GlassIcon, Mark, Pill, Sparkline, cx } from "./ui";
 import s from "./stockscoop.module.css";
 
 /** The three ideas from the first version, one page each. Illustrations are built from real app parts */
@@ -19,7 +19,7 @@ const PAGES: { icon: ReactNode; title: string; text: string; art: ReactNode }[] 
           <div key={a.id} className={s.artCard} style={{ ["--k" as string]: i }}>
             <Mark mark={a.mark} color={a.color} size={30} />
             <b>{a.ticker}</b>
-            <Sparkline data={series(a.seed, 24, a.price)} up={a.change >= 0} w={60} h={22} />
+            <Sparkline data={moved(a.seed, 24, a.price, a.change)} up={a.change >= 0} w={60} h={22} />
             <span>{money(a.price)}</span>
             <Change value={a.change} filled />
           </div>
@@ -58,7 +58,7 @@ const PAGES: { icon: ReactNode; title: string; text: string; art: ReactNode }[] 
           <rect x="70" y="0" width="70" height="110" className={s.chartBand} />
           <polyline className={s.up} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" points="0,60 20,52 40,58 60,44 80,62 100,80 120,86 140,70 160,56 180,50 200,38 220,30 240,24" />
         </svg>
-        <span>May 2022 · −9% in 3 weeks · back in 6</span>
+        <span>May 2022 · −9% in 3 weeks · back in 6 weeks</span>
       </div>
     ),
   },
@@ -82,7 +82,7 @@ function NotifyStep({ onDone }: { onDone: () => void }) {
       <div className={s.obText}>
         <span className={s.obIcon}><Bell size={18} /></span>
         <h2>Hear about it first</h2>
-        <p>Only high-priority news about the assets you follow. You can change this per asset later.</p>
+        <p>Only high-priority news about the assets you follow. You can change this in Settings.</p>
       </div>
       <div className={s.obActions}>
         <Pill block onClick={() => setAlert(true)}>Turn On Notifications</Pill>
@@ -104,15 +104,58 @@ function NotifyStep({ onDone }: { onDone: () => void }) {
   );
 }
 
+/** Registration: the account the app belongs to. The password is checked here and never kept */
+function RegisterStep({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
+  const { set } = useStore();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const emailError = email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? "Check the email address" : undefined;
+  const passError = password && password.length < 8 ? "At least 8 characters" : undefined;
+  const ok = name.trim().length > 1 && !emailError && !!email && password.length >= 8;
+  const create = () => {
+    set({ profile: { name: name.trim(), email: email.trim() } });
+    onDone();
+  };
+  return (
+    <div className={s.ob}>
+      <div className={s.obTop} data-back>
+        <GlassIcon label="Back" onClick={onBack}>
+          <ChevronLeft size={22} strokeWidth={2.2} />
+        </GlassIcon>
+      </div>
+      <div className={s.obBody}>
+        <div className={s.obHead}>
+          <h2>Create your account</h2>
+          <p>Use the name on your ID. We check it when you verify.</p>
+        </div>
+        <form className={s.formStack} onSubmit={(e) => (e.preventDefault(), ok && create())} noValidate>
+          <Field label="Full name" value={name} onChange={setName} autoComplete="name" />
+          <Field label="Email" value={email} onChange={setEmail} type="email" inputMode="email" autoComplete="email" error={emailError} />
+          <Field label="Password" value={password} onChange={setPassword} type="password" autoComplete="new-password" placeholder="At least 8 characters" error={passError} />
+        </form>
+        <div className={s.obActions}>
+          <Pill block disabled={!ok} onClick={create}>Create Account</Pill>
+        </div>
+        <p className={s.formHint}>By creating an account you agree to the terms. We never sell your data.</p>
+      </div>
+    </div>
+  );
+}
+
 export function Onboarding() {
   const { s: st, set } = useStore();
   const [page, setPage] = useState(0);
-  const last = PAGES.length; // then: follow, notifications
+  const REGISTER = PAGES.length; // then: register, follow, notifications
+  const FOLLOW = REGISTER + 1;
+  const NOTIFY = REGISTER + 2;
   const toKyc = () => set({ onboarded: true, screen: "kyc" });
 
-  if (page === last + 1) return <div className={s.ob}><NotifyStep onDone={toKyc} /></div>;
+  if (page === NOTIFY) return <div className={s.ob}><NotifyStep onDone={toKyc} /></div>;
 
-  if (page === last) {
+  if (page === REGISTER) return <RegisterStep onBack={() => setPage(PAGES.length - 1)} onDone={() => setPage(FOLLOW)} />;
+
+  if (page === FOLLOW) {
     const toggle = (id: string) => set((p) => ({ follows: p.follows.includes(id) ? p.follows.filter((x) => x !== id) : [...p.follows, id] }));
     return (
       <div className={s.ob}>
@@ -135,7 +178,7 @@ export function Onboarding() {
             })}
           </div>
           <div className={s.obActions}>
-            <Pill block disabled={!st.follows.length} onClick={() => setPage(last + 1)}>
+            <Pill block disabled={!st.follows.length} onClick={() => setPage(NOTIFY)}>
               {st.follows.length ? `Follow ${st.follows.length}` : "Pick at least one"}
             </Pill>
           </div>
@@ -148,7 +191,7 @@ export function Onboarding() {
   return (
     <div className={s.ob}>
       <div className={s.obTop}>
-        <Pill kind="plain" size="s" onClick={() => setPage(last)}>Skip</Pill>
+        <Pill kind="plain" size="s" onClick={() => setPage(REGISTER)}>Skip</Pill>
       </div>
       <div className={s.obBody} key={page}>
         <div className={s.obArt}>{p.art}</div>
@@ -163,7 +206,7 @@ export function Onboarding() {
           ))}
         </div>
         <div className={s.obActions}>
-          <Pill block onClick={() => setPage(page + 1)}>Continue</Pill>
+          <Pill block onClick={() => setPage(page + 1)}>{page === PAGES.length - 1 ? "Start" : "Continue"}</Pill>
         </div>
       </div>
     </div>

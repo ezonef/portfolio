@@ -1,6 +1,6 @@
 "use client";
 
-import { BookUser, Camera, Check, ChevronLeft, ChevronRight, CircleUserRound, IdCard, Sun, X, Zap } from "lucide-react";
+import { BookUser, Camera, Check, ChevronLeft, ChevronRight, CircleUserRound, IdCard, Sun, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { COUNTRIES, DOCUMENTS, type DocId } from "./data";
 import { useStore } from "./store";
@@ -101,62 +101,110 @@ function CameraBar({ title, onClose }: { title: string; onClose: () => void }) {
   );
 }
 
-/** A face drawn for the prototype (no photo of a real person): head and shoulders in warm light */
-function FaceArt() {
+/** The Face ID face: a circle outline (intro only), eyes, nose, smile. The features slide with the head, so it reads as turning */
+function FaceGlyph({ yaw, pitch }: { yaw: number; pitch: number }) {
+  const shift = (k: number) => ({ transform: `translate(${yaw * k}px, ${pitch * k}px)` });
   return (
-    <svg viewBox="0 0 280 380" className={s.faceArt} aria-hidden>
-      <defs>
-        <radialGradient id="ss-face-bg" cx="0.5" cy="0.35" r="0.8">
-          <stop offset="0" stopColor="#7a4a3c" />
-          <stop offset="1" stopColor="#2a1a16" />
-        </radialGradient>
-        <linearGradient id="ss-face-skin" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#e2b096" />
-          <stop offset="1" stopColor="#b97a60" />
-        </linearGradient>
-      </defs>
-      <rect width="280" height="380" fill="url(#ss-face-bg)" />
-      <path d="M20 380 C 30 300, 90 282, 140 282 C 190 282, 250 300, 260 380 Z" fill="#2b2522" />
-      <path d="M114 238 L 114 292 C 126 304, 154 304, 166 292 L 166 238 Z" fill="#b97a60" />
-      <ellipse cx="140" cy="170" rx="66" ry="84" fill="url(#ss-face-skin)" />
-      <path d="M74 158 C 70 98, 108 78, 142 80 C 180 82, 212 104, 206 160 C 196 122, 176 112, 142 112 C 108 112, 86 124, 74 158 Z" fill="#5a3a2a" />
-      <ellipse cx="116" cy="170" rx="6" ry="5" fill="#3b2a22" />
-      <ellipse cx="164" cy="170" rx="6" ry="5" fill="#3b2a22" />
-      <path d="M112 212 C 126 228, 154 228, 168 212" fill="none" stroke="#7a3e30" strokeWidth="5" strokeLinecap="round" />
-    </svg>
+    <g className={s.faceLines}>
+      <g style={shift(13)}>
+        <path d="M81 88v11M119 88v11" />
+        <path d="M94 124c4 3.4 8 3.4 12 0" transform="translate(-6 0) scale(1.06 1)" />
+      </g>
+      <g style={shift(18)}>
+        <path d="M101 88v20c0 3-2 4-5 4" />
+      </g>
+    </g>
   );
 }
 
-/** Liveness: the dashed oval turns green as the head turns */
+const TICKS = 72;
+type FaceStep = "intro" | "frame" | "scan" | "first" | "again" | "done";
+const FACE_TEXT: Record<FaceStep, { title: string; text?: string }> = {
+  intro: { title: "How to Scan Your Face", text: "First, fit your face in the camera frame. Then move your head in a circle to show every angle." },
+  frame: { title: "Position your face within the frame." },
+  scan: { title: "Move your head slowly to complete the circle." },
+  first: { title: "First scan complete.", text: "One more turn of the head and you’re done." },
+  again: { title: "Move your head slowly to complete the circle." },
+  done: { title: "Your face is scanned.", text: "We’ll match it to the photo on your ID." },
+};
+
+/** The selfie check, step for step as Face ID is set up on an iPhone: how it works, a square frame that finds the face,
+ *  then a ring of ticks that turn green where the head has turned; twice, with a pause between.
+ *  Accessibility Options finishes a scan without moving the head */
 function Face({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
-  const [p, setP] = useState(0);
+  const [step, setStep] = useState<FaceStep>("intro");
+  const [n, setN] = useState(0);
+  const scanning = step === "scan" || step === "again";
+  const complete = step === "first" || step === "done";
+
   useEffect(() => {
-    if (p >= 100) {
-      const t = setTimeout(onDone, 700);
-      return () => clearTimeout(t);
-    }
-    const t = setTimeout(() => setP((x) => Math.min(100, x + 3)), 80);
+    if (step !== "frame") return;
+    const t = setTimeout(() => (setN(0), setStep("scan")), 1900);
     return () => clearTimeout(t);
-  }, [p, onDone]);
+  }, [step]);
+  useEffect(() => {
+    if (!scanning) return;
+    const t = n >= TICKS ? setTimeout(() => setStep(step === "scan" ? "first" : "done"), 350) : setTimeout(() => setN(n + 1), step === "scan" ? 62 : 44);
+    return () => clearTimeout(t);
+  }, [scanning, step, n]);
+
+  // the head looks where the ring is being filled; on the intro it looks around by itself
+  const angle = (n / TICKS) * Math.PI * 2 - Math.PI / 2;
+  const turning = scanning && n > 0 && n < TICKS;
+  const yaw = turning ? Math.cos(angle) : 0;
+  const pitch = turning ? Math.sin(angle) : 0;
+  const filled = complete ? TICKS : scanning ? n : 0;
+  const { title, text } = FACE_TEXT[step];
+  const next = step === "intro" ? { label: "Get Started", go: () => setStep("frame") } : step === "first" ? { label: "Continue", go: () => (setN(0), setStep("again")) } : step === "done" ? { label: "Done", go: onDone } : null;
+
   return (
-    <div className={cx(s.camera, s.faceCam)} data-ink="light">
-      <CameraBar title="Face Recognition" onClose={onClose} />
-      <div className={s.oval}>
-        <FaceArt />
-        <svg viewBox="0 0 280 380" className={s.ovalRing} aria-hidden>
-          <ellipse cx="140" cy="190" rx="136" ry="186" pathLength={100} className={s.ovalDash} />
-          <ellipse cx="140" cy="190" rx="136" ry="186" pathLength={100} className={s.ovalDone} style={{ strokeDasharray: `${p} 100` }} />
-        </svg>
+    <div className={s.faceId} data-step={step}>
+      <div className={s.kycTop}>
+        <GlassIcon label="Close" onClick={onClose}>
+          <X size={20} strokeWidth={2.4} />
+        </GlassIcon>
       </div>
-      <p className={s.faceText} aria-live="polite">
-        {p < 100 ? "Place your face in the oval, then move your face left, right and smile" : "Done, that’s you"}
-      </p>
-      <div className={s.faceBar}>
-        <span />
-        <button type="button" className={s.shutter} aria-label="Take selfie" onClick={() => setP(100)} />
-        <button type="button" className={s.flash} aria-label="Flash">
-          <Zap size={24} />
-        </button>
+      <div className={s.faceStage} aria-hidden>
+        <svg viewBox="0 0 300 300" className={s.faceRing} data-complete={complete || undefined}>
+          {Array.from({ length: TICKS }, (_, i) => (
+            <line key={i} x1="150" x2="150" y1="6" y2="22" transform={`rotate(${(i / TICKS) * 360} 150 150)`} data-on={i < filled || undefined} data-near={(turning && Math.abs(i - n) < 3) || undefined} />
+          ))}
+        </svg>
+        <div className={s.faceFeed}>
+          <svg viewBox="0 0 200 200">
+            {step === "intro" ? (
+              <g className={s.faceIntro}>
+                <circle cx="100" cy="100" r="47" className={s.faceLines} />
+                <FaceGlyph yaw={0} pitch={0} />
+              </g>
+            ) : (
+              <g className={s.faceHead} style={{ transform: `translate(${yaw * 5}px, ${pitch * 4}px) rotate(${yaw * 3}deg)` }}>
+                <path d="M28 214c3-38 32-50 72-50s69 12 72 50Z" className={s.faceBody} />
+                <path d="M82 138h36v28c-8 12-28 12-36 0Z" className={s.faceNeck} />
+                <path d="M100 42c28 0 44 20 44 52 0 34-20 60-44 60s-44-26-44-60c0-32 16-52 44-52Z" className={s.faceSkin} />
+                <path d="M54 98C46 54 70 32 102 32s54 22 44 66c-4-14-8-24-18-32-18 4-44 4-56 0-10 8-14 18-18 32Z" className={s.faceHair} style={{ transform: `translate(${yaw * -4}px, ${pitch * -3}px)` }} />
+                <FaceGlyph yaw={yaw} pitch={pitch} />
+              </g>
+            )}
+          </svg>
+        </div>
+        <span className={s.faceCorners}><i /><i /><i /><i /></span>
+        {complete && (
+          <span className={s.faceTick}>
+            <Check size={64} strokeWidth={3} />
+          </span>
+        )}
+      </div>
+      <div className={s.faceCopy} aria-live="polite">
+        <h2>{title}</h2>
+        {text && <p>{text}</p>}
+      </div>
+      <div className={s.kycFootPlain}>
+        {next ? (
+          <Pill block onClick={next.go}>{next.label}</Pill>
+        ) : (
+          <Pill block kind="plain" onClick={() => (setN(TICKS), setStep(step === "again" ? "done" : "first"))}>Accessibility Options</Pill>
+        )}
       </div>
     </div>
   );
@@ -171,7 +219,7 @@ export function Kyc() {
   const [why, setWhy] = useState(false);
   const [idDone, setIdDone] = useState(false);
   const [faceDone, setFaceDone] = useState(false);
-  const [form, setForm] = useState({ first: "Nikita", last: "Kowalski", dob: "14.03.1996", number: "AXY 482193", address: "ul. Złota 44, 00-120 Warszawa" });
+  const [form, setForm] = useState({ name: st.profile.name, dob: "14.03.1996", number: "AXY 482193", address: "ul. Złota 44, 00-120 Warszawa" });
   const [consent, setConsent] = useState(true);
   const document = DOCUMENTS.find((d) => d.id === doc)!;
 
@@ -191,7 +239,7 @@ export function Kyc() {
     );
   if (step === "face")
     return (
-      <div className={s.kyc}>
+      <div className={cx(s.kyc, s.kycPlain)}>
         <Face onClose={() => setStep("hub")} onDone={() => (setFaceDone(true), setStep("hub"))} />
       </div>
     );
@@ -209,7 +257,7 @@ export function Kyc() {
             <p>{done ? "Connect a broker to see your real holdings, or start with a watchlist." : "Usually under a minute. You can leave, we’ll send a notification."}</p>
           </div>
           <div className={s.summary}>
-            <div><em>Name</em><b>{form.first} {form.last}</b></div>
+            <div><em>Name</em><b>{form.name}</b></div>
             <div><em>Document</em><b>{document.label} ···{form.number.slice(-3)}</b></div>
             <div><em>Selfie</em><b data-ok>Matched</b></div>
             <div><em>Status</em>{done ? <b data-ok>Verified</b> : <b data-wait>In review</b>}</div>
@@ -240,10 +288,7 @@ export function Kyc() {
             <p>We read them from your {document.label}. Fix anything that’s off.</p>
           </div>
           <div className={s.formStack}>
-            <div className={s.formRow}>
-              <Field label="First name" value={form.first} onChange={(v) => setForm({ ...form, first: v })} />
-              <Field label="Last name" value={form.last} onChange={(v) => setForm({ ...form, last: v })} />
-            </div>
+            <Field label="Full name" value={form.name} onChange={(v) => setForm({ ...form, name: v })} />
             <div className={s.formRow}>
               <Field label="Date of birth" value={form.dob} onChange={(v) => setForm({ ...form, dob: v })} mono />
               <Field label="Document no." value={form.number} onChange={(v) => setForm({ ...form, number: v })} mono />
@@ -261,7 +306,7 @@ export function Kyc() {
           </div>
         </div>
         <div className={s.kycFootPlain}>
-          <Pill block disabled={!consent || !form.first || !form.last} onClick={() => setStep("checking")}>Submit</Pill>
+          <Pill block disabled={!consent || !form.name.trim()} onClick={() => setStep("checking")}>Submit</Pill>
         </div>
       </div>
     );

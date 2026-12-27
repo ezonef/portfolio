@@ -5,11 +5,19 @@
  * A change to how something looks goes here (or into the --ss-* tokens), never into a screen.
  */
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { Children, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { Candle } from "./data";
 import s from "./stockscoop.module.css";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
+
+/** Where pushed pages, sheets, alerts and toasts go: over the whole app, not inside the page that scrolls */
+export const LayerHost = createContext<HTMLElement | null>(null);
+function useOver() {
+  const host = useContext(LayerHost);
+  return (node: ReactNode) => (host ? createPortal(node, host) : node);
+}
 
 /** Liquid Glass: only for controls and navigation that float over content */
 export function Glass({ children, className, clear, ...rest }: { children: ReactNode; className?: string; clear?: boolean } & React.HTMLAttributes<HTMLDivElement>) {
@@ -29,6 +37,11 @@ export function GlassIcon({ label, children, className, ...rest }: { label: stri
   );
 }
 
+/** Bar buttons that belong together share one glass capsule, as toolbar items do in iOS */
+export function GlassGroup({ children }: { children: ReactNode }) {
+  return <div className={cx(s.glass, s.glassGroup)}>{children}</div>;
+}
+
 type PillProps = { kind?: "prominent" | "glass" | "plain" | "destructive"; size?: "l" | "m" | "s"; block?: boolean; icon?: ReactNode } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type">;
 /** The capsule button. Prominent is the one primary action on a screen */
 export function Pill({ kind = "prominent", size = "l", block, icon, children, className, ...rest }: PillProps) {
@@ -40,11 +53,27 @@ export function Pill({ kind = "prominent", size = "l", block, icon, children, cl
   );
 }
 
-/** Navigation bar: a back button and trailing actions on glass, a large title that scrolls with content */
+/** Navigation bar: a back button and trailing actions on glass. The large title scrolls with the content; once it is under
+ *  the bar, the same title shows small in the middle. The bar has no background of its own until content passes under it */
 export function NavBar({ title, large = true, onBack, backLabel = "Back", trailing, sub }: { title?: string; large?: boolean; onBack?: () => void; backLabel?: string; trailing?: ReactNode; sub?: ReactNode }) {
+  const bar = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [small, setSmall] = useState(!large);
+  useEffect(() => {
+    const page = bar.current?.parentElement;
+    if (!page) return;
+    const on = () => {
+      setScrolled(page.scrollTop > 2);
+      setSmall(!large || page.scrollTop > (head.current?.offsetHeight ?? 0) - 16);
+    };
+    on();
+    page.addEventListener("scroll", on, { passive: true });
+    return () => page.removeEventListener("scroll", on);
+  }, [large]);
   return (
     <>
-      <div className={s.navBar}>
+      <div ref={bar} className={s.navBar} data-scrolled={scrolled || undefined}>
         <div className={s.navLead}>
           {onBack && (
             <GlassIcon label={backLabel} onClick={onBack}>
@@ -52,15 +81,134 @@ export function NavBar({ title, large = true, onBack, backLabel = "Back", traili
             </GlassIcon>
           )}
         </div>
-        {!large && title && <div className={s.navTitle}>{title}</div>}
+        {title && <div className={s.navTitle} data-on={small || undefined} aria-hidden={large || undefined}>{title}</div>}
         <div className={s.navTrail}>{trailing}</div>
       </div>
       {large && title && (
-        <header className={s.largeTitle}>
+        <header ref={head} className={s.largeTitle}>
           <h1>{title}</h1>
           {sub && <p>{sub}</p>}
         </header>
       )}
+    </>
+  );
+}
+
+/** A page one level deeper: slides in over the current one, with a Back button. For going into something;
+ *  a sheet is for a short task of its own, like adding or filtering */
+export function PushPage({ title, onBack, trailing, children }: { title: string; onBack: () => void; trailing?: ReactNode; children: ReactNode }) {
+  const ref = useLayer(onBack);
+  return useOver()(
+    <div ref={ref} tabIndex={-1} className={s.push}>
+      <Page>
+        <NavBar large={false} title={title} onBack={onBack} trailing={trailing} />
+        {children}
+      </Page>
+    </div>,
+  );
+}
+
+/** Pages side by side that snap to the middle, with dots under them. Swipe, drag with a mouse, or use the arrow keys.
+ *  `labels` names the pages that get a dot */
+export function Rail({ index, onIndex, label, labels, className, children }: { index: number; onIndex: (i: number) => void; label: string; labels: string[]; className?: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const goal = useRef<number | null>(null);
+  const drag = useRef<{ x: number; left: number; from: number; moved: boolean } | null>(null);
+  const count = Children.count(children);
+  const leftOf = (i: number) => {
+    const el = ref.current!;
+    const c = el.children[i] as HTMLElement | undefined;
+    return c ? c.offsetLeft - (el.clientWidth - c.offsetWidth) / 2 : 0;
+  };
+  const nearest = () => {
+    const el = ref.current!;
+    const d = Array.from(el.children, (_, i) => Math.abs(leftOf(i) - el.scrollLeft));
+    return d.indexOf(Math.min(...d));
+  };
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const slide = (to: number) => {
+    goal.current = to;
+    ref.current?.scrollTo({ left: leftOf(to), behavior: "smooth" });
+    // a slide that is cut short must not leave the rail waiting for it
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => (goal.current = null), 900);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const go = (i: number) => {
+    const to = Math.min(count - 1, Math.max(0, i));
+    slide(to);
+    onIndex(to);
+  };
+  // the card asked for on open is there at once
+  useLayoutEffect(() => {
+    ref.current?.scrollTo({ left: leftOf(index), behavior: "instant" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // the parent asked for another card
+  useEffect(() => {
+    if (goal.current !== index && nearest() !== index) slide(index);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, count]);
+  const release = () => {
+    const d = drag.current;
+    const el = ref.current;
+    if (!d?.moved || !el) return void (drag.current = null);
+    const by = el.scrollLeft - d.left;
+    go(Math.abs(by) > 40 ? d.from + Math.sign(by) : d.from);
+    setTimeout(() => {
+      if (drag.current !== d) return;
+      drag.current = null;
+      el.style.scrollSnapType = "";
+    }, 420);
+  };
+  return (
+    <>
+      <div
+        ref={ref}
+        className={cx(s.rail, className)}
+        role="group"
+        aria-roledescription="carousel"
+        aria-label={label}
+        onKeyDown={(e) => (e.key === "ArrowRight" ? (e.preventDefault(), go(index + 1)) : e.key === "ArrowLeft" ? (e.preventDefault(), go(index - 1)) : undefined)}
+        onWheel={() => (goal.current = null)}
+        onTouchStart={() => (goal.current = null)}
+        onScroll={() => {
+          if (drag.current?.moved && goal.current === null) return;
+          const i = nearest();
+          if (goal.current !== null) {
+            if (i === goal.current) goal.current = null;
+            return;
+          }
+          if (i !== index) onIndex(i);
+        }}
+        onPointerDown={(e) => {
+          if (e.pointerType !== "mouse" || e.button) return;
+          drag.current = { x: e.clientX, left: e.currentTarget.scrollLeft, from: nearest(), moved: false };
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current;
+          if (!d || !e.buttons) return;
+          const el = e.currentTarget;
+          const dx = (e.clientX - d.x) / (el.getBoundingClientRect().width / el.offsetWidth || 1);
+          if (!d.moved && Math.abs(dx) < 6) return;
+          if (!d.moved) {
+            d.moved = true;
+            goal.current = null;
+            el.setPointerCapture(e.pointerId);
+            el.style.scrollSnapType = "none";
+          }
+          el.scrollLeft = d.left - dx;
+        }}
+        onPointerUp={release}
+        onPointerCancel={release}
+        onClickCapture={(e) => drag.current?.moved && (e.preventDefault(), e.stopPropagation())}
+        onDragStart={(e) => e.preventDefault()}
+      >
+        {children}
+      </div>
+      <div className={s.dots} role="tablist" aria-label={label}>
+        {labels.map((name, i) => <button key={i} type="button" role="tab" aria-selected={i === index} aria-label={name} onClick={() => go(i)} />)}
+      </div>
     </>
   );
 }
@@ -298,33 +446,102 @@ function useLayer(onClose: () => void) {
   return ref;
 }
 
-/** A bottom sheet with a grabber. Large covers most of the screen, medium half of it. A modal: focus moves in, Escape closes */
+/** A bottom sheet, as iOS sizes it. Medium floats: inset from the edges, round on every corner. Large meets the sides and the
+ *  bottom of the screen. Drag the top to go between them or to dismiss; dragging up, a medium sheet grows out to the edges.
+ *  A modal: focus moves in, Escape closes */
 export function Sheet({ title, onClose, children, detent = "large", trailing }: { title?: string; onClose: () => void; children: ReactNode; detent?: "large" | "medium"; trailing?: ReactNode }) {
-  const ref = useLayer(onClose);
-  const id = `ss-sheet-${(title ?? "sheet").replace(/\W+/g, "-").toLowerCase()}`;
-  return (
-    <div className={s.sheetLayer}>
-      <button type="button" className={s.scrim} aria-label="Close" onClick={onClose} tabIndex={-1} />
-      <div ref={ref} tabIndex={-1} className={cx(s.sheet, detent === "medium" && s.sheetMedium)} role="dialog" aria-modal="true" aria-labelledby={title ? id : undefined} aria-label={title ? undefined : "Sheet"}>
-        <span className={s.grabber} aria-hidden />
-        <div className={s.sheetBar}>
-          <GlassIcon label="Close" onClick={onClose}>
-            <X size={18} strokeWidth={2.4} />
-          </GlassIcon>
-          {title && <h2 id={id}>{title}</h2>}
-          <div className={s.sheetTrail}>{trailing}</div>
+  const over = useOver();
+  const id = useId();
+  const [at, setAt] = useState(detent);
+  const [live, setLive] = useState<{ t: number; y: number } | null>(null); // while a finger holds it: 0 medium … 1 large, and how far below
+  const [closing, setClosing] = useState(false);
+  const drag = useRef<{ y: number; h: number; last: number; time: number; v: number; moved: boolean; grab: boolean } | null>(null);
+  const done = useRef(onClose);
+  done.current = onClose;
+  const close = useCallback(() => setClosing(true), []);
+  useEffect(() => {
+    if (!closing) return;
+    const t = setTimeout(() => done.current(), 280);
+    return () => clearTimeout(t);
+  }, [closing]);
+  const ref = useLayer(close);
+  const sizes = () => {
+    const H = (ref.current!.parentElement as HTMLElement).offsetHeight;
+    return { medium: H * 0.52, large: H - 58 };
+  };
+  const y = (e: PointerEvent) => e.clientY / (ref.current!.getBoundingClientRect().width / ref.current!.offsetWidth || 1);
+  const down = (e: PointerEvent<HTMLDivElement>) => {
+    const btn = (e.target as HTMLElement).closest("button");
+    if (closing || (btn && !btn.hasAttribute("data-grab"))) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { y: y(e), h: sizes()[at], last: y(e), time: e.timeStamp, v: 0, moved: false, grab: !!btn };
+  };
+  const move = (e: PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const now = y(e);
+    d.v = (now - d.last) / Math.max(1, e.timeStamp - d.time);
+    d.last = now;
+    d.time = e.timeStamp;
+    if (Math.abs(now - d.y) > 4) d.moved = true;
+    if (!d.moved) return;
+    const { medium, large } = sizes();
+    const h = d.h - (now - d.y);
+    const min = detent === "medium" ? medium : large;
+    setLive({ t: Math.min(1, (Math.max(min, h) - medium) / (large - medium)), y: Math.max(0, min - h) });
+  };
+  const up = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    if (!d.moved) return void (d.grab && detent === "medium" && setAt(at === "medium" ? "large" : "medium"));
+    const { t, y: low } = live ?? { t: 1, y: 0 };
+    setLive(null);
+    if (low > 130 || (low > 0 && d.v > 0.6)) return close();
+    if (detent === "medium") setAt(d.v < -0.4 ? "large" : d.v > 0.4 ? "medium" : t > 0.5 ? "large" : "medium");
+  };
+  const t = live ? live.t : at === "large" ? 1 : 0;
+  return over(
+    <div className={s.sheetLayer} data-closing={closing || undefined}>
+      <button type="button" className={s.scrim} aria-label="Close" onClick={close} tabIndex={-1} />
+      <div
+        ref={ref}
+        tabIndex={-1}
+        className={s.sheet}
+        style={{ ["--t" as string]: t, translate: live?.y ? `0 ${live.y}px` : undefined }}
+        data-dragging={live ? true : undefined}
+        data-floating={t < 1 || undefined}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? id : undefined}
+        aria-label={title ? undefined : "Sheet"}
+      >
+        <div className={s.sheetTop} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+          {detent === "medium" ? (
+            <button type="button" className={s.grabber} data-grab aria-label={at === "medium" ? "Expand" : "Collapse"} onClick={(e) => e.detail === 0 && setAt(at === "medium" ? "large" : "medium")} />
+          ) : (
+            <span className={s.grabber} aria-hidden />
+          )}
+          <div className={s.sheetBar}>
+            <GlassIcon label="Close" onClick={close}>
+              <X size={18} strokeWidth={2.4} />
+            </GlassIcon>
+            {title && <h2 id={id}>{title}</h2>}
+            <div className={s.sheetTrail}>{trailing}</div>
+          </div>
         </div>
         <div className={s.sheetBody}>{children}</div>
       </div>
-    </div>
+    </div>,
   );
 }
 
 /** An iOS alert that asks before something can't be undone. The destructive action is red and on the right */
 export function Confirm({ title, message, action, onConfirm, onCancel }: { title: string; message?: string; action: string; onConfirm: () => void; onCancel: () => void }) {
+  const over = useOver();
   const ref = useLayer(onCancel);
   const id = useId();
-  return (
+  return over(
     <div className={s.alertLayer}>
       <div ref={ref} tabIndex={-1} className={s.alert} role="alertdialog" aria-modal="true" aria-labelledby={id}>
         <b id={id}>{title}</b>
@@ -334,12 +551,13 @@ export function Confirm({ title, message, action, onConfirm, onCancel }: { title
           <button type="button" onClick={onConfirm}>{action}</button>
         </div>
       </div>
-    </div>
+    </div>,
   );
 }
 
 /** A short confirmation at the top, gone by itself */
 export function useToast(): [ReactNode, (text: string) => void] {
+  const over = useOver();
   const [text, setText] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const show = (t: string) => {
@@ -348,15 +566,15 @@ export function useToast(): [ReactNode, (text: string) => void] {
     timer.current = setTimeout(() => setText(""), 2600);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
-  return [text ? <div key={text} className={s.toast} role="status">{text}</div> : null, show];
+  return [text ? over(<div key={text} className={s.toast} role="status">{text}</div>) : null, show];
 }
 
 /** Text field on a grouped row */
-export function Field({ label, value, onChange, placeholder, mono, error, inputMode }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; mono?: boolean; error?: string; inputMode?: "decimal" | "text" }) {
+export function Field({ label, value, onChange, placeholder, mono, error, inputMode, type, autoComplete }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; mono?: boolean; error?: string; inputMode?: "decimal" | "text" | "email"; type?: "text" | "email" | "password"; autoComplete?: string }) {
   return (
     <label className={s.field} data-error={error ? true : undefined}>
       <span>{label}</span>
-      <input value={value} placeholder={placeholder} inputMode={inputMode} onChange={(e) => onChange(e.target.value)} className={mono ? s.mono : undefined} aria-invalid={error ? true : undefined} />
+      <input value={value} placeholder={placeholder} inputMode={inputMode} type={type} autoComplete={autoComplete} onChange={(e) => onChange(e.target.value)} className={mono ? s.mono : undefined} aria-invalid={error ? true : undefined} />
       {error && <em className={s.fieldError}>{error}</em>}
     </label>
   );

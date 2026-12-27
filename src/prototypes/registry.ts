@@ -237,7 +237,7 @@ export const PROTOTYPES: PrototypeMeta[] = [
   {
     id: "stockscoop-kyc",
     title: "StockScoop · KYC",
-    description: "Document choice, auto-capture scan, selfie liveness, details read from the document, review",
+    description: "Document choice, auto-capture scan, a Face ID-style face scan, details read from the document, review",
     width: 1120,
     height: 755,
     fill: true,
@@ -246,7 +246,7 @@ export const PROTOTYPES: PrototypeMeta[] = [
   {
     id: "stockscoop-home",
     title: "StockScoop · Home",
-    description: "Portfolio total with a scrubbable chart, holdings, news for you and connected brokers",
+    description: "The total and each wallet, money actions, holdings, the market and news for you",
     width: 1120,
     height: 755,
     fill: true,
