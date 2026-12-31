@@ -17,3 +17,10 @@
   background: var(--component-tag-inverse-bg);
   color: var(--component-tag-text-inverse);
 }
+/* a red pill, for the one thing that is new */
+.attention {
+  border-radius: var(--radius-pill);
+  background: var(--component-tag-attention-bg);
+  color: var(--component-tag-attention-text);
+  font-weight: 500;
+}

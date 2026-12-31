@@ -41,6 +41,7 @@ export function ProjectsBrowser() {
             title={p.title}
             description={p.description}
             more={Math.max(0, p.tags.length - 1)}
+            isNew={p.isNew}
           />
         ))}
         {list.length === 0 && <p className="body-m">No projects with this tag yet.</p>}

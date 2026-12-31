@@ -13,10 +13,12 @@ export type ProjectCardProps = {
   description?: string;
   /** Extra tags — shown as a "+N" tag after the first tag */
   more?: number;
+  /** A red NEW tag in the top right corner */
+  isNew?: boolean;
 };
 
 /** Figma: ProjectCard — photo cover with the case's tags (first tag + "+N", Tone=Muted), title, description. */
-export function ProjectCard({ href, cover, tag, title, description, more }: ProjectCardProps) {
+export function ProjectCard({ href, cover, tag, title, description, more, isNew }: ProjectCardProps) {
   return (
     <Link href={href} className={styles.card}>
       <div className={styles.cover}>
@@ -25,6 +27,11 @@ export function ProjectCard({ href, cover, tag, title, description, more }: Proj
           <div className={styles.tags}>
             <Tag tone="muted">{tag}</Tag>
             {!!more && <Tag tone="muted">+{more}</Tag>}
+          </div>
+        )}
+        {isNew && (
+          <div className={styles.new}>
+            <Tag tone="attention">NEW</Tag>
           </div>
         )}
       </div>

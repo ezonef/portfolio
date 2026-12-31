@@ -478,6 +478,13 @@ export function AdminApp({ initialProjects, initialCases, initialChangelog, temp
                       </span>
                       <span className="body-m">Set as recent</span>
                     </label>
+                    <label className={styles.switch}>
+                      <input type="checkbox" role="switch" checked={!!project.isNew} onChange={(e) => updateProject({ isNew: e.target.checked })} />
+                      <span className={styles.track} aria-hidden>
+                        <span className={styles.thumb} />
+                      </span>
+                      <span className="body-m">NEW tag on the card</span>
+                    </label>
                   </Field>
                   <Field label="Cover" hint="Only on the card — screens have their own backgrounds" wide as="div">
                     <ImageDrop slug={project.slug} value={project.cover} onChange={(cover) => updateProject({ cover })} />

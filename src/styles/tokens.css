@@ -230,6 +230,8 @@
   --component-tag-outline-border: var(--color-border-strong);
   --component-tag-muted-bg: var(--color-bg-muted);
   --component-tag-inverse-bg: var(--color-bg-inverse);
+  --component-tag-attention-bg: var(--color-bg-attention);
+  --component-tag-attention-text: var(--white);
   --component-tag-text: var(--color-text-primary);
   --component-tag-text-inverse: var(--color-text-on-inverse);
   --component-tag-padding-x: var(--spacing-tag-x);
