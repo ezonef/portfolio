@@ -2,8 +2,10 @@
 
 import { Plus } from "lucide-react";
 import { useRef, useState, type PointerEvent, type WheelEvent } from "react";
-import { ASSETS, NEWS, assetById, money, portfolioDay, portfolioValue, series, moved } from "./data";
+import { ASSETS, NEWS, assetById, money, series, moved } from "./data";
+import { dayOf, totalOf } from "./positions";
 import { useStore, type WidgetKind } from "./store";
+import { feedOf } from "./AddSource";
 import { AppIcon, Change, Mark, Pill, Sheet, Sparkline, cx } from "./ui";
 import s from "./stockscoop.module.css";
 
@@ -19,10 +21,11 @@ const topMover = () => [...ASSETS].sort((x, y) => Math.abs(y.change) - Math.abs(
 
 /** The widgets themselves. A tap opens the app where the widget points */
 export function Widget({ kind, onOpen }: { kind: WidgetKind; onOpen?: () => void }) {
+  const { wallets } = useStore().s;
   const body = (() => {
     if (kind === "portfolio") {
-      const value = portfolioValue();
-      const day = portfolioDay();
+      const value = totalOf(wallets);
+      const day = dayOf(wallets);
       return (
         <>
           <span className={s.wHead}>
@@ -144,6 +147,7 @@ export function Springboard() {
   const [dx, setDx] = useState(0);
   const wheelLock = useRef(0);
   const count = 1 + st.pages.length;
+  const unread = st.onboarded && st.notes.on && st.notes.badge && !st.newsSeen ? feedOf(st).filter((n) => n.priority === "High").length : 0;
   const goPage = (p: number) => set({ page: Math.max(0, Math.min(count - 1, p)) });
 
   const open = (el: Element | null, patch: Parameters<typeof set>[0] = {}) => {
@@ -205,6 +209,7 @@ export function Springboard() {
               <span className={s.tileIcon}>
                 <AppIcon size={62} />
               </span>
+              {!!unread && <span className={s.tileBadge} aria-label={`${unread} new`}>{unread}</span>}
               <span className={s.tileName}>StockScoop</span>
             </button>
           </div>

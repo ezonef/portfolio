@@ -1,10 +1,11 @@
 "use client";
 
-import { BookUser, Camera, Check, ChevronLeft, ChevronRight, CircleUserRound, IdCard, Sun, X } from "lucide-react";
+import { ArrowLeftRight, BookUser, Camera, Check, Globe, IdCard, ReceiptText, Sun, TrendingUp, Users, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { COUNTRIES, DOCUMENTS, type DocId } from "./data";
+import { Ask, Shell } from "./Steps";
 import { useStore } from "./store";
-import { Field, GlassIcon, Group, Pill, Row, Sheet, cx } from "./ui";
+import { ChoiceCard, Facts, Field, GlassIcon, Group, Outcome, Pill, Row, Sheet, TaskPage, cx } from "./ui";
 import s from "./stockscoop.module.css";
 
 type Step = "hub" | "document" | "scan" | "face" | "details" | "checking" | "done";
@@ -12,43 +13,9 @@ type Step = "hub" | "document" | "scan" | "face" | "details" | "checking" | "don
 const DOC_ICON: Record<DocId, ReactNode> = {
   id: <IdCard size={22} />,
   passport: <BookUser size={22} />,
-  license: <IdCard size={22} />,
+  license: <ReceiptText size={22} />,
 };
-
-/** A task on the KYC start screen: icon, what to do and why, then a chevron, or a tick once done */
-function Task({ icon, title, sub, done, disabled, onClick }: { icon: ReactNode; title: string; sub: string; done?: boolean; disabled?: boolean; onClick: () => void }) {
-  return (
-    <button type="button" className={s.kycTask} onClick={onClick} disabled={disabled} data-done={done || undefined}>
-      <span className={s.kycTaskIcon}>{done ? <Check size={20} strokeWidth={3} /> : icon}</span>
-      <span className={s.kycTaskText}>
-        <b>{title}</b>
-        <span>{done ? "Done" : sub}</span>
-      </span>
-      <ChevronRight size={18} className={s.kycChevron} aria-hidden />
-    </button>
-  );
-}
-
-/** The document drawn small: a card held in corner guides. Tilted on the start screen, flat when choosing */
-function DocIllo({ tilted }: { tilted?: boolean }) {
-  return (
-    <div className={cx(s.docIllo, tilted && s.docIlloTilted)} aria-hidden>
-      <div className={s.docIlloCard}>
-        <span className={s.guides}>
-          <i /><i /><i /><i />
-        </span>
-        <span className={s.docIlloFace}>
-          <CircleUserRound size={tilted ? 76 : 44} strokeWidth={1.4} />
-        </span>
-        {!tilted && (
-          <span className={s.docIlloLines}>
-            <b /><b /><b />
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
+const DOC_NAME: Record<DocId, string> = { id: "ID Card", passport: "Passport", license: "Driving Licence" };
 
 /** Document capture: the frame finds the card, asks to hold still, then takes it by itself */
 function Scan({ sides, label, onClose, onDone }: { sides: number; label: string; onClose: () => void; onDone: () => void }) {
@@ -210,6 +177,8 @@ function Face({ onClose, onDone }: { onClose: () => void; onDone: () => void }) 
   );
 }
 
+/** The identity check. It comes right after registration, and can wait: watchlists and news work without it.
+ *  Two cards, one for the document and one for the face, then the details read from the document and the review */
 export function Kyc() {
   const { s: st, set } = useStore();
   const [step, setStep] = useState<Step>("hub");
@@ -222,80 +191,83 @@ export function Kyc() {
   const [form, setForm] = useState({ name: st.profile.name, dob: "14.03.1996", number: "AXY 482193", address: "ul. Złota 44, 00-120 Warszawa" });
   const [consent, setConsent] = useState(true);
   const document = DOCUMENTS.find((d) => d.id === doc)!;
+  const both = idDone && faceDone;
+  const ready = consent && !!form.name.trim();
 
   useEffect(() => {
     if (step !== "checking") return;
-    const t = setTimeout(() => setStep("done"), 2200);
+    const t = setTimeout(() => setStep("done"), 2600);
     return () => clearTimeout(t);
   }, [step]);
 
-  const later = () => set({ screen: "main", kyc: st.kyc === "none" ? "none" : st.kyc });
+  // the name on the document becomes the name of the account
+  const leave = (kyc: "pending" | "verified") => set((p) => ({ kyc, screen: "main", tab: "home", profile: { ...p.profile, name: form.name.trim() } }));
 
   if (step === "scan")
-    return (
-      <div className={s.kyc}>
-        <Scan sides={document.sides} label={document.label} onClose={() => setStep("document")} onDone={() => (setIdDone(true), setStep("hub"))} />
-      </div>
-    );
+    return <div className={s.kyc}><Scan sides={document.sides} label={document.label} onClose={() => setStep("document")} onDone={() => (setIdDone(true), setStep("hub"))} /></div>;
   if (step === "face")
-    return (
-      <div className={cx(s.kyc, s.kycPlain)}>
-        <Face onClose={() => setStep("hub")} onDone={() => (setFaceDone(true), setStep("hub"))} />
-      </div>
-    );
+    return <div className={s.kyc}><Face onClose={() => setStep("hub")} onDone={() => (setFaceDone(true), setStep("hub"))} /></div>;
 
   if (step === "checking" || step === "done") {
     const done = step === "done";
     return (
-      <div className={cx(s.kyc, s.kycPlain)}>
-        <div className={s.kycScroll} style={{ paddingTop: 120 }}>
-          <div className={s.resultArt} data-done={done || undefined} aria-hidden>
-            <span>{done ? <Check size={40} strokeWidth={3} /> : <i className={s.spinner} />}</span>
-          </div>
-          <div className={cx(s.kycTitle, s.kycTitleCenter)} aria-live="polite">
-            <h2>{done ? "You’re verified" : "Checking your documents"}</h2>
-            <p>{done ? "Connect a broker to see your real holdings, or start with a watchlist." : "Usually under a minute. You can leave, we’ll send a notification."}</p>
-          </div>
-          <div className={s.summary}>
-            <div><em>Name</em><b>{form.name}</b></div>
-            <div><em>Document</em><b>{document.label} ···{form.number.slice(-3)}</b></div>
-            <div><em>Selfie</em><b data-ok>Matched</b></div>
-            <div><em>Status</em>{done ? <b data-ok>Verified</b> : <b data-wait>In review</b>}</div>
-          </div>
-        </div>
-        <div className={s.kycFootPlain}>
-          {done ? (
-            <Pill block onClick={() => set({ kyc: "verified", screen: "main", tab: "home" })}>Go to StockScoop</Pill>
-          ) : (
-            <Pill kind="glass" block onClick={() => set({ kyc: "pending", screen: "main", tab: "home" })}>Continue While We Check</Pill>
-          )}
-        </div>
-      </div>
+      <Shell>
+        <TaskPage
+          key="result" end title="Verification" onBack={() => leave(done ? "verified" : "pending")}
+          foot={done ? <Pill block onClick={() => leave("verified")}>Go to StockScoop</Pill> : <Pill kind="tonal" block onClick={() => leave("pending")}>Continue While We Check</Pill>}
+        >
+          <Outcome state={done ? "done" : "wait"} title={done ? "You’re verified" : "Checking your documents"}>
+            {done ? "Deposits, withdrawals, P2P and trading are open." : "Usually under a minute. You can leave, we’ll send a notification."}
+          </Outcome>
+          <Facts rows={[["Name", form.name], ["Document", `${DOC_NAME[doc]} ···${form.number.slice(-3)}`], ["Selfie", "Matched"], ["Status", done ? "Verified" : "In review"]]} />
+        </TaskPage>
+      </Shell>
     );
   }
 
-  if (step === "details")
-    return (
-      <div className={cx(s.kyc, s.kycPlain)}>
-        <div className={s.kycTop}>
-          <GlassIcon label="Back" onClick={() => setStep("hub")}>
-            <ChevronLeft size={22} strokeWidth={2.2} />
-          </GlassIcon>
-        </div>
-        <div className={s.kycScroll}>
-          <div className={s.kycTitle}>
-            <h2>Check your details</h2>
-            <p>We read them from your {document.label}. Fix anything that’s off.</p>
+  return (
+    <Shell>
+      <TaskPage
+        end title="Verification" onBack={() => set({ screen: "main" })}
+        trailing={<Pill kind="tonal" size="s" onClick={() => set({ screen: "main" })}>Later</Pill>}
+        foot={<Pill block onClick={() => setStep(both ? "details" : idDone ? "face" : "document")}>{both ? "Check Your Details" : idDone ? "Take a Selfie" : faceDone ? "Add Your Document" : "Start"}</Pill>}
+      >
+        <div className={s.stepForm}>
+          <Ask title="Verify your identity">Two steps, about three minutes. You do it once.</Ask>
+          <div className={s.choices}>
+            <ChoiceCard icon={<IdCard size={22} />} title="Your Document" text={idDone ? `${DOC_NAME[doc]}, issued in ${country}` : "ID card, passport or driving licence"} tags={idDone ? [] : ["About 1 min"]} badge={idDone ? "Done" : undefined} done={idDone} onClick={() => setStep("document")} />
+            <ChoiceCard icon={<Camera size={22} />} title="A Selfie" text={faceDone ? "Your face is scanned" : "To match your face to the photo"} tags={faceDone ? [] : ["About 1 min", "Isn’t kept"]} badge={faceDone ? "Done" : undefined} done={faceDone} onClick={() => setStep("face")} />
           </div>
-          <div className={s.formStack}>
+        </div>
+        <Group header="What it opens" footer="Watchlists and news work without it." action={<button type="button" className={s.textBtn} onClick={() => setWhy(true)}>Why?</button>}>
+          <Row lead={<ArrowLeftRight size={20} />} title="Deposit and withdraw" />
+          <Row lead={<TrendingUp size={20} />} title="Buy and sell" />
+          <Row lead={<Users size={20} />} title="P2P trading" />
+        </Group>
+      </TaskPage>
+      {step === "document" && (
+        <TaskPage title="Your Document" onBack={() => setStep("hub")}>
+          <Group header="Where was it issued?">
+            <Row lead={<Globe size={20} />} title="Country" trail={country} chevron onClick={() => setPicker(true)} />
+          </Group>
+          <Group header="What will you scan?" footer="Take the original out of its cover. A photo of a screen or a copy won’t pass.">
+            <div className={cx(s.choices, s.kycChoices)}>
+              {DOCUMENTS.map((d) => <ChoiceCard key={d.id} icon={DOC_ICON[d.id]} title={DOC_NAME[d.id]} text={d.note} tags={[d.sides > 1 ? "2 photos" : "1 photo"]} onClick={() => (setDoc(d.id), setStep("scan"))} />)}
+            </div>
+          </Group>
+        </TaskPage>
+      )}
+      {step === "details" && (
+        <TaskPage title="Your Details" onBack={() => setStep("hub")} foot={<Pill block disabled={!ready} onClick={() => setStep("checking")}>Submit</Pill>}>
+          <div className={s.stepForm}>
+            <Ask title="Is everything right?">We read this from your {document.label.replace(/^[PD]/, (c) => c.toLowerCase())}. Fix anything that’s off.</Ask>
             <Field label="Full name" value={form.name} onChange={(v) => setForm({ ...form, name: v })} />
             <div className={s.formRow}>
-              <Field label="Date of birth" value={form.dob} onChange={(v) => setForm({ ...form, dob: v })} mono />
-              <Field label="Document no." value={form.number} onChange={(v) => setForm({ ...form, number: v })} mono />
+              <Field label="Date of birth" value={form.dob} onChange={(v) => setForm({ ...form, dob: v })} />
+              <Field label="Document no." value={form.number} onChange={(v) => setForm({ ...form, number: v })} />
             </div>
-            <span className={s.formHead}>Home address</span>
-            <Field label="Street, city, postcode" value={form.address} onChange={(v) => setForm({ ...form, address: v })} />
-            <span className={s.formHint}>Must match a bill or bank statement if we ask for one.</span>
+            <Field label="Home address" value={form.address} onChange={(v) => setForm({ ...form, address: v })} />
+            <span className={s.formHint}>The address must match a bill or a bank statement if we ask for one.</span>
             <button type="button" role="checkbox" aria-checked={consent} className={s.consent} onClick={() => setConsent(!consent)}>
               <span className={s.box}>{consent && <Check size={16} strokeWidth={3} />}</span>
               <span>
@@ -304,82 +276,15 @@ export function Kyc() {
               </span>
             </button>
           </div>
-        </div>
-        <div className={s.kycFootPlain}>
-          <Pill block disabled={!consent || !form.name.trim()} onClick={() => setStep("checking")}>Submit</Pill>
-        </div>
-      </div>
-    );
-
-  if (step === "document")
-    return (
-      <div className={cx(s.kyc, s.kycPlain)}>
-        <div className={s.kycTop}>
-          <GlassIcon label="Close" onClick={() => setStep("hub")}>
-            <X size={20} strokeWidth={2.4} />
-          </GlassIcon>
-        </div>
-        <div className={s.kycScroll}>
-          <DocIllo />
-          <div className={s.kycTitle}>
-            <h2>Upload proof of your identity</h2>
-            <p>
-              Please submit a document below. Issued in{" "}
-              <button type="button" className={s.inlineLink} onClick={() => setPicker(true)}>{country}</button>
-            </p>
-          </div>
-          <div className={s.kycList}>
-            {DOCUMENTS.map((d) => (
-              <button key={d.id} type="button" className={s.kycDoc} onClick={() => (setDoc(d.id), setStep("scan"))}>
-                <span className={s.kycDocIcon}>{DOC_ICON[d.id]}</span>
-                <b>{d.id === "license" ? "Driving Licence" : d.id === "id" ? "ID Card" : d.label}</b>
-                <ChevronRight size={18} className={s.kycChevron} aria-hidden />
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className={s.kycLinkFoot}>
-          <button type="button" className={s.underline} onClick={() => setWhy(true)}>Need Help?</button>
-        </div>
-        {picker && (
-          <Sheet title="Issuing country" detent="medium" onClose={() => setPicker(false)}>
-            <Group>
-              {COUNTRIES.map((c) => <Row key={c} title={c} checked={c === country} onClick={() => (setCountry(c), setPicker(false))} />)}
-            </Group>
-          </Sheet>
-        )}
-        {why && <WhySheet onClose={() => setWhy(false)} />}
-      </div>
-    );
-
-  const both = idDone && faceDone;
-  return (
-    <div className={cx(s.kyc, s.kycPlain)}>
-      <div className={s.kycTop}>
-        <GlassIcon label="Later" onClick={later}>
-          <ChevronLeft size={22} strokeWidth={2.2} />
-        </GlassIcon>
-      </div>
-      <div className={s.kycScroll}>
-        <DocIllo tilted />
-        <div className={cx(s.kycTitle, s.kycTitleCenter)}>
-          <h2>Let’s verify KYC</h2>
-          <p>Two quick steps to connect a broker and see your real holdings.</p>
-        </div>
-        <div className={s.kycList}>
-          <Task icon={<IdCard size={22} />} title="Take a picture of your valid ID" sub="To check your personal information is correct" done={idDone} onClick={() => setStep("document")} />
-          <Task icon={<Camera size={22} />} title="Take a selfie of yourself" sub="To match your face to your ID photo" done={faceDone} onClick={() => setStep("face")} />
-        </div>
-      </div>
-      <div className={s.kycLinkFoot}>
-        {both ? (
-          <Pill block onClick={() => setStep("details")}>Continue</Pill>
-        ) : (
-          <button type="button" className={s.underline} onClick={() => setWhy(true)}>Why is this needed?</button>
-        )}
-      </div>
+        </TaskPage>
+      )}
+      {picker && (
+        <Sheet title="Issuing Country" detent="medium" onClose={() => setPicker(false)}>
+          <Group>{COUNTRIES.map((c) => <Row key={c} title={c} checked={c === country} onClick={() => (setCountry(c), setPicker(false))} />)}</Group>
+        </Sheet>
+      )}
       {why && <WhySheet onClose={() => setWhy(false)} />}
-    </div>
+    </Shell>
   );
 }
 

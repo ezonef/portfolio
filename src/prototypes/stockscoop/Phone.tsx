@@ -25,7 +25,7 @@ function StatusBar() {
   );
 }
 
-/** First launch: the icon grows into a splash, then onboarding (or the app, once onboarded) */
+/** First launch: the icon grows into a splash, then registration (or the app, once registered) */
 function Splash() {
   const { s: st, set } = useStore();
   useEffect(() => {

@@ -24,8 +24,9 @@ const make = (start: Start) => {
 };
 
 export const FromHomeScreen = make("springboard");
-export const OnboardingScreen = make("onboarding");
+export const RegistrationScreen = make("registration");
 export const KycScreen = make("kyc");
+export const OnboardingScreen = make("onboarding");
 export const HomeScreen = make("home");
 export const AssetScreen = make("asset");
 export const WidgetsScreen = make("widgets");
