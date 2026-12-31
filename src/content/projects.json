@@ -24,6 +24,18 @@
     ]
   },
   {
+    "slug": "stockscoop",
+    "number": "03",
+    "title": "StockScoop — investing app for iOS 27",
+    "description": "A news tracker grown into a portfolio app, as one working prototype: sign-up, identity check, guided onboarding, wallets, money, news and widgets.",
+    "recent": true,
+    "cover": "/images/cases/stockscoop/cover.jpg",
+    "tags": [
+      "Mobile",
+      "iOS"
+    ]
+  },
+  {
     "slug": "spike-product",
     "number": "03",
     "title": "Spike — company workspace",

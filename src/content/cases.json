@@ -1111,6 +1111,465 @@
       }
     ]
   },
+  "stockscoop": {
+    "headline": "StockScoop, rebuilt for iOS 27.",
+    "lead": "A 2022 news tracker for private investors becomes a portfolio app. The path starts with the icon on the Home Screen and goes through registration, identity verification and onboarding to the holdings, the news that moves them, and the widgets.",
+    "role": "Product Designer · iOS, flows, prototype",
+    "story": [
+      {
+        "id": "ss001",
+        "type": "h2",
+        "text": "Context"
+      },
+      {
+        "id": "ss002",
+        "type": "text",
+        "text": "StockScoop started in 2022 as a news tracker for private investors. It came from a talk with an investor who wanted to stay on top of the news about his positions without living in ten browser tabs, even on holiday."
+      },
+      {
+        "id": "ss003",
+        "type": "label",
+        "text": "What people said"
+      },
+      {
+        "id": "ss004",
+        "type": "quote",
+        "text": "“When I work, I often have to be distracted between app notifications and tabs. And often the news I don’t need.”"
+      },
+      {
+        "id": "ss005",
+        "type": "quote",
+        "text": "“News is mostly in the ‘General’ type and does not affect the price much.”"
+      },
+      {
+        "id": "ss006",
+        "type": "quote",
+        "text": "“I’m mostly based on the past: how people have reacted in the past, making analogies and then making a decision.”"
+      },
+      {
+        "id": "ss007",
+        "type": "label",
+        "text": "Pain points from the first version"
+      },
+      {
+        "id": "ss008",
+        "type": "bullet",
+        "text": "Flipping through tabs in the hope of finding the right one."
+      },
+      {
+        "id": "ss009",
+        "type": "bullet",
+        "text": "The credibility of the source is unclear."
+      },
+      {
+        "id": "ss010",
+        "type": "bullet",
+        "text": "It’s hard to understand the mechanics of the market."
+      },
+      {
+        "id": "ss011",
+        "type": "bullet",
+        "text": "A lot of unnecessary news, with no sorting."
+      },
+      {
+        "id": "ss012",
+        "type": "label",
+        "text": "Why redo it now"
+      },
+      {
+        "id": "ss013",
+        "type": "text",
+        "text": "The first version was a watchlist with news under it. Four years later it is redrawn for iOS 27 and grows into what an iOS designer would ship: a real Home with the user’s holdings, which means connecting a broker, which means verifying identity. The path now starts on the Home Screen and ends in a widget."
+      },
+      {
+        "id": "ss014",
+        "type": "label",
+        "text": "Principles"
+      },
+      {
+        "id": "ss015",
+        "type": "numbered",
+        "text": "System first. Liquid Glass only on what floats over content: the tab bar, the bar buttons, sheets. Content stays on plain surfaces."
+      },
+      {
+        "id": "ss016",
+        "type": "numbered",
+        "text": "One primary action per screen, at the bottom, in reach of the thumb."
+      },
+      {
+        "id": "ss017",
+        "type": "numbered",
+        "text": "Colour never works alone. Every gain and loss has an arrow, every priority has a word."
+      },
+      {
+        "id": "ss018",
+        "type": "numbered",
+        "text": "History is a hint, not advice. The similar period is shown for comparison, with a line that says so."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Home Screen",
+        "screen": "",
+        "backdrop": "/images/cases/stockscoop/backdrop-studio.jpg",
+        "hint": "tap the icon, or swipe to the widgets",
+        "prototype": "stockscoop-home-screen",
+        "body": [
+          {
+            "id": "ss201",
+            "type": "text",
+            "text": "The prototype starts where a user does: on the Home Screen. The first page holds only the StockScoop icon, so it is the first thing anyone sees of the product. Swipe, or tap the dots, for its widgets on the next pages."
+          },
+          {
+            "id": "ss202",
+            "type": "label",
+            "text": "The icon"
+          },
+          {
+            "id": "ss203",
+            "type": "bullet",
+            "text": "An S folded out of one ribbon at 45 degrees, with a diamond on each side. It goes up on the left and comes down on the right, as a price does, and the sharp corners and the orange on black say exchange at a glance."
+          },
+          {
+            "id": "ss204",
+            "type": "bullet",
+            "text": "Orange on black holds its own among colourful icons and reads the same on any wallpaper. The shape is built on a grid, so it stays clear at the smallest size, on a widget or a receipt. The number on the icon counts today’s high-priority stories and can be turned off."
+          },
+          {
+            "id": "ss205",
+            "type": "bullet",
+            "text": "Flat layers. Highlights and refraction are the system’s job in iOS 27, so the icon doesn’t draw its own."
+          },
+          {
+            "id": "ss206",
+            "type": "label",
+            "text": "Motion"
+          },
+          {
+            "id": "ss207",
+            "type": "text",
+            "text": "The app opens out of the icon and closes back into it, so it’s always clear where it lives. The bar at the bottom of the phone goes home from any screen."
+          }
+        ]
+      },
+      {
+        "title": "Registration",
+        "screen": "",
+        "backdrop": "/images/cases/stockscoop/backdrop-studio.jpg",
+        "hint": "sign up with email or in one tap",
+        "prototype": "stockscoop-registration",
+        "body": [
+          {
+            "id": "ss026",
+            "type": "text",
+            "text": "Registration is one tap with Apple or Google, or an email typed right on the first screen. A list under the field finishes the address, from the saved one or the usual domains, and Continue appears only once the address is whole. Then one question to a page: the code from the mail, a password, the name. The rules of the password are ticked off as they are met, and an eye shows what was typed, so it is typed only once. After that Face ID can sign in."
+          },
+          {
+            "id": "ss034",
+            "type": "text",
+            "text": "Every step is the same page the rest of the app uses for a task: the title in the bar, the question, the fields, and the button by the thumb. Then come the identity check and the app, in that order."
+          },
+          {
+            "id": "ss035",
+            "type": "label",
+            "text": "Changing it later"
+          },
+          {
+            "id": "ss036",
+            "type": "text",
+            "text": "Settings opens the profile with everything that signs a user in: the name, email, phone number, password, Face ID, two-step verification and the devices. A new email or number takes the password and a code sent to the new one, and the old one gets a letter about it. A forgotten password is reset by a code."
+          }
+        ]
+      },
+      {
+        "title": "KYC verification",
+        "screen": "",
+        "backdrop": "/images/cases/stockscoop/backdrop-studio.jpg",
+        "hint": "scan the ID, then turn your head",
+        "prototype": "stockscoop-kyc",
+        "body": [
+          {
+            "id": "ss208",
+            "type": "text",
+            "text": "Showing real holdings and moving money requires knowing who the user is. The check comes right after registration, is done once, and can wait: Later leads into the app, where watchlists and news work without it."
+          },
+          {
+            "id": "ss209",
+            "type": "label",
+            "text": "Two tasks on one screen"
+          },
+          {
+            "id": "ss210",
+            "type": "numbered",
+            "text": "Your document: choose the country and the type (ID card, passport or driving licence), and the camera finds the card, asks to hold still and takes it by itself."
+          },
+          {
+            "id": "ss211",
+            "type": "numbered",
+            "text": "Take a selfie, the way an iPhone sets up Face ID, because people already know it: a square frame finds the face, opens into a circle, and the ticks around it turn green where the head has turned. Two scans prove it’s a person and not a photo. Accessibility Options finishes a scan without moving the head. The video isn’t kept."
+          },
+          {
+            "id": "ss212",
+            "type": "text",
+            "text": "Both are cards, like the ways to deposit, with how long each takes, and a green Done once it’s behind. The button below always leads to the next one. Under them is what the check opens: deposits and withdrawals, trading, P2P. Once both are in, the details read from the document can be corrected before they are sent."
+          },
+          {
+            "id": "ss213",
+            "type": "text",
+            "text": "Then a short review with a way to leave: the user can continue while it’s checked and get a notification. Leaving never undoes the review. Until it’s done, Home says “In review”, the money actions explain they open after verification, and Settings shows the state instead of sending the user back into the flow."
+          }
+        ]
+      },
+      {
+        "title": "Onboarding",
+        "screen": "",
+        "backdrop": "/images/cases/stockscoop/backdrop-studio.jpg",
+        "hint": "tap Show Me How and follow the light",
+        "prototype": "stockscoop-onboarding",
+        "body": [
+          {
+            "id": "ss026",
+            "type": "text",
+            "text": "The onboarding happens in the real app, not on slides. Once the identity check is done, the user lands on Home, where the dark head offers the first task: add a card. Show Me How dims the screen, keeps lit the one thing to press, and says in a line or two what it does. The user presses it themselves, so by the end they have a card, a source and a story they opened, and know where each lives."
+          },
+          {
+            "id": "ss030",
+            "type": "label",
+            "text": "Three short parts"
+          },
+          {
+            "id": "ss027",
+            "type": "numbered",
+            "text": "Add a card: open the total, tap the plus, pick a broker, bank or wallet, name it, give its number. The positions load, and the empty total turns into a real one."
+          },
+          {
+            "id": "ss028",
+            "type": "numbered",
+            "text": "Add a source of news: the plus in News, a network, an account. It is read in front of the user, and what it found joins the feed."
+          },
+          {
+            "id": "ss029",
+            "type": "numbered",
+            "text": "Read a story: what the price did after similar news, what was written back then, and how alike the two are."
+          },
+          {
+            "id": "ss033",
+            "type": "label",
+            "text": "Never in the way"
+          },
+          {
+            "id": "ss031",
+            "type": "text",
+            "text": "Each part offers the next one and takes Later for an answer. A cross ends the tour at any step, fields can be filled in with an example, and if the user leaves the way, the light goes back to the last step on the screen."
+          },
+          {
+            "id": "ss032",
+            "type": "text",
+            "text": "The same parts wait in a short list on Home, in any order, each starting its own guide, with picking what to follow and turning on notifications after them. If the identity check was left for later, it takes the place of the card there. Notifications are asked with the system alert only when the user taps that line. The list can be hidden at any time, and Settings holds everything in it."
+          }
+        ]
+      },
+      {
+        "title": "Home",
+        "screen": "",
+        "backdrop": "/images/cases/stockscoop/backdrop-studio.jpg",
+        "hint": "swipe the total for each wallet",
+        "prototype": "stockscoop-home",
+        "body": [
+          {
+            "id": "ss301",
+            "type": "text",
+            "text": "Home is the new screen. Before, the app opened on a list of tickers. Now it opens like a wallet, on what the user owns. Pulling the page down refreshes it: three dots light up as you pull, and while it updates, a coloured light runs along the edge of the screen, and then the digits that changed turn over, one after another. Markets and News refresh the same way."
+          },
+          {
+            "id": "ss302",
+            "type": "bullet",
+            "text": "The dark head holds the money. The total comes first. Swipe sideways (or use the arrow keys, or the dots) and each wallet takes its place in the same layout, while a glow in that wallet’s colour slides in from its side, falls from the top of the screen and fades into the dark. The total gets the same light in plain grey. The light belongs to the page, not to the bar: it scrolls away with the head, and what passes under the status bar only blurs, as on any iPhone. There is no card inside the head: the colour says which wallet it is, and the number stays the biggest thing on the screen. Tap it for that wallet, or the total for everything together: the sheet opens with the same head and glow, and keeps its height while you turn wallets on and off. In lists each wallet is shown as what it is: a card for an account, a hardware device for a cold wallet kept offline, an eye for an address that is only watched. A crypto wallet opens with its whole address and network on top, and a tap copies it. The wallet’s name is the largest line on its page. Edit Wallet, at the bottom, opens a sheet with the name, the colour and Remove, so nobody removes a wallet by a stray tap. (Trezor photo: Wikimedia Commons, CC0.) Plus, on the right of the bar, adds a wallet without leaving the sheet: a new page slides in with the same head, and the form sits under it. Type the name right in the head, choose the type, give the account number, IBAN or a public address (never a seed phrase), pick a colour, and the head takes the name, the number and the glow as you go. It checks the number before it lets you add."
+          },
+          {
+            "id": "ss303",
+            "type": "bullet",
+            "text": "Four buttons sit in the same dark block, icon over label: Deposit, Withdraw, Convert and History. One rule, said the same way everywhere: StockScoop never trades or moves money on its own, and every order, transfer and exchange waits for the user to confirm it. Deposit starts with the ways to do it, as cards that show the fee and the time, and each way has its own steps, because each works differently. A bank transfer is one page, coming in or going out: the card it leaves, the card it reaches, then the amount, the currency and what it is for. The card in the middle of a row is the chosen one, and a slide sends the money. Going out, the first card takes a new account number, and your other accounts and wallets stand in the same row: an account gets the dollars, a wallet gets the coin they buy. The reference and the account numbers open right there under See Details, and a copied one says so above the finger. Apple Pay asks what you top up, then it is an amount and the side button. Everything that came in, went out or was converted is kept in History, on Home and in Settings, and each account’s page lists its own. Either way you can type what you pay or what should land, so nobody has to work out $150 in zloty. Crypto always asks for the network before it shows an address, because the wrong one loses the coins. P2P is a list of offers, and an open order moves P2P to the top of the list with a red badge, because someone is waiting. The order is a chat with the other person: a card above the message field keeps the timer and the next step, whether that is to pay from a card or bank you pick, to send the PDF receipt or to release the coins. Photos and files go into the same chat. The currency, the asset, the card, the bank and where the money lands (an account, or a wallet of your own) can each be changed on the spot. Withdraw goes step by step on full pages, as an exchange does it, and Back keeps what you typed: the method, the account it leaves, the asset, the network, the address, the amount, a last look, a passkey, and where the money is now. The network is asked as soon as the asset is chosen, with its fee and time, and an address from another one stops right there. Its first and last characters are marked, because those are what people compare. A new address gets a warning and an offer to send the minimum first. The last look shows what leaves the account, the fee, and what the recipient gets. A withdrawal can’t be taken back, so it’s confirmed with a slide, not a tap, and then with Face ID. On that last look a tap on the network, the address or the amount goes back to it, with everything else kept. Buying and converting are slides too. After that the status goes from processing to completed on its own, and History keeps every one, coloured by what it was (in, out or converted), with a filter in its bar for the account, the amount, the currency or asset and the period. The amount is a slider or two numbers you type, and the long lists fold away. Each one opens with Share and a PDF receipt that is read right there. Cold and hot wallets are watch-only, so nothing leaves them from here. Convert asks only which account or card first; that account stays on top, both coins are picked beside the amount, and the result stays in the same account unless you change it. Every long flow has a cross on the right, by the thumb, to leave at once. Then come the amount, the fees and the slide. What you move lands in Recent activity."
+          },
+          {
+            "id": "ss310",
+            "type": "bullet",
+            "text": "A wallet has its own page: what it holds, its recent activity, the connection with Sync Now, the name you can change, and Remove Wallet behind a confirmation that says nothing changes at the broker or on the chain."
+          },
+          {
+            "id": "ss304",
+            "type": "bullet",
+            "text": "Below, chips switch the view. Overall comes first: today’s change, total return, the share of each wallet, the best and worst mover, then the market as an exchange lists it, sorted by market cap, volume or the day’s change. Then My Assets (holdings in value, with a sparkline each) and News. The black chip is the selected one, everywhere in the app."
+          },
+          {
+            "id": "ss305",
+            "type": "label",
+            "text": "News groups"
+          },
+          {
+            "id": "ss306",
+            "type": "text",
+            "text": "The News tab is narrowed by groups: For You follows what the user follows, My Sources holds the stories from the accounts and links they added, Tech, Markets and Crypto come ready, the plus in the bar adds a news source or a new group from topics and sources, and leads to all the groups in one place: rename one, change its topics or sources, drag it to another position, or remove it (after a confirmation). Investment groups are a separate thing: folders of assets in Markets, managed the same way there, and neither kind changes the other. The filter beside it sharpens the feed by priority and source, and its icon counts what’s on. As the feed scrolls, the large title gives way to a small one in the bar, the groups stay pinned right under it, and picking another one starts its list from the top. The two buttons stay on one piece of glass. Filters, the chosen group and the Home view stay put when you switch tabs."
+          },
+          {
+            "id": "ss307",
+            "type": "label",
+            "text": "Navigation and settings"
+          },
+          {
+            "id": "ss308",
+            "type": "text",
+            "text": "A floating glass tab bar with four sections, Home, Markets, News and Settings, and Search as its own circle at the end, as iOS 27 does it. The Markets icon is live: the asset you hold that moved most, its line and its percent. The News badge counts today’s high-priority stories and clears once you look. A tap on Search turns the circle into a field with the keyboard under it, and closing it returns to the tab you came from. It finds assets, wallets, news and hashtags as you type, and remembers what you searched. Going deeper opens a page, a short task opens a sheet. The Settings tab shows the user’s own avatar, so it’s clear which account is open. Several accounts can stay signed in on one phone: tap one to switch, add another, or sign out of just one. Each keeps its own wallets, follows and feed. Settings is a short list that leads to pages: the profile, wallets, notifications, laid out as iOS does it, and appearance; adding a wallet from there is a sheet. A sheet is as tall as what is in it and changes height from step to step; one with more to show opens at half height and pulls up. Any of them drags down to close. Sign Out asks first."
+          },
+          {
+            "id": "ss309",
+            "type": "text",
+            "text": "The accent is black, not system blue: the brand rose is kept for the cards and illustrations, and the actions read as ink."
+          },
+          {
+            "id": "ss311",
+            "type": "label",
+            "text": "Accessibility"
+          },
+          {
+            "id": "ss312",
+            "type": "text",
+            "text": "Every sheet is a real modal: focus moves in, Escape closes it, and it returns where it was. Small controls keep a 44 pt hit area. Chips say whether they are tabs or choices. A wallet’s colour is capped in lightness, so white text on it always reads, and the green and red badges hold their contrast. With Reduce Motion on, the cards and sheets stop moving."
+          }
+        ]
+      },
+      {
+        "title": "Asset and news",
+        "screen": "",
+        "backdrop": "/images/cases/stockscoop/backdrop-studio.jpg",
+        "hint": "open a story for its similar period",
+        "prototype": "stockscoop-asset",
+        "body": [
+          {
+            "id": "ss048",
+            "type": "text",
+            "text": "The asset screen keeps the parts the first version got right and gives them room."
+          },
+          {
+            "id": "ss350",
+            "type": "text",
+            "text": "The ticker is the large title; once it scrolls away, it shows small in the bar, as in Markets. The price and the chart come first, then chips split the rest: Overview (key stats, what it is, hashtags), My Position and News. The chips stay pinned under the bar. The periods run the full width under the chart. The price alert, Follow and Share share one piece of glass in the navigation bar. Lists and charts sit straight on the page, without white plates. In Markets, today’s movers come first, and “+ New List” makes a real list you can delete later."
+          },
+          {
+            "id": "ss049",
+            "type": "bullet",
+            "text": "Line or candles in any range, from one day to all time."
+          },
+          {
+            "id": "ss050",
+            "type": "bullet",
+            "text": "Hashtags you can add (typed, or from suggestions) and remove. News with the ones you add comes first in the feed."
+          },
+          {
+            "id": "ss051",
+            "type": "bullet",
+            "text": "My Position, once verified: value, shares, average cost, return, the wallets that hold it, and Buy. Buying asks first how. Simple takes an amount of money, shows how much of the asset it gets, checks the cash in the broker, and the position and total change at once. Advanced is an exchange ticket: limit, market and stop orders beside a live order book, a tap on a line takes its price, and a take profit and stop loss show what you stand to gain or lose before the order goes in. What has not filled waits in Open orders and can be called off."
+          },
+          {
+            "id": "ss052",
+            "type": "bullet",
+            "text": "A price alert with a real price: above or below, typed or picked as ±5% or ±10%, checked against today’s price. Active alerts are listed on the asset and in Settings."
+          },
+          {
+            "id": "ss055",
+            "type": "bullet",
+            "text": "While you scrub the chart, the header shows the price at that point and its change since the start of the range."
+          },
+          {
+            "id": "ss053",
+            "type": "label",
+            "text": "Similar period"
+          },
+          {
+            "id": "ss054",
+            "type": "text",
+            "text": "Any story opens with its source and how far to trust it (a newsroom or the trade press), then the moment in the past when similar news came out: the period marked on the chart, how far the price moved and how long it took to come back. It answers the investor’s own words, “how people have reacted in the past”, and says plainly that it is a hint and not a forecast. News under the chart opens what was written back then, with the same chart above it and a link to that article. Under the text is why it counts as alike: the share, then the subject, the first day, the trading and the market, now and then, with what differs marked too. A swipe goes to the next one, and the chart and the text change together. The link to today’s story sits right under its text, so the two are never mixed up. Share is in the sheet’s header, and its source can be muted from the same sheet."
+          }
+        ]
+      },
+      {
+        "title": "Widgets",
+        "screen": "",
+        "backdrop": "/images/cases/stockscoop/backdrop-studio.jpg",
+        "hint": "swipe the pages, hold to edit",
+        "prototype": "stockscoop-widgets",
+        "body": [
+          {
+            "id": "ss214",
+            "type": "text",
+            "text": "The fastest way to check a portfolio is not to open the app. The pages after the icon are StockScoop’s widgets."
+          },
+          {
+            "id": "ss215",
+            "type": "numbered",
+            "text": "Portfolio, small: the total and today’s change."
+          },
+          {
+            "id": "ss216",
+            "type": "numbered",
+            "text": "Top mover, small: the followed asset that moved most today."
+          },
+          {
+            "id": "ss217",
+            "type": "numbered",
+            "text": "Watchlist, medium: three followed assets with price and change."
+          },
+          {
+            "id": "ss218",
+            "type": "numbered",
+            "text": "Top news, medium: the most important story, with its priority and hashtag."
+          },
+          {
+            "id": "ss219",
+            "type": "text",
+            "text": "Each opens the app where it points. Hold the wallpaper to edit: remove one, or tap Edit for the gallery and add it back. Settings links here too."
+          }
+        ]
+      }
+    ],
+    "outcome": [
+      {
+        "id": "ss060",
+        "type": "h2",
+        "text": "What changed"
+      },
+      {
+        "id": "ss061",
+        "type": "bullet",
+        "text": "From a news list to a portfolio app: Home, holdings, brokers, with identity checked once and never in the way."
+      },
+      {
+        "id": "ss062",
+        "type": "bullet",
+        "text": "From a custom look to the system’s: Liquid Glass bars, a floating tab bar, sheets, the search tab, light and dark."
+      },
+      {
+        "id": "ss063",
+        "type": "bullet",
+        "text": "The first version’s ideas stay at the centre: priority, hashtags and the similar period."
+      },
+      {
+        "id": "ss064",
+        "type": "bullet",
+        "text": "The whole path is in one prototype, from the icon on the Home Screen to a widget on it."
+      },
+      {
+        "id": "ss065",
+        "type": "label",
+        "text": "Note"
+      },
+      {
+        "id": "ss066",
+        "type": "text",
+        "text": "The prototype runs on test data. Prices, holdings, brokers and news are made up."
+      }
+    ]
+  },
   "spike-product": {
     "headline": "Spike: one campaign across five connected products.",
     "lead": "An internal ecosystem for a media buying company. Tasks, buying, automation, hiring and documents share one structure, so a launch keeps its context from the first brief to the results.",

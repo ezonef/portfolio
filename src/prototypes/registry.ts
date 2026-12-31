@@ -17,6 +17,11 @@ export type PrototypeMeta = {
   height: number;
   /** Fills the whole screen box edge to edge and reflows to its shape (width sets the scale of the text) */
   fill?: boolean;
+  /**
+   * An object on the screen's own backdrop, like a phone: no box and no frame, it gets the whole stage
+   * at real size (1 CSS px = 1 px) and sizes itself to fit. Needs fill.
+   */
+  bare?: boolean;
 };
 
 export const PROTOTYPES: PrototypeMeta[] = [
@@ -210,6 +215,69 @@ export const PROTOTYPES: PrototypeMeta[] = [
     width: 960,
     height: 647,
     fill: true,
+  },
+  {
+    id: "stockscoop-home-screen",
+    title: "StockScoop · from the Home Screen",
+    description: "The iPhone Home Screen: tap the icon and walk the whole path, or edit the Home Screen",
+    width: 1120,
+    height: 755,
+    fill: true,
+    bare: true,
+  },
+  {
+    id: "stockscoop-registration",
+    title: "StockScoop · registration",
+    description: "Sign-up by Apple, Google or an email code with a password, then Face ID and the identity check",
+    width: 1120,
+    height: 755,
+    fill: true,
+    bare: true,
+  },
+  {
+    id: "stockscoop-kyc",
+    title: "StockScoop · KYC",
+    description: "Document choice, auto-capture scan, a Face ID-style face scan, details read from the document, review",
+    width: 1120,
+    height: 755,
+    fill: true,
+    bare: true,
+  },
+  {
+    id: "stockscoop-onboarding",
+    title: "StockScoop · onboarding",
+    description: "The first tasks inside the app, after the identity check: add a social account or a link and see its news analysed",
+    width: 1120,
+    height: 755,
+    fill: true,
+    bare: true,
+  },
+  {
+    id: "stockscoop-home",
+    title: "StockScoop · Home",
+    description: "The total and each wallet, money actions, holdings, the market and news for you",
+    width: 1120,
+    height: 755,
+    fill: true,
+    bare: true,
+  },
+  {
+    id: "stockscoop-asset",
+    title: "StockScoop · asset and news",
+    description: "Line or candles, hashtags, position, news and the similar period in history",
+    width: 1120,
+    height: 755,
+    fill: true,
+    bare: true,
+  },
+  {
+    id: "stockscoop-widgets",
+    title: "StockScoop · widgets",
+    description: "Widget gallery on the Home Screen: portfolio, watchlist and top news",
+    width: 1120,
+    height: 755,
+    fill: true,
+    bare: true,
   },
 ];
 

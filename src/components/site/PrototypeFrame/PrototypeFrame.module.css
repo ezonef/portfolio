@@ -78,3 +78,10 @@
   height: 100%;
   border: 0;
 }
+/* an object on the backdrop (a phone): no surface, no radius, no shadow, and no scale */
+.device[data-bare] {
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  transform: translate(-50%, -50%) !important;
+}

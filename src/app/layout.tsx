@@ -37,6 +37,10 @@ const CASES: Record<string, CaseEntry> = Object.fromEntries(
   }),
 );
 
+/** Development only. Safari can keep an old copy of a page's code and mix it with the new one after an edit ("module factory is not available").
+    Then: fetch the files again past the cache and reload, at most once in ten seconds */
+const DEV_FRESH = `(function(){function f(e){var m=String((e.reason&&e.reason.message)||(e.error&&e.error.message)||e.message||"");if(m.indexOf("module factory is not available")<0)return;try{if(Date.now()-Number(sessionStorage.getItem("dev-fresh")||0)<10000)return;sessionStorage.setItem("dev-fresh",Date.now())}catch(x){return}var u=performance.getEntriesByType("resource").map(function(r){return r.name}).filter(function(n){return n.indexOf("/_next/static/chunks/")>0});var go=function(){location.reload()};setTimeout(go,4000);Promise.all(u.map(function(n){return fetch(n,{cache:"reload"}).catch(function(){})})).then(go)}addEventListener("error",f);addEventListener("unhandledrejection",f)})()`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
@@ -51,6 +55,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             __html: `document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;if(localStorage.getItem("view")==="desktop"){document.documentElement.dataset.view="desktop";var m=document.querySelector('meta[name="viewport"]');if(m)m.content="width=1280"}}catch(e){}`,
           }}
         />
+        {process.env.NODE_ENV === "development" && <script dangerouslySetInnerHTML={{ __html: DEV_FRESH }} />}
       </head>
       <body>
         <PhoneGate />

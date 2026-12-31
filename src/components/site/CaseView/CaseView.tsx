@@ -286,6 +286,7 @@ export function CaseView({ study, eyebrow, tags, next }: Props) {
                   className={styles.screens}
                   data-fill={s.url || s.embed || findPrototype(s.prototype)?.fill ? true : undefined}
                   data-framed={(s.backdrop && !isColor(s.backdrop)) || undefined}
+                  data-bare={findPrototype(s.prototype)?.bare || undefined}
                   data-off={(device === "mobile" && !!s.mobile) || undefined}
                 >
                   {content(s, i, s, false)}
