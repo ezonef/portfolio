@@ -3,7 +3,7 @@ import styles from "./Tag.module.css";
 
 type TagProps = {
   /** Figma: Tone */
-  tone?: "outline" | "muted" | "inverse";
+  tone?: "outline" | "muted" | "inverse" | "attention";
   children: ReactNode;
 };
 

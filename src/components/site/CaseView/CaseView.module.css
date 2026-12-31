@@ -381,7 +381,7 @@
   visibility: hidden;
 }
 .phone[data-on] {
-  visibility: visible;
+  visibility: inherit;
 }
 .phone .screen {
   object-fit: cover;
@@ -516,7 +516,7 @@
     box-shadow: none;
     opacity: 1;
     transform: none;
-    visibility: visible;
+    visibility: inherit;
     pointer-events: auto;
   }
   .notesToggle,

@@ -36,6 +36,7 @@ function checkProject(p: unknown, i: number): string | null {
   for (const k of ["number", "title", "description"]) if (!str(x[k], 400)) return `${at}: ${k} is missing`;
   if (!str(x.title) || !x.title.trim()) return `${at}: title is empty`;
   if (typeof x.recent !== "boolean") return `${at}: recent must be true/false`;
+  if (x.isNew !== undefined && typeof x.isNew !== "boolean") return `${at}: isNew must be true/false`;
   if (x.hidden !== undefined && typeof x.hidden !== "boolean") return `${at}: hidden must be true/false`;
   if (x.draft !== undefined && typeof x.draft !== "boolean") return `${at}: draft must be true/false`;
   if (!imagePath(x.cover)) return `${at}: cover must be an uploaded image`;
@@ -127,7 +128,7 @@ export function validateContent(body: unknown): { error: string } | { projects: 
   const projects = (b.projects as Project[]).map((p, i) => ({
     slug: p.slug, number: String(i + 1).padStart(2, "0"), title: p.title, description: p.description,
     recent: p.recent, cover: p.cover,
-    tags: p.tags, ...(p.hidden ? { hidden: true } : {}), ...(p.draft ? { draft: true } : {}),
+    tags: p.tags, ...(p.isNew ? { isNew: true } : {}), ...(p.hidden ? { hidden: true } : {}), ...(p.draft ? { draft: true } : {}),
   }));
   return { projects, cases };
 }

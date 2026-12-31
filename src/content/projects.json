@@ -1,7 +1,20 @@
 [
   {
-    "slug": "nls",
+    "slug": "stockscoop",
     "number": "01",
+    "title": "StockScoop — investing app for iOS 27",
+    "description": "A news tracker grown into a portfolio app, as one working prototype: sign-up, identity check, guided onboarding, wallets, money, news and widgets.",
+    "recent": true,
+    "cover": "/images/cases/stockscoop/cover-phone.jpg",
+    "tags": [
+      "Mobile",
+      "iOS"
+    ],
+    "isNew": true
+  },
+  {
+    "slug": "nls",
+    "number": "02",
     "title": "NLS — B2B platform",
     "description": "One workspace for ad operations: a live table, filters, column controls, onboarding and custom dashboards.",
     "recent": true,
@@ -13,7 +26,7 @@
   },
   {
     "slug": "nls-ai",
-    "number": "02",
+    "number": "03",
     "title": "NLS AI — metrics, read for the buyer",
     "description": "An AI that reads related metrics, takes context from the dashboard and follows the buyer’s own rules.",
     "recent": true,
@@ -24,20 +37,8 @@
     ]
   },
   {
-    "slug": "stockscoop",
-    "number": "03",
-    "title": "StockScoop — investing app for iOS 27",
-    "description": "A news tracker grown into a portfolio app, as one working prototype: sign-up, identity check, guided onboarding, wallets, money, news and widgets.",
-    "recent": true,
-    "cover": "/images/cases/stockscoop/cover.jpg",
-    "tags": [
-      "Mobile",
-      "iOS"
-    ]
-  },
-  {
     "slug": "spike-product",
-    "number": "03",
+    "number": "04",
     "title": "Spike — company workspace",
     "description": "One campaign across five connected products: tasks, buying, automation, hiring and documents, with global search.",
     "recent": true,
@@ -50,7 +51,7 @@
   },
   {
     "slug": "portfolio",
-    "number": "04",
+    "number": "05",
     "title": "Portfolio as a product",
     "description": "A site, local CMS and design system built from Figma to production with AI.",
     "recent": true,
@@ -63,7 +64,7 @@
   },
   {
     "slug": "spike-design-system",
-    "number": "05",
+    "number": "06",
     "title": "Spike — design system",
     "description": "File architecture, component anatomy and tokens for a media buying ecosystem across desktop, tablet and mobile.",
     "recent": true,
@@ -75,7 +76,7 @@
   },
   {
     "slug": "dropdown",
-    "number": "06",
+    "number": "07",
     "title": "Dropdown that finds room",
     "description": "A menu that reads the space around it: flips, aligns, nests and scrolls so no action ends up off-screen.",
     "recent": true,

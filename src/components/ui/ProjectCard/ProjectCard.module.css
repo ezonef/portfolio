@@ -30,6 +30,13 @@
   display: flex;
   gap: 6px;
 }
+.new {
+  position: absolute;
+  z-index: 1;
+  top: var(--component-project-card-inset);
+  right: var(--component-project-card-inset);
+  display: flex;
+}
 
 .text {
   display: flex;
